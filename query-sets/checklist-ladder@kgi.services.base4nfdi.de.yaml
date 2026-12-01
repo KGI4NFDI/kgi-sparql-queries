@@ -1,0 +1,198 @@
+domain: kgi.services.base4nfdi.de
+namespace: checklist-ladder
+target_graph_name: various
+queries:
+- name: a_ask
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: a-ask--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # a_ask: the smallest possible SPARQL query.
+    #
+    # Used by A3, A4 and A7 to ask "is there a SPARQL service at this URL?".
+    # ASK {} has exactly one correct answer (true), needs no data and costs the
+    # server nothing, so any engine can answer it in every request form.
+    ASK {}
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/a_ask.rq
+  title: 'Layer A: a_ask'
+  description: ''
+- name: b_select
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: b-select--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # b_select: one bounded SELECT, sent in all three request forms (B1).
+    #
+    # LIMIT 1 keeps it free on any store. The answer does not matter; whether a
+    # results document comes back in every form does.
+    SELECT * WHERE { ?s ?p ?o } LIMIT 1
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/b_select.rq
+  title: 'Layer B: b_select'
+  description: ''
+- name: b_malformed
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: b-malformed--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # b_malformed: a query with a syntax error on purpose (B2).
+    #
+    # SPARQL 1.1 Protocol §2.1.7: a query that is not a legal sequence of
+    # characters in the SPARQL grammar gets HTTP 400. A 200 here means errors are
+    # reported as success, which a client can only catch by parsing every body.
+    # The error text that comes back is also the most reliable engine signature.
+    SELECT ?s WHERE { ?s ?p ?o
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/b_malformed.rq
+  title: 'Layer B: b_malformed'
+  description: ''
+- name: b_count_all
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: b-count-all--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # b_count_all: number of triples in the default graph (B3, C1).
+    #
+    # Most engines answer COUNT(*) over a single triple pattern from index
+    # statistics, in milliseconds, even on billions of triples.
+    SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/b_count_all.rq
+  title: 'Layer B: b_count_all'
+  description: ''
+- name: b_count_distinct
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: b-count-distinct--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # b_count_distinct: number of distinct subjects over the same pattern (B3).
+    #
+    # Same pattern as b_count_all, different shape: DISTINCT has to materialise
+    # the subjects. On Wikidata this times out where COUNT(*) takes 100 to 600 ms
+    # (D21_CHECKLIST.md B3). Only sent below the politeness size gate (ADR 0004).
+    SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { ?s ?p ?o }
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/b_count_distinct.rq
+  title: 'Layer B: b_count_distinct'
+  description: ''
+- name: b_service_bound
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: b-service-bound--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # b_service_bound: can the federation hub reach this endpoint? (B4)
+    #
+    # Sent to the KGI hub, not to the endpoint. The hub forwards the inner query
+    # to %%ENDPOINT%% with its own client, so this measures the route the
+    # catalogue promises: SPARQL 1.1 Federated Query §3.
+    SELECT * WHERE {
+      SERVICE <%%ENDPOINT%%> { SELECT * WHERE { ?s ?p ?o } LIMIT 1 }
+    }
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/b_service_bound.rq
+  title: 'Layer B: b_service_bound'
+  description: ''
+- name: b_service_variable
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: b-service-variable--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # b_service_variable: does the hub accept SERVICE with a variable endpoint?
+    # (B4, once per run)
+    #
+    # A registry that lists endpoints can only drive federation from its own data
+    # if the endpoint can be a variable. Federated Query §4 describes this as
+    # informative, so rejecting it is a capability gap, not non-compliance.
+    SELECT * WHERE {
+      VALUES ?endpoint { <%%ENDPOINT%%> }
+      SERVICE ?endpoint { SELECT * WHERE { ?s ?p ?o } LIMIT 1 }
+    }
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/b_service_variable.rq
+  title: 'Layer B: b_service_variable'
+  description: ''
+- name: c_graph_counts
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: c-graph-counts--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # c_graph_counts: triples per named graph (C1, C2).
+    #
+    # Only sent below the politeness size gate (ADR 0004): on large stores the
+    # GROUP BY needs a full scan. Above the gate c_graph_list is used instead.
+    SELECT ?g (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } }
+    GROUP BY ?g ORDER BY DESC(?n) LIMIT 200
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/c_graph_counts.rq
+  title: 'Layer C: c_graph_counts'
+  description: ''
+- name: c_graph_list
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: c-graph-list--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # c_graph_list: names of the named graphs, without counts (C1, C2 on large
+    # stores). Bounded by LIMIT and by the read timeout.
+    SELECT DISTINCT ?g WHERE { GRAPH ?g { ?s ?p ?o } } LIMIT 200
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/c_graph_list.rq
+  title: 'Layer C: c_graph_list'
+  description: ''
+- name: c_nothing
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: c-nothing--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # c_nothing: subsumptions of owl:Nothing (C3).
+    #
+    # owl:Nothing is the empty class, so "owl:Nothing rdfs:subClassOf X" holds for
+    # every X and no modeller writes it down. It appears when reasoner output is
+    # loaded next to the asserted ontology: on MatWerk, 165 of 181 subsumption rows
+    # in the default graph were of this form (D21_CHECKLIST.md C2, C3).
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT (COUNT(*) AS ?n) WHERE { owl:Nothing rdfs:subClassOf ?c }
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/c_nothing.rq
+  title: 'Layer C: c_nothing'
+  description: ''
+- name: c_reflexive
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # c_reflexive: classes declared subclasses of themselves (C3).
+    #
+    # True for every class and never worth asserting; another footprint of
+    # materialised inference.
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT (COUNT(*) AS ?n) WHERE { ?c rdfs:subClassOf ?c }
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/c_reflexive.rq
+  title: 'Layer C: c_reflexive'
+  description: ''
+- name: c_ontologies
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # c_ontologies: which ontologies, in which versions, the endpoint serves (C4).
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    SELECT ?ontology ?versionIRI ?versionInfo WHERE {
+      ?ontology a owl:Ontology .
+      OPTIONAL { ?ontology owl:versionIRI ?versionIRI }
+      OPTIONAL { ?ontology owl:versionInfo ?versionInfo }
+    } LIMIT 200
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/c_ontologies.rq
+  title: 'Layer C: c_ontologies'
+  description: ''
+- name: c_labelled_classes
+  namespace: checklist-ladder
+  domain: kgi.services.base4nfdi.de
+  query_id: c-labelled-classes--checklist-ladder@kgi.services.base4nfdi.de
+  sparql: |-
+    # c_labelled_classes: labelled classes in one namespace (C5).
+    #
+    # Compared with the same count in the released ontology file. More classes
+    # than the release means extra terms were loaded (an extension module or an
+    # old version); fewer means only a module was loaded.
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT (COUNT(DISTINCT ?c) AS ?n) WHERE {
+      ?c a owl:Class ;
+         rdfs:label ?label .
+      FILTER(STRSTARTS(STR(?c), "%%NAMESPACE%%"))
+    }
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries/c_labelled_classes.rq
+  title: 'Layer C: c_labelled_classes'
+  description: ''

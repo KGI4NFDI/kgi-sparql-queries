@@ -71,9 +71,9 @@ class TestHarvest(unittest.TestCase):
 
     def test_pinned_sources(self):
         """
-        test that the committed query set of the pinned D3.1 source is complete
+        test that the committed query sets of the pinned sources are complete
         """
-        expected = {"d3.1": 29}
+        expected = {"d3.1": 29, "checklist-ladder": 13}
         for source in load_sources():
             if source.get("format") != "pinned":
                 continue
