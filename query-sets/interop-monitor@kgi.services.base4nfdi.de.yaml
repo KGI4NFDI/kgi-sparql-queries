@@ -1,0 +1,15 @@
+domain: kgi.services.base4nfdi.de
+namespace: interop-monitor
+target_graph_name: various
+queries:
+- name: federation
+  namespace: interop-monitor
+  domain: kgi.services.base4nfdi.de
+  query_id: federation--interop-monitor@kgi.services.base4nfdi.de
+  sparql: |-
+    SELECT * WHERE {
+      SERVICE <TARGET> { SELECT (1 AS ?ok) WHERE {} }
+    }
+  url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/3048a1a238f950bad29782c946a62d47c8d6c475/src/kgi_interop_monitor/resources/queries/federation.rq
+  title: federation
+  description: ''

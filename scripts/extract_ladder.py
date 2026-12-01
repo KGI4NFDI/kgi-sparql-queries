@@ -52,18 +52,30 @@ LAYERS = {
 }
 
 
-def fetch_query(robots: RobotFileParser, name: str) -> str:
+def read_robots() -> RobotFileParser:
+    """
+    read the robots.txt of the host
+
+    Returns:
+        the robots.txt
+    """
+    robots = RobotFileParser(f"{RAW_HOST}/robots.txt")
+    robots.read()
+    return robots
+
+
+def fetch_query(robots: RobotFileParser, path: str) -> str:
     """
     download a query file, if robots.txt allows it
 
     Args:
         robots: the robots.txt of the host
-        name: the name of the query
+        path: the commit and path of the file in the repository
 
     Returns:
         the query text without the final newline
     """
-    url = f"{RAW_HOST}/{REPOSITORY}/{COMMIT}/{FOLDER}/{name}.rq"
+    url = f"{RAW_HOST}/{REPOSITORY}/{path}"
     if not robots.can_fetch(USER_AGENT, url):
         sys.exit(f"robots.txt disallows {url}")
     response = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=30)
@@ -79,8 +91,7 @@ def extract() -> NamedQuerySet:
     Returns:
         the query set
     """
-    robots = RobotFileParser(f"{RAW_HOST}/robots.txt")
-    robots.read()
+    robots = read_robots()
     query_set = NamedQuerySet(domain=DOMAIN, namespace=NAMESPACE, target_graph_name="various")
     for layer, names in LAYERS.items():
         for name in names:
@@ -91,7 +102,7 @@ def extract() -> NamedQuerySet:
                 title=f"Layer {layer}: {name}",
                 description="",
                 url=f"https://github.com/{REPOSITORY}/blob/{COMMIT}/{FOLDER}/{name}.rq",
-                sparql=fetch_query(robots, name),
+                sparql=fetch_query(robots, f"{COMMIT}/{FOLDER}/{name}.rq"),
             )
             query_set.add(named_query)
     return query_set
