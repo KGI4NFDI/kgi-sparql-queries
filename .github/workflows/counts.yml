@@ -1,0 +1,24 @@
+# This workflow shows the number of queries and query sets in the job summary
+
+name: Counts
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+    - name: Count
+      run: |
+        pip install PyYAML
+        python -m kgi_example_queries.counts >> "$GITHUB_STEP_SUMMARY"

@@ -10,6 +10,8 @@ The example SPARQL queries of the
 [KGI4NFDI](https://base4nfdi.de/projects/kgi4nfdi) registry and of its individual
 knowledge graphs.
 
+<!-- counts -->483 example queries from 11 query sets<!-- /counts -->
+
 ## Contents
 
 | Path | Content |
