@@ -74,3 +74,17 @@ sources:
     graph: various
     format: pinned
     url: https://doi.org/10.5281/zenodo.15780729
+  - id: LADDER
+    name: kgi-interop-monitor checklist ladder
+    namespace: checklist-ladder
+    domain: kgi.services.base4nfdi.de
+    graph: various
+    format: pinned
+    url: https://github.com/KGI4NFDI/kgi-interop-monitor/tree/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries
+  - id: MONITOR
+    name: kgi-interop-monitor federation check
+    namespace: interop-monitor
+    domain: kgi.services.base4nfdi.de
+    graph: various
+    format: pinned
+    url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/3048a1a238f950bad29782c946a62d47c8d6c475/src/kgi_interop_monitor/resources/queries/federation.rq
