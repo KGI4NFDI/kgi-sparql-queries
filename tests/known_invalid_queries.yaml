@@ -18,7 +18,6 @@ harvest-truncated:
 harvest-markup:
   description: "wiki markup in the text: {{!}}, {{int:…}}, <translate> text outside a comment, an HTML comment"
   queries:
-    - cats--examples@wikidata.org
     - former-capitals--examples@wikidata.org
     - glaciers-map--examples@wikidata.org
     - how-many-musicians-died-at-a-certain-age--examples@wikidata.org
