@@ -103,3 +103,11 @@ sources:
     graph: various
     format: pinned
     url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/3048a1a238f950bad29782c946a62d47c8d6c475/src/kgi_interop_monitor/resources/queries/federation.rq
+  - id: KGR28
+    name: MaRDI portal
+    namespace: examples
+    domain: portal.mardi4nfdi.de
+    graph: mardi
+    format: wikitext
+    url: https://portal.mardi4nfdi.de/wiki/Project:Sample_queries
+    endpoint: https://query.portal.mardi4nfdi.de/sparql
