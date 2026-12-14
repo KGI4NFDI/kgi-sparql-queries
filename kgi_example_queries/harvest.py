@@ -102,19 +102,23 @@ def harvest_html(source: dict, html: Optional[str] = None) -> NamedQuerySet:
 def follow_short_link(url: str, hosts: List[str]) -> str:
     """
     follow the redirects of a short link while they stay on a short-link host,
-    without requesting the address they end at
+    without requesting the address they end at; asks for HTML, since some
+    persistent identifiers, such as nfdi4culture.de/go/, redirect only then
 
     Args:
         url: the short link
-        hosts: the short-link hosts, as listed in the source
+        hosts: the short_links entries of the source: a host, or a host and
+            path such as nfdi4culture.de/go/, which an address starts with
 
     Returns:
         the address the short link redirects to
     """
     for _ in range(MAX_REDIRECTS):
-        if urlsplit(url).netloc not in hosts:
+        parts = urlsplit(url)
+        if not (parts.netloc + parts.path).startswith(tuple(hosts)):
             break
-        response = requests.get(url, headers={"User-Agent": USER_AGENT}, allow_redirects=False, timeout=30)
+        headers = {"User-Agent": USER_AGENT, "Accept": "text/html"}
+        response = requests.get(url, headers=headers, allow_redirects=False, timeout=30)
         location = response.headers.get("Location")
         if not location:
             break
@@ -196,7 +200,8 @@ def harvest_links(
     found = []
     for link in soup.find_all("a", href=True):
         url = urljoin(source["url"], link["href"])
-        short = urlsplit(url).netloc in hosts
+        parts = urlsplit(url)
+        short = (parts.netloc + parts.path).startswith(tuple(hosts))
         if short:
             url = resolve(url)
         sparql = query_of_link(url)

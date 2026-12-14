@@ -173,6 +173,23 @@ class TestHarvest(unittest.TestCase):
         self.assertEqual("https://query.example.org/#SELECT", url)
         self.assertEqual(2, get.call_count)
         self.assertFalse(get.call_args.kwargs["allow_redirects"])
+        self.assertEqual("text/html", get.call_args.kwargs["headers"]["Accept"])
+
+    def test_follow_short_link_path(self):
+        """
+        test that a short_links entry with a path, as nfdi4culture.de/go/,
+        covers only the addresses under it: the page a short link redirects
+        to on the same host is not requested
+        """
+        target = "https://kg.example/sparql-ui#query=ASK%20%7B%7D"
+        with mock.patch(
+            "kgi_example_queries.harvest.requests.get", return_value=mock.Mock(headers={"Location": target})
+        ) as get:
+            self.assertEqual(target, follow_short_link("https://kg.example/go/ask", ["kg.example/go/"]))
+            self.assertEqual(
+                "https://kg.example/about", follow_short_link("https://kg.example/about", ["kg.example/go/"])
+            )
+        self.assertEqual(["https://kg.example/go/ask"], [call.args[0] for call in get.call_args_list])
 
     def test_pinned_sources(self):
         """
