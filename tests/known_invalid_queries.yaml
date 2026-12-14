@@ -34,18 +34,28 @@ harvest-empty:
 blazegraph-named-subquery:
   description: "Blazegraph named subquery WITH { … } AS %name"
   queries:
+    - area-chart-of-a-books-on-mesmerism-by-language--examples@database.factgrid.de
+    - arthur-schopenhauer-places-of-residence--examples@database.factgrid.de
+    - bar-chart-of-a-historical-book-production-by-decade-script-by-bruno-belhoste-books-on-mesmerism-by-language--examples@database.factgrid.de
+    - bar-chart-of-books-on-mesmerism-country--examples@database.factgrid.de
+    - chopin-s-homes-in-paris--examples@database.factgrid.de
+    - comte-s-homes-in-paris--examples@database.factgrid.de
     - fictional-characters-whose-birth-death-date-is-in-the-current-decade--examples@wikidata.org
+    - heinrich-heine-s-parisian-addresses--examples@database.factgrid.de
     - items-about-authors-with-a-wikispecies-page--examples@wikidata.org
     - items-with-a-wikispecies-sitelink--examples@wikidata.org
     - items-with-the-exact-label-admiral-in-at-least-one-language--examples@wikidata.org
     - largest-cities-of-the-world--examples@wikidata.org
+    - liszt-s-homes-in-paris--examples@database.factgrid.de
     - metabolite-metabolite-interactions-mostly-conversions-and-their-pka-change-federated-query--examples@wikidata.org
     - most-prolific-fathers--examples@wikidata.org
     - people-deceased-in-2018-ordered-by-the-number-of-sitelinks--examples@wikidata.org
     - recent-events--examples@wikidata.org
     - scientific-journals-with-editors-on-twitter--examples@wikidata.org
+    - second-mission-of-the-french-prophets-1-june-1712-1714--examples@database.factgrid.de
     - solubilities-of-chemicals--examples@wikidata.org
     - the-100-most-translated-concepts-in-the-lexeme-namespace--examples@wikidata.org
+    - the-second-missionary-journey-of-the-french-prophets-1712-1714--examples@database.factgrid.de
     - who-discovered-the-most-asteroids--examples@wikidata.org
 endpoint-prefix:
   description: "prefix the endpoint predefines: wdsubgraph, tib, tibt, MBI's own wdt"
