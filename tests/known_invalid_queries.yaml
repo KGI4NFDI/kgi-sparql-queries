@@ -48,7 +48,7 @@ blazegraph-named-subquery:
     - the-100-most-translated-concepts-in-the-lexeme-namespace--examples@wikidata.org
     - who-discovered-the-most-asteroids--examples@wikidata.org
 endpoint-prefix:
-  description: "prefix the endpoint predefines: wdsubgraph, tib, tibt, MBI's own wdt"
+  description: "prefix the endpoint predefines: wdsubgraph, tib, tibt, MBI's own wdt, the frbr of B3Kat's query form"
   queries:
     - authors-of-scientific-articles-by-occupation--examples@wikidata.org
     - birthdays-of-authors-in-the-wikidata-the-making-of-article-using-hint-to-avoid-timeout--examples@wikidata.org
@@ -60,6 +60,7 @@ endpoint-prefix:
     - overview-of-types-of-of-human-made-objects-and-instances--examples@semantic-kompakkt.de
     - simple-query-to-get-more-information-about-weikersheim-castle-via-gnd-external-id-method--examples@semantic-kompakkt.de
     - simple-query-to-get-more-information-about-weikersheim-castle-via-owl-sameas-method--examples@semantic-kompakkt.de
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
     - wikisource-pages-for-authors-of-scientific-articles--examples@wikidata.org
     - works-from-the-biodiversity-heritage-library-combining-results-from-both-graphs-with-union--examples@wikidata.org
 virtuoso-syntax:
