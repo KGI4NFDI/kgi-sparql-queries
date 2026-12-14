@@ -1,0 +1,137 @@
+domain: nomisma.org
+namespace: examples
+target_graph_name: nomisma
+queries:
+- name: List of all Roman Emperors
+  namespace: examples
+  domain: nomisma.org
+  query_id: list-of-all-roman-emperors--examples@nomisma.org
+  sparql: "PREFIX rdf:\t\t<http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX dcterms:\t\
+    \t<http://purl.org/dc/terms/>\nPREFIX foaf:\t\t<http://xmlns.com/foaf/0.1/>\n\
+    PREFIX nm:\t\t<http://nomisma.org/id/>\nPREFIX nmo:\t\t<http://nomisma.org/ontology#>\n\
+    PREFIX org:\t\t<http://www.w3.org/ns/org#>\nPREFIX skos:\t\t<http://www.w3.org/2004/02/skos/core#>\n\
+    \nSELECT ?uri ?label WHERE {\n?uri a foaf:Person ;\n  skos:prefLabel ?label ;\n\
+    \  org:hasMembership ?membership .\n?membership org:role nm:roman_emperor .\n\
+    FILTER(langMatches(lang(?label), \"EN\"))\n}"
+  url: https://nomisma.org/documentation/sparql/#list-roman-emperors
+  title: List of all Roman Emperors
+  description: ''
+- name: All weights of Augustan denarii
+  namespace: examples
+  domain: nomisma.org
+  query_id: all-weights-of-augustan-denarii--examples@nomisma.org
+  sparql: "PREFIX rdf:\t\t<http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX dcterms:\t\
+    \t<http://purl.org/dc/terms/>\nPREFIX nm:\t\t<http://nomisma.org/id/>\nPREFIX\
+    \ nmo:\t\t<http://nomisma.org/ontology#>\n\nSELECT ?type ?weight WHERE {\n?type\
+    \ nmo:hasAuthority nm:augustus ;\n  nmo:hasDenomination nm:denarius ;\n  dcterms:source\
+    \ nm:ric.\n?coin nmo:hasTypeSeriesItem ?type .\n?coin nmo:hasWeight ?weight\n}"
+  url: https://nomisma.org/documentation/sparql/#augustan-weights
+  title: All weights of Augustan denarii
+  description: ''
+- name: Average weight of Augustan denarii
+  namespace: examples
+  domain: nomisma.org
+  query_id: average-weight-of-augustan-denarii--examples@nomisma.org
+  sparql: "PREFIX rdf:\t\t<http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX dcterms:\t\
+    \t<http://purl.org/dc/terms/>\nPREFIX nm:\t\t<http://nomisma.org/id/>\nPREFIX\
+    \ nmo:\t\t<http://nomisma.org/ontology#>\nPREFIX xsd:\t\t<http://www.w3.org/2001/XMLSchema#>\n\
+    \nSELECT (AVG(xsd:decimal(?weight)) AS ?average) WHERE {\n?type nmo:hasAuthority\
+    \ nm:augustus ;\n  nmo:hasDenomination nm:denarius ;\n  dcterms:source nm:ric.\n\
+    ?coin nmo:hasTypeSeriesItem ?type .\n?coin nmo:hasWeight ?weight\n}"
+  url: https://nomisma.org/documentation/sparql/#augustan-avg-weight
+  title: Average weight of Augustan denarii
+  description: ''
+- name: Coins of RIC Augustus 1A and 1B
+  namespace: examples
+  domain: nomisma.org
+  query_id: coins-of-ric-augustus-1a-and-1b--examples@nomisma.org
+  sparql: "PREFIX rdf:\t\t<http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX dcterms:\t\
+    \t<http://purl.org/dc/terms/>\nPREFIX nm:\t\t<http://nomisma.org/id/>\nPREFIX\
+    \ nmo:\t\t<http://nomisma.org/ontology#>\nPREFIX foaf:\t\t<http://xmlns.com/foaf/0.1/>\n\
+    PREFIX skos:\t<http://www.w3.org/2004/02/skos/core#>\n\nSELECT ?object ?type ?diameter\
+    \ ?weight ?axis ?type ?collection ?obvThumb ?revThumb ?obvRef ?revRef ?comThumb\
+    \ ?comRef WHERE {\n\t{?object nmo:hasTypeSeriesItem <http://numismatics.org/ocre/id/ric.1(2).aug.1A>\
+    \ }\n\tUNION { ?object nmo:hasTypeSeriesItem <http://numismatics.org/ocre/id/ric.1(2).aug.1B>\
+    \ }\n\t?object rdf:type nmo:NumismaticObject .\n\tOPTIONAL { ?object nmo:hasWeight\
+    \ ?weight }\n\tOPTIONAL { ?object nmo:hasDiameter ?diameter }\n\tOPTIONAL { ?object\
+    \ nmo:hasAxis ?axis }\n\tOPTIONAL { ?object dcterms:identifier ?identifier }\n\
+    \tOPTIONAL { ?object nmo:hasCollection ?colUri .\n\t\t?colUri skos:prefLabel ?collection\
+    \ FILTER(langMatches(lang(?collection), \"EN\"))}\n\tOPTIONAL { ?object foaf:thumbnail\
+    \ ?comThumb }\n\tOPTIONAL { ?object foaf:depiction ?comRef }\n\tOPTIONAL { ?object\
+    \ nmo:hasObverse ?obverse .\n\t\t?obverse foaf:thumbnail ?obvThumb }\n\tOPTIONAL\
+    \ { ?object nmo:hasObverse ?obverse .\n\t\t?obverse foaf:depiction ?obvRef }\n\
+    \tOPTIONAL { ?object nmo:hasReverse ?reverse .\n\t\t?reverse foaf:thumbnail ?revThumb\
+    \ }\n\tOPTIONAL { ?object nmo:hasReverse ?reverse .\n\t\t?reverse foaf:depiction\
+    \ ?revRef }\n}"
+  url: https://nomisma.org/documentation/sparql/#augustus-1a-ab
+  title: Coins of RIC Augustus 1A and 1B
+  description: ''
+- name: Average Diameter of RIC Augustus 1A
+  namespace: examples
+  domain: nomisma.org
+  query_id: average-diameter-of-ric-augustus-1a--examples@nomisma.org
+  sparql: "PREFIX rdf:\t\t<http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX dcterms:\t\
+    \t<http://purl.org/dc/terms/>\nPREFIX nm:\t\t<http://nomisma.org/id/>\nPREFIX\
+    \ nmo:\t\t<http://nomisma.org/ontology#>\nPREFIX xsd:\t\t<http://www.w3.org/2001/XMLSchema#>\n\
+    \nSELECT (AVG(xsd:decimal(?diameter)) AS ?average) WHERE {\n?object nmo:hasTypeSeriesItem\
+    \ <http://numismatics.org/ocre/id/ric.1(2).aug.1A> ;\n  nmo:hasDiameter ?diameter\n\
+    }"
+  url: https://nomisma.org/documentation/sparql/#augustus-1a-diameter
+  title: Average Diameter of RIC Augustus 1A
+  description: ''
+- name: All findspots for RIC Augustus 1A
+  namespace: examples
+  domain: nomisma.org
+  query_id: all-findspots-for-ric-augustus-1a--examples@nomisma.org
+  sparql: "PREFIX rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX\
+    \ dcmitype:\t<http://purl.org/dc/dcmitype/>\nPREFIX dcterms:  <http://purl.org/dc/terms/>\n\
+    PREFIX nm:       <http://nomisma.org/id/>\nPREFIX nmo:\t<http://nomisma.org/ontology#>\n\
+    PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>\nPREFIX foaf:\t<http://xmlns.com/foaf/0.1/>\n\
+    PREFIX skos:      <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs:\t<http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX crm:\t<http://www.cidoc-crm.org/cidoc-crm/>\n\nSELECT ?object ?title ?findspot\
+    \ ?placeName ?hoard ?hoardLabel ?lat ?long ?type ?burial WHERE {\n{ ?object a\
+    \ nmo:NumismaticObject ;\n nmo:hasTypeSeriesItem <http://numismatics.org/ocre/id/ric.1(2).aug.1A>}\n\
+    UNION { ?broader skos:broader+ <http://numismatics.org/ocre/id/ric.1(2).aug.1A>\
+    \ .\n?object nmo:hasTypeSeriesItem ?broader ;\n  a nmo:NumismaticObject }\nUNION\
+    \ { ?contents a dcmitype:Collection ; \n  nmo:hasTypeSeriesItem <http://numismatics.org/ocre/id/ric.1(2).aug.1A>\
+    \ .\n?object dcterms:tableOfContents ?contents }\n?object dcterms:title|skos:prefLabel\
+    \ ?title .\n{ ?object nmo:hasFindspot/crm:P7_took_place_at/crm:P89_falls_within\
+    \ ?findspot }\nUNION { ?object dcterms:isPartOf ?hoard .\n        ?hoard a nmo:Hoard\
+    \ ;\n        skos:prefLabel ?hoardLabel ;\n        nmo:hasFindspot/crm:P7_took_place_at/crm:P89_falls_within\
+    \ ?findspot .\n   \t\tOPTIONAL {?hoard nmo:hasClosingDate ?burial . FILTER isLiteral(?burial)}\n\
+    \        OPTIONAL {?hoard nmo:hasClosingDate ?closing .\n                 ?closing\
+    \ nmo:hasEndDate ?burial}}\n?findspot rdfs:label ?placeName ;\n          geo:location\
+    \ ?loc .\n?loc geo:lat ?lat ;\n     geo:long ?long .\nOPTIONAL { ?object rdf:type\
+    \ ?type FILTER (?type != skos:Concept)} \nOPTIONAL { ?object nmo:hasClosingDate\
+    \ ?burial . FILTER isLiteral(?burial) }}"
+  url: https://nomisma.org/documentation/sparql/#augustus-1a-findspots
+  title: All findspots for RIC Augustus 1A
+  description: ''
+- name: All coins found in Northamptonshire, ordered chronologically by issue
+  namespace: examples
+  domain: nomisma.org
+  query_id: all-coins-found-in-northamptonshire-ordered-chronologically-by-issue--examples@nomisma.org
+  sparql: |-
+    PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+    PREFIX dcmitype: <http://purl.org/dc/dcmitype/>
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+    PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+    PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+    PREFIX nm: <http://nomisma.org/id/>
+    PREFIX nmo: <http://nomisma.org/ontology#>
+    PREFIX org: <http://www.w3.org/ns/org#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    SELECT ?coin ?type ?date ?place WHERE {
+    ?coin nmo:hasFindspot/crm:P7_took_place_at/crm:P89_falls_within ?place ;
+          nmo:hasTypeSeriesItem ?type ;
+          a nmo:NumismaticObject .
+    ?place crm:P89_falls_within+ <http://www.wikidata.org/entity/Q23115> .
+    ?type nmo:hasEndDate ?date .
+    } ORDER BY ASC(?date) LIMIT 100
+  url: https://nomisma.org/documentation/sparql/#geographic-hierarchy
+  title: All coins found in Northamptonshire, ordered chronologically by issue
+  description: ''
