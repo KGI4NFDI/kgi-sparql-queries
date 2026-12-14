@@ -1,0 +1,148 @@
+domain: data.europa.eu
+namespace: examples
+target_graph_name: data-europa-eu
+queries:
+- name: Get a list of all catalogues on data.europa.eu
+  namespace: examples
+  domain: data.europa.eu
+  query_id: get-a-list-of-all-catalogues-on-data-europa-eu--examples@data.europa.eu
+  sparql: |-
+    PREFIX dcat: <http://www.w3.org/ns/dcat#>
+    PREFIX dct: <http://purl.org/dc/terms/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    SELECT DISTINCT ?parentCatalog ?catalog ?title ?spatial ?typePublisher ?homepage ?email
+    WHERE {?catalog ?p ?o.
+    FILTER (?o=<http://www.w3.org/ns/dcat#Catalog>)
+    OPTIONAL {?catalog <http://purl.org/dc/terms/title> ?title}
+    OPTIONAL {?parentCatalog <http://purl.org/dc/terms/hasPart> ?catalog}
+    OPTIONAL {?catalog <http://purl.org/dc/terms/spatial> ?spatial.}
+    OPTIONAL {?catalog <http://purl.org/dc/terms/publisher> ?publisher.
+    OPTIONAL {?publisher <http://xmlns.com/foaf/0.1/homepage> ?homepage.}
+    OPTIONAL {?publisher <http://xmlns.com/foaf/0.1/mbox> ?email.}
+    OPTIONAL {?publisher <http://purl.org/dc/terms/type> ?typePublisher.}
+    }
+    }
+    ORDER BY DESC (?spatial)
+  url: https://data.europa.eu/en/about/sparql
+  title: Get a list of all catalogues on data.europa.eu
+  description: ''
+- name: Show all datasets, distributions and data service of the former EU Open Data
+    Portal
+  namespace: examples
+  domain: data.europa.eu
+  query_id: show-all-datasets-distributions-and-data-service-of-the-former-eu-open-data-portal--examples@data.europa.eu
+  sparql: "PREFIX dcat: <http://www.w3.org/ns/dcat#>\nPREFIX odp:  <http://data.europa.eu/euodp/ontologies/ec-odp#>\n\
+    PREFIX dct: <http://purl.org/dc/terms/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    PREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nSELECT DISTINCT *\nWHERE { \n<http://data.europa.eu/88u/catalogue/european-union-open-data-portal>\
+    \ a dcat:Catalog;\n\tdct:hasPart ?subCatalogue.\n?subCatalogue dcat:dataset ?datasetURI.\n\
+    ?datasetURI a dcat:Dataset;\ndcat:distribution ?distributionURI.\n?distributionURI\
+    \ a dcat:Distribution.\nOPTIONAL {\n?distributionURI dcat:accessService ?dataServiceURI.\n\
+    ?dataServiceURI a dcat:DataService;\ndcat:servesDataset ?datasetURI}}"
+  url: https://data.europa.eu/en/about/sparql
+  title: Show all datasets, distributions and data service of the former EU Open Data
+    Portal
+  description: ''
+- name: Datasets, their publisher and keywords in the Environment thematic category
+  namespace: examples
+  domain: data.europa.eu
+  query_id: datasets-their-publisher-and-keywords-in-the-environment-thematic-category--examples@data.europa.eu
+  sparql: "PREFIX dcat: <http://www.w3.org/ns/dcat#>\nPREFIX odp:  <http://data.europa.eu/euodp/ontologies/ec-odp#>\n\
+    PREFIX dct: <http://purl.org/dc/terms/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    PREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nSELECT DISTINCT ?datasetURI ?datasetTitle\
+    \ ?publisher (GROUP_CONCAT(?keyword; SEPARATOR = \" | \") AS ?keywords)\nWHERE\
+    \ { \n?datasetURI a dcat:Dataset;\n      dct:publisher/rdfs:label|dct:publisher/skos:prefLabel\
+    \ ?publisher;\n      dcat:theme <http://publications.europa.eu/resource/authority/data-theme/ENVI>;\
+    \ #this is the theme for Environment\n       dcat:keyword ?keyword;\n       dct:title\
+    \ ?datasetTitle. \n  FILTER(LANG(?datasetTitle)= \"\" || LANG(?datasetTitle) =\
+    \ \"en\").\n  FILTER (LANG(?publisher) = \"\" || LANG(?publisher) = \"en\") .\n\
+    \  } \nORDER BY ?datasetURI"
+  url: https://data.europa.eu/en/about/sparql
+  title: Datasets, their publisher and keywords in the Environment thematic category
+  description: ''
+- name: Retrieve datasets for which a Eurovoc term is defined
+  namespace: examples
+  domain: data.europa.eu
+  query_id: retrieve-datasets-for-which-a-eurovoc-term-is-defined--examples@data.europa.eu
+  sparql: "PREFIX dcat: <http://www.w3.org/ns/dcat#>\nPREFIX odp:  <http://data.europa.eu/euodp/ontologies/ec-odp#>\n\
+    PREFIX dct: <http://purl.org/dc/terms/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    PREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nSELECT DISTINCT ?datasetTitle ?eurovocURI\
+    \ ?eurovocLabel\nWHERE { \n?datasetURI a dcat:Dataset;\n       dct:title ?datasetTitle;\n\
+    \       dcat:theme |dct:subject ?eurovocURI. FILTER(?eurovocURI= <http://eurovoc.europa.eu/437655>\
+    \ || ?eurovocURI= <http://eurovoc.europa.eu/7219> || ?eurovocURI = <http://eurovoc.europa.eu/7939>\
+    \ ). \n     ?eurovocURI skos:prefLabel ?eurovocLabel. FILTER (LANGMATCHES(LANG(?eurovocLabel),\
+    \ \"en\")) .\n  FILTER(LANG(?datasetTitle)= \"\" || LANG(?datasetTitle) = \"en\"\
+    ).\n}"
+  url: https://data.europa.eu/en/about/sparql
+  title: Retrieve datasets for which a Eurovoc term is defined
+  description: ''
+- name: Retrieve dates related to a specific dataset
+  namespace: examples
+  domain: data.europa.eu
+  query_id: retrieve-dates-related-to-a-specific-dataset--examples@data.europa.eu
+  sparql: "PREFIX dcat: <http://www.w3.org/ns/dcat#>\nPREFIX odp:  <http://data.europa.eu/euodp/ontologies/ec-odp#>\n\
+    PREFIX dct: <http://purl.org/dc/terms/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    PREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nSELECT DISTINCT ?datasetTitle ?recordDateCreated\
+    \ ?recordDateUpdated ?datasetDateCreated ?datasetDateModified ?periodoStart ?periodEnd\
+    \ ?distributionDateCreated ?distributionDateUpdated ?frequencyOfUpdate \nWHERE\
+    \ { ?recordURI a dcat:CatalogRecord;\n\t\tfoaf:primaryTopic ?datasetURI. FILTER(?datasetURI=<http://data.europa.eu/88u/dataset/eurobarometer-2012-on-perceptions-of-discrimination-in-the-eu>).\n\
+    ?recordURI\tdct:issued ?recordDateCreated;\n\t\tdct:modified ?recordDateUpdated.\n\
+    ?datasetURI a dcat:Dataset;\n           dct:title ?datasetTitle;\n           dcat:distribution\
+    \ ?distributionURI.\nOPTIONAL {\n    ?datasetURI dct:issued ?datasetDateCreated;\n\
+    \                dct:modified ?datasetDateModified.}\nOPTIONAL {\n?datasetURI\t\
+    dct:temporal ?periodOfTime.\n?periodOfTime dcat:startDate ?periodoStart;\n\t\t\
+    \t  dcat:endDate ?periodEnd.}\nOPTIONAL {\n    ?distributionURI dct:issued ?distributionDateCreated;\
+    \ \n\t\t\t\t\tdct:modified ?distributionDateUpdated;\n     \t\t\t\tdct:accrualPeriodicity\
+    \ ?frequencyOfUpdate.}\n  FILTER(LANGMATCHES(LANG(?datasetTitle), \"en\"))\n}"
+  url: https://data.europa.eu/en/about/sparql
+  title: Retrieve dates related to a specific dataset
+  description: ''
+- name: Find dataset distributions of a specific file-type
+  namespace: examples
+  domain: data.europa.eu
+  query_id: find-dataset-distributions-of-a-specific-file-type--examples@data.europa.eu
+  sparql: "PREFIX dcat: <http://www.w3.org/ns/dcat#>\nPREFIX odp:  <http://data.europa.eu/euodp/ontologies/ec-odp#>\n\
+    PREFIX dct: <http://purl.org/dc/terms/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    PREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nSELECT distinct ?datastURI ?accessURL\
+    \ ?IANAfileType ?IANALabel ?OPLabel\n\nWHERE { ?datastURI a dcat:Dataset;\n  \
+    \             dcat:distribution ?distributionURI.\n?distributionURI dcat:accessURL\
+    \ ?accessURL;\n\t\t\t\tdct:format ?OPFileType. FILTER(?OPFileType=<http://publications.europa.eu/resource/authority/file-type/XML>)\n\
+    \  ?OPFileType skos:prefLabel ?OPLabel. FILTER(LANGMATCHES(LANG(?OPLabel),\"en\"\
+    ))\nOPTIONAL {\n    ?distributionURI dcat:mediaType ?IANAfileType.\n  \t?IANAfileType\
+    \ rdf:value ?IANALabel}\n}\nORDER BY ?datastURI"
+  url: https://data.europa.eu/en/about/sparql
+  title: Find dataset distributions of a specific file-type
+  description: ''
+- name: See the status of Distributions of a selected dataset
+  namespace: examples
+  domain: data.europa.eu
+  query_id: see-the-status-of-distributions-of-a-selected-dataset--examples@data.europa.eu
+  sparql: "PREFIX dcat: <http://www.w3.org/ns/dcat#>\nPREFIX odp:  <http://data.europa.eu/euodp/ontologies/ec-odp#>\n\
+    PREFIX dct: <http://purl.org/dc/terms/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX adms: <http://www.w3.org/ns/adms#>\n\
+    \nSELECT DISTINCT ?distributionURI ?distribtuionTitle ?statusLabel\nWHERE {\n\
+    <http://data.europa.eu/88u/dataset/eurovoc> a dcat:Dataset;\n  \t\tdcat:distribution\
+    \ ?distributionURI.\n?distributionURI adms:status ?distributionStatus.\nOPTIONAL\
+    \ {?distributionURI dct:title ?distribtuionTitle. FILTER(LANGMATCHES(LANG(?distribtuionTitle),\
+    \ \"en\"))}\n?distributionStatus skos:prefLabel ?statusLabel. \nFILTER(LANGMATCHES(LANG(?statusLabel),\
+    \ \"en\"))\n}"
+  url: https://data.europa.eu/en/about/sparql
+  title: See the status of Distributions of a selected dataset
+  description: ''
+- name: Publishers by catalogue
+  namespace: examples
+  domain: data.europa.eu
+  query_id: publishers-by-catalogue--examples@data.europa.eu
+  sparql: "PREFIX dcat: <http://www.w3.org/ns/dcat#>\nPREFIX odp:  <http://data.europa.eu/euodp/ontologies/ec-odp#>\n\
+    PREFIX dct: <http://purl.org/dc/terms/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    PREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nSELECT DISTINCT ?publisher ?publisherName\
+    \ ?publisherLabel\nWHERE {\n<http://data.europa.eu/88u/catalogue/nkod-opendata-cz>\
+    \ a dcat:Catalog;\n  \t\tdcat:dataset ?datatsetURI.\n?datatsetURI  dct:publisher\
+    \ ?publisher.\n\nOPTIONAL{?publisher foaf:name ?publisherName}\nOPTIONAL {?publisher\
+    \ skos:prefLabel ?publisherLabel}\n}\nLIMIT 25"
+  url: https://data.europa.eu/en/about/sparql
+  title: Publishers by catalogue
+  description: ''
