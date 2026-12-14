@@ -109,3 +109,4 @@ sources:
     domain: nomisma.org
     graph: nomisma
     url: https://nomisma.org/documentation/sparql/
+    endpoint: https://nomisma.org/query
