@@ -2,9 +2,10 @@
 Harvest the example queries of the sources in data/sources.yaml with snapquery
 """
 
+import json
 import re
 from collections import Counter
-from typing import List, Optional
+from typing import Any, List, Optional
 
 import requests
 import yaml
@@ -101,6 +102,61 @@ def harvest_wikitext(source: dict, wikitext: Optional[str] = None) -> NamedQuery
     return query_set
 
 
+def json_value(record: Any, path: str) -> Any:
+    """
+    get a value of a JSON record by a dotted path
+
+    Args:
+        record: the parsed JSON
+        path: the keys separated by dots, e.g. attributes.title; empty for the record itself
+
+    Returns:
+        the value, None where a key is missing
+    """
+    value = record
+    for key in path.split(".") if path else []:
+        value = value.get(key) if isinstance(value, dict) else None
+    return value
+
+
+def harvest_json(source: dict, text: Optional[str] = None) -> NamedQuerySet:
+    """
+    extract the example queries of a JSON API, e.g. the one behind a
+    JavaScript page; the fields mapping of the source gives the dotted path of
+    the list of examples (items) and, within an example, of its title,
+    description and query text (sparql)
+
+    Args:
+        source: the source record
+        text: the API response, fetched from the source url when None
+
+    Returns:
+        the snapquery named query set
+    """
+    if text is None:
+        response = requests.get(source["url"], headers={"User-Agent": USER_AGENT}, timeout=30)
+        response.raise_for_status()
+        text = response.text
+    fields = source["fields"]
+    # a changed API gives no list, which the harvest reports as no queries found
+    items = json_value(json.loads(text), fields.get("items", "")) or []
+    query_set = NamedQuerySet(domain=source["domain"], namespace=source["namespace"], target_graph_name=source["graph"])
+    for item in items:
+        title = json_value(item, fields["title"])
+        description = json_value(item, fields["description"]) if "description" in fields else None
+        query = NamedQuery(
+            domain=source["domain"],
+            namespace=source["namespace"],
+            name=title,
+            title=title,
+            description=description or "",
+            url=source.get("page", source["url"]),
+            sparql=json_value(item, fields["sparql"]).strip(),
+        )
+        query_set.add(query)
+    return query_set
+
+
 def harvest_source(source: dict, content: Optional[str] = None) -> NamedQuerySet:
     """
     extract the example queries of a source with the extractor for its format
@@ -114,6 +170,8 @@ def harvest_source(source: dict, content: Optional[str] = None) -> NamedQuerySet
     """
     if source.get("format") == "wikitext":
         query_set = harvest_wikitext(source, content)
+    elif source.get("format") == "json":
+        query_set = harvest_json(source, content)
     else:
         query_set = harvest_html(source, content)
     return query_set

@@ -2,7 +2,7 @@ import unittest
 
 import yaml
 
-from kgi_example_queries.harvest import harvest_source, harvest_wikitext, load_sources
+from kgi_example_queries.harvest import harvest_source, harvest_wikitext, json_value, load_sources
 
 WIKITEXT = """
 == Cats ==
@@ -19,6 +19,16 @@ HTML = """
 <pre>ex: &lt;http://example.org/&gt;</pre>
 <h2>Counting</h2>
 <pre>SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }</pre>
+"""
+
+# the shape of ORKG's Strapi API, https://orkg.org/strapi/api/sparql-examples/
+JSON = """
+{"data": [
+  {"id": 1, "title": "Comparisons", "content": "# Comparisons\\nSELECT ?c WHERE { ?c a orkgc:Comparison }\\n",
+   "description": "Get the list of comparisons"},
+  {"id": 2, "title": "Shapes", "content": "CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }", "description": null}
+ ],
+ "meta": {"pagination": {"page": 1, "pageSize": 100, "pageCount": 1, "total": 2}}}
 """
 
 SOURCE = {
@@ -71,6 +81,23 @@ class TestHarvest(unittest.TestCase):
         self.assertEqual("example-queries-2--example@example.org", query_set.queries[1].query_id)
         self.assertEqual("https://example.org/doc#examples", query_set.queries[0].url)
         self.assertEqual("https://example.org/doc", query_set.queries[2].url)
+
+    def test_harvest_json(self):
+        """
+        test that the examples of a JSON API become a snapquery named query set
+        """
+        source = dict(SOURCE, format="json", url="https://example.org/api/examples", page="https://example.org/sparql/")
+        source["fields"] = {"items": "data", "title": "title", "description": "description", "sparql": "content"}
+        query_set = harvest_source(source, JSON)
+        names = [query.name for query in query_set.queries]
+        self.assertEqual(["Comparisons", "Shapes"], names)
+        self.assertEqual("# Comparisons\nSELECT ?c WHERE { ?c a orkgc:Comparison }", query_set.queries[0].sparql)
+        self.assertEqual("Get the list of comparisons", query_set.queries[0].description)
+        self.assertEqual("", query_set.queries[1].description)
+        self.assertEqual("https://example.org/sparql/", query_set.queries[1].url)
+        self.assertEqual("shapes--example@example.org", query_set.queries[1].query_id)
+        self.assertEqual("Shapes", json_value({"attributes": {"title": "Shapes"}}, "attributes.title"))
+        self.assertEqual(0, len(harvest_source(source, '{"error": "moved"}')))
 
     def test_pinned_sources(self):
         """
