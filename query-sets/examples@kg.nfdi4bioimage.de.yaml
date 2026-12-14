@@ -1,0 +1,202 @@
+domain: kg.nfdi4bioimage.de
+namespace: examples
+target_graph_name: nfdi4bioimage
+queries:
+- name: Named graphs
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: named-graphs--examples@kg.nfdi4bioimage.de
+  sparql: |-
+    SELECT ?graph (count(?subject) as ?number_of_triples)
+    WHERE {
+      graph ?graph {  ?subject ?predicate ?object }
+    }
+    group by ?graph
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L36
+  title: Named graphs
+  description: ''
+- name: spo
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: spo--examples@kg.nfdi4bioimage.de
+  sparql: "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nprefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>\n\
+    select ?s ?p ?plabel ?o ?olabel where \n{\n  ?s ?p ?o\n  optional {\n    ?p rdfs:label\
+    \ ?plabel.\n  }\n  optional {\n    ?o rdfs:label ?olabel .\n  }\n}\nlimit 10"
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L63
+  title: spo
+  description: ''
+- name: Creators and contributors for a record
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: creators-and-contributors-for-a-record--examples@kg.nfdi4bioimage.de
+  sparql: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>
+    prefix nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+    select *
+    where
+    {
+      <https://doi.org/10.5281/zenodo.14013026> dcite:creator ?creator .
+      ?creator dcite:givenName ?creator_given_name ;
+               dcite:familyName ?creator_family_name .
+      ?creator dcite:affiliation ?affiliation .
+      filter(isiri(?affiliation))
+      ?affiliation rdfs:label ?affiliation_name .
+    }
+    limit 40
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L99
+  title: Creators and contributors for a record
+  description: ''
+- name: ORCID properties
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: orcid-properties--examples@kg.nfdi4bioimage.de
+  sparql: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>
+    prefix nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+    select *
+    where
+    {
+      <https://orcid.org/0000-0001-7734-3771> dcite:givenName ?first;
+                                              dcite:familyName ?last .
+    }
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L139
+  title: ORCID properties
+  description: ''
+- name: Number of records in zenodo community
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: number-of-records-in-zenodo-community--examples@kg.nfdi4bioimage.de
+  sparql: "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nprefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>\n\
+    prefix nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>\nprefix zenodocomm:\
+    \ <https://zenodo.org/communities/>\nprefix sio: <http://semanticscience.org/resource/>\n\
+    prefix n4bikg: <https://kg.nfdi4bioimage.de/n4bikg/>\nprefix dcat: <http://www.w3.org/ns/dcat#>\n\
+    PREFIX schema:     <http://schema.org/>\nprefix n4bikg: <https://kg.nfdi4bioimage.de/n4bikg/>\n\
+    prefix sparql: <http://www.w3.org/ns/sparql-service-description#>\nprefix ror:\
+    \ <https://ror.org/>\nprefix obo: <http://purl.obolibrary.org/obo/>\nselect (count(?record)\
+    \ as ?records) where {\n  graph <https://kg.nfdi4bioimage.de/n4bikg/n4bi_zenodo_community>\
+    \ { <https://zenodo.org/communities/nfdi4bioimage> <http://semanticscience.org/resource/SIO_000088>\
+    \ ?record} \n  }\nlimit 10"
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L164
+  title: Number of records in zenodo community
+  description: ''
+- name: Number of records total
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: number-of-records-total--examples@kg.nfdi4bioimage.de
+  sparql: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>
+    prefix nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+    prefix zenodocomm: <https://zenodo.org/communities/>
+    prefix sio: <http://semanticscience.org/resource/>
+
+    select distinct ?record where
+    {
+      ?record dcite:creator ?creator .
+    }
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L182
+  title: Number of records total
+  description: ''
+- name: Count number of creators and contributors per record.
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: count-number-of-creators-and-contributors-per-record--examples@kg.nfdi4bioimage.de
+  sparql: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>
+    prefix nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+    select ?record (count(distinct ?creator) as ?ncreators) (count(distinct ?contributor) as ?ncontributor)
+    where
+    {
+      ?record dcite:contributor ?contributor ;
+              dcite:creator ?creator .
+    }
+    group by ?record
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L401
+  title: Count number of creators and contributors per record.
+  description: ''
+- name: Records by institution (affiliation)
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: records-by-institution-affiliation--examples@kg.nfdi4bioimage.de
+  sparql: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>
+    prefix nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+    select ?institution (count(distinct ?record) as ?nrecords)
+    where
+
+    {
+      ?record dcite:creator ?creator .
+      ?creator dcite:affiliation ?institution .
+      filter(isiri(?institution))
+    }
+    group by ?institution
+    order by desc(?nrecords)
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L462
+  title: Records by institution (affiliation)
+  description: ''
+- name: Records by creator
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: records-by-creator--examples@kg.nfdi4bioimage.de
+  sparql: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>
+    prefix nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+    select ?creator (count(distinct ?record) as ?nrecords)
+    where
+
+    {
+      ?record dcite:creator ?creator .
+      ?creator dcite:familyName ?name .
+    }
+    group by ?creator
+    order by desc(?nrecords)
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L549
+  title: Records by creator
+  description: ''
+- name: Number of images per OMERO instance.
+  namespace: examples
+  domain: kg.nfdi4bioimage.de
+  query_id: number-of-images-per-omero-instance--examples@kg.nfdi4bioimage.de
+  sparql: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix dcite: <https://schema.datacite.org/meta/kernel-4.6/metadata.xsd#>
+    prefix nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+    prefix zenodocomm: <https://zenodo.org/communities/>
+    prefix sio: <http://semanticscience.org/resource/>
+    prefix n4bikg: <https://kg.nfdi4bioimage.de/n4bikg/>
+    prefix dcat: <http://www.w3.org/ns/dcat#>
+    PREFIX schema:     <http://schema.org/>
+    prefix n4bikg: <https://kg.nfdi4bioimage.de/n4bikg/>
+    prefix sparql: <http://www.w3.org/ns/sparql-service-description#>
+    prefix ror: <https://ror.org/>
+    prefix obo: <http://purl.obolibrary.org/obo/>
+    prefix omecore: <https://ld.openmicroscopy.org/core/>
+    select * where {
+      graph n4bikg:services {
+        ?omero dcat:accesURL ?sparql_endpoint_url .
+     }
+      }
+  url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org?plain=1#L759
+  title: Number of images per OMERO instance.
+  description: ''

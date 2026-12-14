@@ -76,7 +76,7 @@ class TestHarvest(unittest.TestCase):
         """
         test that the committed query sets of the pinned sources are complete
         """
-        expected = {"D31": 29, "LADDER": 13, "MONITOR": 1}
+        expected = {"D31": 29, "LADDER": 13, "MONITOR": 1, "KGR77": 10}
         for source in load_sources():
             if source.get("format") != "pinned":
                 continue
