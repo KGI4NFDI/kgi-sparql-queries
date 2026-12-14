@@ -44,6 +44,9 @@ class TestHarvest(unittest.TestCase):
         self.assertTrue(len(sources) > 0)
         for source in sources:
             self.assertTrue(source["url"].startswith("https://"), source["id"])
+            # a source for every KG (graph: various) may have no endpoint
+            if source["graph"] != "various" or "endpoint" in source:
+                self.assertTrue(source["endpoint"].startswith("https://"), source["id"])
 
     def test_harvest_wikitext(self):
         """
