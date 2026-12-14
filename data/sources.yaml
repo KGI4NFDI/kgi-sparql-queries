@@ -62,8 +62,8 @@ sources:
     graph: semantic-kompakkt
     format: wikitext
     url: https://wikibase.semantic-kompakkt.de/wiki/Query/Examples
-    # Wikibase Suite's default path, not verified: the host returned 503 on 2026-10-22
-    endpoint: https://query.semantic-kompakkt.de/proxy/wdqs/bigdata/namespace/wdq/sparql
+    # answered kgi-interop-monitor's run of 2026-12-14 02:28 UTC with state ok
+    endpoint: https://query.semantic-kompakkt.de/sparql
   - id: KGR1
     name: Aktienführer Knowledge Graph
     namespace: examples
@@ -89,3 +89,17 @@ sources:
     format: pinned
     url: https://doi.org/10.5281/zenodo.15780729
     endpoint: https://sparql.kgi.services.base4nfdi.de/api/
+  - id: LADDER
+    name: kgi-interop-monitor checklist ladder
+    namespace: checklist-ladder
+    domain: kgi.services.base4nfdi.de
+    graph: various
+    format: pinned
+    url: https://github.com/KGI4NFDI/kgi-interop-monitor/tree/2c21557e6ca5429cdbbc4c8a4640bce08d3760be/src/kgi_interop_monitor/queries
+  - id: MONITOR
+    name: kgi-interop-monitor federation check
+    namespace: interop-monitor
+    domain: kgi.services.base4nfdi.de
+    graph: various
+    format: pinned
+    url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/3048a1a238f950bad29782c946a62d47c8d6c475/src/kgi_interop_monitor/resources/queries/federation.rq

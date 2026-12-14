@@ -44,7 +44,9 @@ class TestHarvest(unittest.TestCase):
         self.assertTrue(len(sources) > 0)
         for source in sources:
             self.assertTrue(source["url"].startswith("https://"), source["id"])
-            self.assertTrue(source["endpoint"].startswith("https://"), source["id"])
+            # a source for every KG (graph: various) may have no endpoint
+            if source["graph"] != "various" or "endpoint" in source:
+                self.assertTrue(source["endpoint"].startswith("https://"), source["id"])
 
     def test_harvest_wikitext(self):
         """
@@ -72,9 +74,9 @@ class TestHarvest(unittest.TestCase):
 
     def test_pinned_sources(self):
         """
-        test that the committed query set of the pinned D3.1 source is complete
+        test that the committed query sets of the pinned sources are complete
         """
-        expected = {"d3.1": 29}
+        expected = {"d3.1": 29, "checklist-ladder": 13, "interop-monitor": 1}
         for source in load_sources():
             if source.get("format") != "pinned":
                 continue

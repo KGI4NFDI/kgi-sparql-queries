@@ -82,3 +82,7 @@ rdflib-nested-service:
     - getting-basic-information-for-one-item--examples@wikidata.org
     - listing-1-9--d3.1@kgi.services.base4nfdi.de
     - using-values-for-extracting-scientific-articles-of-specific-authors--examples@wikidata.org
+deliberate-syntax-error:
+  description: "a syntax error on purpose, to test how an endpoint reports errors (#33)"
+  queries:
+    - b-malformed--checklist-ladder@kgi.services.base4nfdi.de
