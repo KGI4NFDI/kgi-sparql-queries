@@ -112,3 +112,11 @@ sources:
     graph: nomisma
     url: https://nomisma.org/documentation/sparql/
     endpoint: https://nomisma.org/query
+  - id: KGR60
+    name: data.europa.eu
+    namespace: examples
+    domain: data.europa.eu
+    graph: data-europa-eu
+    format: links
+    url: https://data.europa.eu/en/about/sparql
+    endpoint: https://data.europa.eu/sparql
