@@ -112,3 +112,16 @@ sources:
     graph: nomisma
     url: https://nomisma.org/documentation/sparql/
     endpoint: https://nomisma.org/query
+  - id: KGR43
+    name: Open Research Knowledge Graph
+    namespace: examples
+    domain: orkg.org
+    graph: orkg
+    format: json
+    url: https://orkg.org/strapi/api/sparql-examples/?pagination[pageSize]=100
+    page: https://orkg.org/sparql/
+    fields:
+      items: data
+      title: title
+      description: description
+      sparql: content
