@@ -2,6 +2,8 @@
 # a source is an HTML page with the queries in pre or textarea elements,
 # with format: wikitext a wiki page with the queries in SPARQL templates,
 # or with format: pinned a query set written by a script in scripts/ and kept by the harvest;
+# an HTML source with several pages lists them under pages, each a URL or a url
+# with the ids of the section headings whose queries it takes
 # endpoint is the SPARQL endpoint the source publishes its queries for, from the KGI registry
 # (kgi-interop-monitor's snapshot), with the SPARQL path where the registry names a query UI
 sources:

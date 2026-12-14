@@ -21,6 +21,20 @@ HTML = """
 <pre>SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }</pre>
 """
 
+# a page of several sections, of which the source takes only the one with id locate
+PARTNER_HTML = """
+<h1 id="partner">Partner KG</h1>
+<h2 id="query-interfaces">Query interfaces</h2>
+<pre>curl --data-urlencode 'query=SELECT * WHERE { ?s ?p ?o }' https://partner.example.org/sparql</pre>
+<h2 id="locate">Locate it</h2>
+<pre>SELECT ?dataset WHERE { ?dataset a &lt;http://example.org/Dataset&gt; }</pre>
+<h3>Counting</h3>
+<pre>SELECT ?g WHERE { GRAPH ?g { } }</pre>
+<h2 id="competency-questions">Competency questions</h2>
+<h3 id="cq1">CQ1</h3>
+<pre>SELECT ?material WHERE { ?material a &lt;http://example.org/Material&gt; }</pre>
+"""
+
 SOURCE = {
     "id": "X1",
     "name": "Example",
@@ -71,6 +85,24 @@ class TestHarvest(unittest.TestCase):
         self.assertEqual("example-queries-2--example@example.org", query_set.queries[1].query_id)
         self.assertEqual("https://example.org/doc#examples", query_set.queries[0].url)
         self.assertEqual("https://example.org/doc", query_set.queries[2].url)
+
+    def test_harvest_html_pages(self):
+        """
+        test that the pages of a source become one query set, taking only
+        the listed sections of a page, and that a heading shared across the
+        pages is numbered
+        """
+        source = dict(SOURCE)
+        source["pages"] = [
+            "https://example.org/doc",
+            {"url": "https://example.org/partner", "sections": ["locate"]},
+        ]
+        pages = {"https://example.org/doc": HTML, "https://example.org/partner": PARTNER_HTML}
+        query_set = harvest_source(source, pages)
+        names = [query.name for query in query_set.queries]
+        self.assertEqual(["Example queries 1", "Example queries 2", "Counting 1", "Locate it", "Counting 2"], names)
+        self.assertEqual("https://example.org/partner#locate", query_set.queries[3].url)
+        self.assertEqual("SELECT ?g WHERE { GRAPH ?g { } }", query_set.queries[4].sparql)
 
     def test_pinned_sources(self):
         """
