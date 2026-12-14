@@ -103,3 +103,10 @@ sources:
     graph: various
     format: pinned
     url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/3048a1a238f950bad29782c946a62d47c8d6c475/src/kgi_interop_monitor/resources/queries/federation.rq
+  - id: KGR25
+    name: B3Kat
+    namespace: b3kat
+    domain: lod.b3kat.de
+    graph: b3kat
+    url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
+    endpoint: https://lod.b3kat.de/sparql
