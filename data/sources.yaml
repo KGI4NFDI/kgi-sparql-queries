@@ -103,3 +103,11 @@ sources:
     graph: various
     format: pinned
     url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/3048a1a238f950bad29782c946a62d47c8d6c475/src/kgi_interop_monitor/resources/queries/federation.rq
+  - id: KGR68
+    name: UnHide
+    namespace: examples
+    domain: unhide.helmholtz-metadaten.de
+    graph: unhide
+    url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries
+    # UnHide's docs name this QLever host; not verified: the KGI registry and the monitor have no endpoint
+    endpoint: https://sparql.unhide.helmholtz-metadaten.de
