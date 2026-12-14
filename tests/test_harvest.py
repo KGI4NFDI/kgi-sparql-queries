@@ -76,11 +76,11 @@ class TestHarvest(unittest.TestCase):
         """
         test that the committed query sets of the pinned sources are complete
         """
-        expected = {"d3.1": 29, "checklist-ladder": 13, "interop-monitor": 1}
+        expected = {"D31": 29, "LADDER": 13, "MONITOR": 1}
         for source in load_sources():
             if source.get("format") != "pinned":
                 continue
             path = f"query-sets/{source['namespace']}@{source['domain']}.yaml"
             with open(path, encoding="utf-8") as yaml_file:
                 query_set = yaml.safe_load(yaml_file)
-            self.assertEqual(expected[source["namespace"]], len(query_set["queries"]), path)
+            self.assertEqual(expected[source["id"]], len(query_set["queries"]), path)
