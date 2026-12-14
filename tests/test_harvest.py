@@ -76,7 +76,7 @@ class TestHarvest(unittest.TestCase):
         """
         test that the committed query sets of the pinned sources are complete
         """
-        expected = {"d3.1": 29, "checklist-ladder": 13, "interop-monitor": 1}
+        expected = {"d3.1": 29, "checklist-ladder": 13, "interop-monitor": 1, "sparql-inventory": 81}
         for source in load_sources():
             if source.get("format") != "pinned":
                 continue

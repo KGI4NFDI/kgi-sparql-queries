@@ -117,3 +117,11 @@ sources:
     graph: b3kat
     url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
     endpoint: https://lod.b3kat.de/sparql
+  - id: KGR28-INVENTORY
+    name: MaRDI portal's own queries, inventory of the QLever migration
+    namespace: sparql-inventory
+    domain: portal.mardi4nfdi.de
+    graph: mardi
+    format: pinned
+    url: https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232
+    endpoint: https://query.portal.mardi4nfdi.de/sparql

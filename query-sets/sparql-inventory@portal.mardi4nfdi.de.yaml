@@ -1,0 +1,2047 @@
+domain: portal.mardi4nfdi.de
+namespace: sparql-inventory
+target_graph_name: mardi
+queries:
+- name: Module:BacklinksList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-backlinkslist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?subject (COALESCE(?__subjectLabel, STR(?subject)) AS ?subjectLabel) (SAMPLE(?__zbmath_de_number) AS ?zbmath_de_number)
+    WHERE {
+        ?subject ?predicate wd:Q1025939 .
+        FILTER(STRSTARTS(STR(?predicate), "https://portal.mardi4nfdi.de/prop/direct/"))
+        FILTER NOT EXISTS { ?subject wdt:P31 wd:Q7266523 }
+        OPTIONAL { ?subject rdfs:label ?__subjectLabel . FILTER(LANG(?__subjectLabel) = "en") }
+        OPTIONAL { ?subject wdt:P1451 ?__zbmath_de_number . }
+    }
+    GROUP BY ?subject ?__subjectLabel
+    LIMIT 100
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:BacklinksList, SPARQL (source line 72)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?subjectLabel` to `?__subjectLabel`
+    so the `AS ?subjectLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable); renamed body variable `?zbmath_de_number` to `?__zbmath_de_number`
+    so the `AS ?zbmath_de_number` projection is legal (QLever rejects re-binding an
+    in-scope variable)'
+- name: Module:CitesFormula#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-citesformula-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target: <https://portal.mardi4nfdi.de/entity/Q5165341>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT DISTINCT
+        ?publication_date ?work
+        (REPLACE(STR(?work), "^.*/", "") AS ?qid)
+        (COALESCE(?__workLabel, STR(?work)) AS ?workLabel)
+        ?item_type
+
+    WHERE {
+      { ?work wdt:P1456 target: }
+      UNION
+      { ?work wdt:P1560 target: }
+
+      {
+        VALUES ?allowedValues { wd:Q5976449 wd:Q5976450 wd:Q5984635 }
+        ?work wdt:P1460 ?allowedValues .
+      }
+      UNION
+      {
+        ?work wdt:P31 wd:Q56887 .
+      }
+
+      OPTIONAL { ?work wdt:P28 ?publication_datetime . }
+      OPTIONAL { ?work wdt:P170 ?last_updated . }
+
+      BIND(
+        COALESCE(
+          xsd:date(?publication_datetime),
+          xsd:date(?last_updated),
+          "N/A"
+        ) AS ?publication_date
+      )
+
+      OPTIONAL { ?work wdt:P1460 ?item_type . }
+      OPTIONAL { ?work rdfs:label ?__workLabel . FILTER(LANG(?__workLabel) = "en") }
+    }
+
+    ORDER BY DESC(?publication_date)
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:CitesFormula, SPARQL #1 (source line 24)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?workLabel` to `?__workLabel` so the
+    `AS ?workLabel` projection is legal (QLever rejects re-binding an in-scope variable);
+    declared missing prefixes `xsd` (QLever has no built-in prefixes)'
+- name: Module:CitesFormula#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-citesformula-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target: <https://portal.mardi4nfdi.de/entity/Q5165341>\nPREFIX rdfs:\
+    \ <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    SELECT\n  ?publication_date ?work (COALESCE(?__lbl_work, STR(?work)) AS ?workLabel)\
+    \ \n  ?workUrl\n  (REPLACE(STR(?work), \"^.*/\", \"\") AS ?qid)\n  ?item_type\n\
+    \  ?item_type_label\n  \nWHERE {\n  ?work wdt:P1456 target: .\n  VALUES ?allowedValues\
+    \ { wd:Q5976449 wd:Q5976450 wd:Q5984635 } \n  ?work wdt:P1460 ?allowedValues.\n\
+    \n  OPTIONAL {\n    ?work wdt:P28 ?publication_datetime .\n  }\n  OPTIONAL {\n\
+    \    ?work wdt:P170 ?last_updated .\n  }\n  BIND(COALESCE(xsd:date(?publication_datetime),\
+    \ xsd:date(?last_updated), \"N/A\") AS ?publication_date)\n\n  OPTIONAL {\n  \
+    \  ?work wdt:P1460 ?item_type .\n    BIND(REPLACE(STR(?item_type), \"^.*/(Q[0-9]+)$\"\
+    , \"$1\") AS ?item_type_short)\n    BIND(IF(?item_type_short = \"Q5976449\", \"\
+    Paper\", \n         IF(?item_type_short = \"Q5984635\", \"Dataset\",\n       \
+    \  IF(?item_type_short = \"Q5976450\", \"Software\", \"Other\"))) AS ?item_type_label)\n\
+    \    BIND(CONCAT(\n      IF(?item_type_short = \"Q5976449\", \"https://portal.mardi4nfdi.de/wiki/Publication:\"\
+    , \n      IF(?item_type_short = \"Q5984635\", \"https://portal.mardi4nfdi.de/wiki/Dataset:\"\
+    , \n      IF(?item_type_short = \"Q5976450\", \"https://portal.mardi4nfdi.de/wiki/Software:\"\
+    , \"https://portal.mardi4nfdi.de/wiki/\"))), \n      REPLACE(STR(?work), \"^.*/Q\"\
+    , \"\")\n    ) AS ?workUrl)\n  }\n\n  OPTIONAL { ?work rdfs:label ?__lbl_work\
+    \ . FILTER(LANG(?__lbl_work) = \"en\") }\n}\n\nORDER BY DESC(?publication_date)"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:CitesFormula, SPARQL #2 (source line 141)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?workLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs`, `wd`, `wdt`, `xsd` (QLever has no built-in prefixes)'
+- name: Module:CommunityProjectList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-communityprojectlist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q6038427>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?work (COALESCE(?__workLabel, STR(?work)) AS ?workLabel) ?projectURL
+    WHERE {
+      ?work wdt:P1495 target1: .
+      ?work wdt:P31 wd:Q6205094 .
+      OPTIONAL { ?work wdt:P104 ?projectURL }
+      OPTIONAL { ?work rdfs:label ?__workLabel . FILTER(LANG(?__workLabel) = "en") }
+    }
+    ORDER BY ?workLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:CommunityProjectList, SPARQL (source line 59)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?workLabel` to `?__workLabel` so the
+    `AS ?workLabel` projection is legal (QLever rejects re-binding an in-scope variable)'
+- name: Module:CommunityResearchOutcomesList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-communityresearchoutcomeslist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q6038405>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT
+      ?publication_date
+      ?work
+      (REPLACE(STR(?work), "^.*/", "") AS ?qid)
+      (COALESCE(?__workLabel, STR(?work)) AS ?workLabel)
+      ?item_type
+      ?internal_project_item
+      (COALESCE(?__internal_project_label, STR(?internal_project_item)) AS ?internal_project_label)
+
+    WHERE {
+      ?work wdt:P1495 target1: .
+
+      VALUES (?item_type) {
+        (wd:Q5976449)
+        (wd:Q5984635)
+        (wd:Q5976450)
+        (wd:Q6767951)
+      }
+
+      ?work wdt:P1460 ?item_type .
+
+      OPTIONAL { ?work wdt:P28 ?publication_datetime. }
+      BIND(COALESCE(xsd:date(?publication_datetime), "N/A") AS ?publication_date)
+
+      OPTIONAL { ?work rdfs:label ?__workLabel . FILTER(LANG(?__workLabel) = "en") }
+
+      OPTIONAL {
+        ?work wdt:P1507 ?internal_project_item .
+        OPTIONAL {
+          ?internal_project_item rdfs:label ?__internal_project_label .
+          FILTER(LANG(?__internal_project_label) = "en" || LANG(?__internal_project_label) = "de")
+        }
+      }
+    }
+    ORDER BY DESC(?publication_date)
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:CommunityResearchOutcomesList, SPARQL (source line 24)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?workLabel` to `?__workLabel` so the
+    `AS ?workLabel` projection is legal (QLever rejects re-binding an in-scope variable);
+    renamed body variable `?internal_project_label` to `?__internal_project_label`
+    so the `AS ?internal_project_label` projection is legal (QLever rejects re-binding
+    an in-scope variable); declared missing prefixes `xsd` (QLever has no built-in
+    prefixes)'
+- name: Module:DatasetAnalysedByList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-datasetanalysedbylist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q4834873>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?value (COALESCE(?__valueLabel, STR(?value)) AS ?valueLabel)
+    WHERE {
+        target1: wdt:P1514 ?value .
+        OPTIONAL { ?value rdfs:label ?__valueLabel . FILTER(LANG(?__valueLabel) = "en") }
+    }
+    ORDER BY ?valueLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:DatasetAnalysedByList, SPARQL (source line 56)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?valueLabel` to `?__valueLabel` so
+    the `AS ?valueLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable)'
+- name: Module:Formula#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-formula-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q58571>\nPREFIX rdfs:\
+    \ <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    \tSELECT ?URL ?Label  \n\tWHERE {\n\t\tentityId: wdt:P1684 ?URL.\n\t\t?URL rdfs:label\
+    \ ?Label\n\t\tFILTER(LANG(?Label) = \"en\")\n\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Formula, SPARQL #1 (source line 161)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `rdfs`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:Formula#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-formula-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q6534301>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\tSELECT ?DiscretizedURL\
+    \ ?DiscretizedLabel\n\tWHERE {\n\t\tentityId: p:P1656 ?statement.\n\t\t?statement\
+    \ ps:P1656 ?DiscretizedURL.\n\t\t?DiscretizedURL rdfs:label ?DiscretizedLabel.\n\
+    \t\tFILTER(LANG(?DiscretizedLabel) = \"en\")\n\t}\n\tORDER BY ?DiscretizedLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Formula, SPARQL #2 (source line 217)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `ps`, `rdfs` (QLever has no
+    built-in prefixes)'
+- name: Module:Formula#3
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-formula-3--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q6674142>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\tSELECT ?ApproximatedURL\
+    \ ?ApproximatedLabel\n\tWHERE {\n\t\tentityId: p:P1655 ?statement.\n\t\t?statement\
+    \ ps:P1655 ?ApproximatedURL.\n\t\t?ApproximatedURL rdfs:label ?ApproximatedLabel.\n\
+    \t\tFILTER(LANG(?ApproximatedLabel) = \"en\")\n\t}\n\tORDER BY ?ApproximatedLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Formula, SPARQL #3 (source line 276)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `ps`, `rdfs` (QLever has no
+    built-in prefixes)'
+- name: Module:Formula#4
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-formula-4--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q133773>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\tSELECT ?SimilarURL ?SimilarLabel\n\
+    \tWHERE {\n\t\tentityId: p:P1691 ?statement.\n\t\t?statement ps:P1691 ?SimilarURL.\n\
+    \t\t?SimilarURL rdfs:label ?SimilarLabel.\n\t\tFILTER(LANG(?SimilarLabel) = \"\
+    en\")\n\t}\n\tORDER BY ?SimilarLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Formula, SPARQL #4 (source line 335)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `ps`, `rdfs` (QLever has no
+    built-in prefixes)'
+- name: Module:HelperMethods
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-helpermethods--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/P10>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?value (COALESCE(?__valueLabel, STR(?value)) AS ?valueLabel)
+    WHERE {
+        target1: wdt:P11 ?value .
+        OPTIONAL { ?value rdfs:label ?__valueLabel . FILTER(LANG(?__valueLabel) = "en") }
+    }
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:HelperMethods, SPARQL (source line 480)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?valueLabel` to `?__valueLabel` so
+    the `AS ?valueLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable)'
+- name: Module:MathModDB#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    SELECT ?Academic_Disciplines\n\tWHERE {\n    \t?item wdt:P31   wd:Q60231;\n  \
+    \      \t  wdt:P1495 wd:Q6534265 .\n\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #1 (source line 19)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `wd`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:MathModDB#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    SELECT ?Research_Problems\n\tWHERE {\n\t\t?item wdt:P31 wd:Q6534292;\n       \
+    \ \t  wdt:P1495 wd:Q6534265 .\n\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #2 (source line 41)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `wd`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:MathModDB#3
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-3--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    SELECT ?Mathematical_Models\n\tWHERE {\n    ?item wdt:P31 wd:Q68663;\n       \
+    \   wdt:P1495 wd:Q6534265 .\n\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #3 (source line 62)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `wd`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:MathModDB#4
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-4--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    SELECT ?Computational_Tasks \n\tWHERE {\n    \t?item wdt:P31 wd:Q6534247;\n  \
+    \  \t      wdt:P1495 wd:Q6534265 .\n\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #4 (source line 85)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `wd`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:MathModDB#5
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-5--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    SELECT ?Formulas \n\tWHERE {\n    \t?item wdt:P31 wd:Q96183;\n        \t  wdt:P1495\
+    \ wd:Q6534265 .\n\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #5 (source line 106)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `wd`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:MathModDB#6
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-6--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    SELECT ?Quantities \n\tWHERE {\n    \t?item wdt:P31 wd:Q6534237;\n        \t \
+    \ wdt:P1495 wd:Q6534265 .\n\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #6 (source line 129)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `wd`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:MathModDB#7
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-7--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    SELECT ?Quantity_Kinds \n\tWHERE {\n    \t?item wdt:P31 wd:Q6534245;\n       \
+    \ \t  wdt:P1495 wd:Q6534265 .\n\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #7 (source line 151)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `wd`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:MathModDB#8
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-8--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    SELECT DISTINCT ?publication \n\tWHERE {\n\t\t?item wdt:P1495 wd:Q6534265 ;\n\
+    \        wdt:P286 ?publication .\n\n\t}\n\tORDER BY ?publication"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #8 (source line 174)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; declared missing prefixes `wd`, `wdt` (QLever
+    has no built-in prefixes)'
+- name: Module:MathModDB#9
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddb-9--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX schema: <http://schema.org/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wikibase: <http://wikiba.se/ontology#>\n\
+    SELECT (COUNT(*) AS ?statements)\n\tWHERE {\n\t\t# Restrict to items where P1495\
+    \ = Q6534265\n\t\t?item wdt:P1495 wd:Q6534265 .\n\n\t\t# Count all triples related\
+    \ to those items\n\t\t?item ?p ?o .\n\t\t# Filter out statement nodes\n\t\tFILTER(!STRSTARTS(STR(?o),\
+    \ \"https://portal.mardi4nfdi.de/entity/statement/\"))\n\t\t# Exclude predicates\
+    \ in the wikibase: namespace\n\t\tFILTER(!STRSTARTS(STR(?p), STR(wikibase:)))\n\
+    \t\t# Exclude specific schema predicates\n\t\tFILTER(?p NOT IN (schema:version,\
+    \ schema:dateModified))\n\t\t}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDB, SPARQL #9 (source line 205)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `schema`, `wd`, `wdt`, `wikibase`
+    (QLever has no built-in prefixes)'
+- name: Module:MathModDBHelperMethods#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q6684697>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT DISTINCT ?item
+    WHERE {
+      ?itemInter ?ps entityId: .
+      BIND(
+        IRI(REPLACE(STR(?ps),
+                     "^https://portal.mardi4nfdi.de/prop/(direct|qualifier|statement)/",
+                     "https://portal.mardi4nfdi.de/entity/"))
+        AS ?property
+      )
+      FILTER(?property = <https://portal.mardi4nfdi.de/entity/P1684>)
+      BIND(
+        IRI(
+          REPLACE(
+            STR(?itemInter),
+            ".*/(Q[0-9]+).*",
+            "https://portal.mardi4nfdi.de/entity/$1"
+          )
+        ) AS ?item
+      )
+    }
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #1 (source line 34)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: no change needed — already portable'
+- name: Module:MathModDBHelperMethods#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX entityId: <https://portal.mardi4nfdi.de/entity/P10>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+
+    SELECT ?InstanceOfType (COALESCE(?__InstanceOfTypeLabel, STR(?InstanceOfType)) AS ?InstanceOfTypeLabel)
+    WHERE {
+      entityId: p:P31 ?statement .
+      ?statement ps:P31 ?InstanceOfType .
+      OPTIONAL { ?InstanceOfType rdfs:label ?__InstanceOfTypeLabel . FILTER(LANG(?__InstanceOfTypeLabel) = "en") }
+    }
+    ORDER BY ?InstanceOfTypeLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #2 (source line 134)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?InstanceOfTypeLabel` to `?__InstanceOfTypeLabel`
+    so the `AS ?InstanceOfTypeLabel` projection is legal (QLever rejects re-binding
+    an in-scope variable)'
+- name: Module:MathModDBHelperMethods#3
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-3--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?item (COALESCE(?__itemLabel, STR(?item)) AS ?itemLabel)
+    WHERE {
+        ?itemMathModDB wdt:P1495 wd:Q6534265 ;
+            wdt:P286 ?item .
+        OPTIONAL { ?item rdfs:label ?__itemLabel . FILTER(LANG(?__itemLabel) = "en") }
+    }
+    ORDER BY ?itemLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #3 (source line 210)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?itemLabel` to `?__itemLabel` so the
+    `AS ?itemLabel` projection is legal (QLever rejects re-binding an in-scope variable)'
+- name: Module:MathModDBHelperMethods#4
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-4--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?item (COALESCE(?__itemLabel, STR(?item)) AS ?itemLabel)
+    WHERE {
+        ?item wdt:P31 wd:Q6534237 ;
+              wdt:P1495 wd:Q6534265 .
+        OPTIONAL { ?item rdfs:label ?__itemLabel . FILTER(LANG(?__itemLabel) = "en") }
+    }
+    ORDER BY LCASE(?itemLabel)
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #4 (source line 224)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?itemLabel` to `?__itemLabel` so the
+    `AS ?itemLabel` projection is legal (QLever rejects re-binding an in-scope variable)'
+- name: Module:MathModDBHelperMethods#5
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-5--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q1025939>\nPREFIX\
+    \ rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?itemLabel\
+    \ ?item ?propertyLabel ?property \nWHERE {\n  ?itemInter ?ps entityId: .\n\n \
+    \ BIND(\n    IRI(REPLACE(STR(?ps),\n                 \"^https://portal.mardi4nfdi.de/prop/(direct|qualifier|statement)/\"\
+    ,\n                 \"https://portal.mardi4nfdi.de/entity/\"))\n    AS ?property\n\
+    \  )\n  FILTER(?property != <http://schema.org/about>)\n\n  BIND(\n    IRI(\n\
+    \      REPLACE(\n        STR(?itemInter),\n        \".*/(Q[0-9]+).*\",\n     \
+    \   \"https://portal.mardi4nfdi.de/entity/$1\"\n      )\n    ) AS ?item\n  )\n\
+    \n  OPTIONAL { ?item rdfs:label ?itemLabel . FILTER(LANG(?itemLabel) = \"en\"\
+    ) }\n  OPTIONAL { ?property rdfs:label ?propertyLabel . FILTER(LANG(?propertyLabel)\
+    \ = \"en\") }\n}\nORDER BY LCASE(?itemLabel)"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #5 (source line 295)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: no change needed — already portable'
+- name: Module:MathModDBHelperMethods#6
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-6--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q6482820>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+
+    SELECT ?URL (COALESCE(?__Label, STR(?URL)) AS ?Label)
+    WHERE {
+        entityId: wdt:P36 ?URL.
+        OPTIONAL { ?URL rdfs:label ?__Label . FILTER(LANG(?__Label) = "en") }
+    }
+    ORDER BY ?Label
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #6 (source line 395)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?Label` to `?__Label` so the `AS ?Label`
+    projection is legal (QLever rejects re-binding an in-scope variable)'
+- name: Module:MathModDBHelperMethods#7
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-7--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q12782>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+
+    SELECT ?URL (COALESCE(?__Label, STR(?URL)) AS ?Label)
+    WHERE {
+        entityId: wdt:P286 ?URL.
+        OPTIONAL { ?URL rdfs:label ?__Label . FILTER(LANG(?__Label) = "en") }
+    }
+    ORDER BY ?Label
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #7 (source line 452)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?Label` to `?__Label` so the `AS ?Label`
+    projection is legal (QLever rejects re-binding an in-scope variable)'
+- name: Module:MathModDBHelperMethods#8
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-8--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/P13>\nPREFIX p: <https://portal.mardi4nfdi.de/prop/>\n\
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\tSELECT ?URL ?Label ?qualPropEntity\
+    \ ?qualPropLabel ?qualValue ?qualValueLabel\n\tWHERE {\n\t\tentityId: p:P38  ?statement\
+    \ .\n\t\t?statement ps:P38 ?URL .\n\t\t?URL rdfs:label ?Label\n\t\tFILTER(LANG(?Label)\
+    \ = \"en\")\n\n\t\tOPTIONAL {\n    \t\t{ SELECT ?statement ?qualProp ?qualValue\
+    \ WHERE { entityId: p:P38 ?statement . ?statement ?qualProp ?qualValue . FILTER(STRSTARTS(STR(?qualProp),\
+    \ STR(pq:))) } }\n    \t\t\n\n\t    \tBIND(IRI(REPLACE(STR(?qualProp), \"prop/qualifier\"\
+    , \"entity\")) AS ?qualPropEntity)\n\n\t    \tOPTIONAL {\n    \t\t\t?qualPropEntity\
+    \ rdfs:label ?qualPropLabel .\n    \t\t\tFILTER(LANG(?qualPropLabel) = \"en\"\
+    )\n    \t\t}\n\n    \t\tOPTIONAL {\n    \t\t\t?qualValue rdfs:label ?qualValueLabel\
+    \ .\n    \t\t\tFILTER(LANG(?qualValueLabel) = \"en\")\n    \t\t}\n\t\t}\n\t}\n\
+    \tORDER BY ?Label"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #8 (source line 659)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: anchored the qualifier scan `?statement ?qualProp ?qualValue`
+    inside a subquery that also binds `?statement` — QLever plans the bare variable-predicate
+    triple as a full scan and times out on it; declared missing prefixes `p`, `pq`,
+    `ps`, `rdfs` (QLever has no built-in prefixes)'
+- name: Module:MathModDBHelperMethods#9
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-9--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/P172>\nPREFIX p:\
+    \ <https://portal.mardi4nfdi.de/prop/>\nPREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\n\
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    \tSELECT ?URL ?Label ?qualPropEntity ?qualPropLabel ?qualValue ?qualValueLabel\n\
+    \tWHERE {\n\t\tentityId: p:P31  ?statement .\n\t\t?statement ps:P31 ?URL .\n\t\
+    \t?URL rdfs:label ?Label\n\t\tFILTER(LANG(?Label) = \"en\")\n\n\t\tOPTIONAL {\n\
+    \    \t\t{ SELECT ?statement ?qualProp ?qualValue WHERE { entityId: p:P31 ?statement\
+    \ . ?statement ?qualProp ?qualValue . FILTER(STRSTARTS(STR(?qualProp), STR(pq:)))\
+    \ } }\n    \t\t\n\n\t    \tBIND(IRI(REPLACE(STR(?qualProp), \"prop/qualifier\"\
+    , \"entity\")) AS ?qualPropEntity)\n\n\t    \tOPTIONAL {\n    \t\t\t?qualPropEntity\
+    \ rdfs:label ?qualPropLabel .\n    \t\t\tFILTER(LANG(?qualPropLabel) = \"en\"\
+    )\n    \t\t}\n\n    \t\tOPTIONAL {\n    \t\t\t?qualValue rdfs:label ?qualValueLabel\
+    \ .\n    \t\t\tFILTER(LANG(?qualValueLabel) = \"en\")\n    \t\t}\n\t\t}\n\t}\n\
+    \tORDER BY ?Label"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #9 (source line 737)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: anchored the qualifier scan `?statement ?qualProp ?qualValue`
+    inside a subquery that also binds `?statement` — QLever plans the bare variable-predicate
+    triple as a full scan and times out on it; declared missing prefixes `p`, `pq`,
+    `ps`, `rdfs` (QLever has no built-in prefixes)'
+- name: Module:MathModDBHelperMethods#10
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-10--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q56636>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+
+    SELECT ?namedAfter (COALESCE(?__namedAfterLabel, STR(?namedAfter)) AS ?namedAfterLabel)
+    WHERE {
+      entityId: p:P558 ?statement .
+      ?statement ps:P558 ?namedAfter .
+      OPTIONAL { ?namedAfter rdfs:label ?__namedAfterLabel . FILTER(LANG(?__namedAfterLabel) = "en") }
+    }
+    ORDER BY ?namedAfterLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #10 (source line 814)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?namedAfterLabel` to `?__namedAfterLabel`
+    so the `AS ?namedAfterLabel` projection is legal (QLever rejects re-binding an
+    in-scope variable)'
+- name: Module:MathModDBHelperMethods#11
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-mathmoddbhelpermethods-11--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q57236>\nPREFIX p:\
+    \ <https://portal.mardi4nfdi.de/prop/>\nPREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\n\
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    \tSELECT ?Formula ?defining_formulation ?IDFormula\n\t\t   ?qualValueLabel ?qualValue\
+    \ ?qualProp ?seriesOrdinal\n\tWHERE {\n    \tentityId: p:P1560 ?statement .\n\
+    \    \t?statement ps:P1560 ?IDFormula .\n\n    \tOPTIONAL {\n        \t?statement\
+    \ pq:P146 ?seriesOrdinal .\n    \t}\n\n    \tOPTIONAL {\n        \t?IDFormula\
+    \ rdfs:label ?Formula .\n        \tFILTER(LANG(?Formula) = \"en\")\n    \t}\n\n\
+    \    \tOPTIONAL {\n        \t?IDFormula wdt:P989 ?defining_formulation .\n   \
+    \ \t}\n\n    \tOPTIONAL {\n        \t{ SELECT ?statement ?qualProp ?qualValue\
+    \ WHERE { entityId: p:P1560 ?statement . ?statement ?qualProp ?qualValue . FILTER(STRSTARTS(STR(?qualProp),\
+    \ STR(pq:))) } }\n        \t\n\n        \tOPTIONAL {\n            \t?qualValue\
+    \ rdfs:label ?qualValueLabel .\n            \tFILTER(LANG(?qualValueLabel) = \"\
+    en\")\n        \t}\n    \t}\n\t}\n\tORDER BY xsd:integer(?seriesOrdinal)"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:MathModDBHelperMethods, SPARQL #11 (source line 863)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: anchored the qualifier scan `?statement ?qualProp ?qualValue`
+    inside a subquery that also binds `?statement` — QLever plans the bare variable-predicate
+    triple as a full scan and times out on it; declared missing prefixes `p`, `pq`,
+    `ps`, `rdfs`, `wdt`, `xsd` (QLever has no built-in prefixes)'
+- name: Module:Model#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-model-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q6534317>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\n\
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\tSELECT ?Formula ?defining_formulation\
+    \ ?IDFormula ?qualValueLabel ?qualValue\n\tWHERE {\n\t\t# full statement node\
+    \ for P1560\n\t\tentityId: p:P1560 ?statement .\n\t\t?statement ps:P1560 ?IDFormula\
+    \ .\n\t\tFILTER(LANG(?qualValueLabel) = \"en\")\n  \n\t\tOPTIONAL { \n    \t\t\
+    ?IDFormula rdfs:label ?Formula .\n    \t\tFILTER(LANG(?Formula) = \"en\")\n\t\t\
+    }\n\t\tOPTIONAL { ?IDFormula wdt:P989 ?defining_formulation . }\n\n\t\t# qualifiers\
+    \ on this statement\n\t\tOPTIONAL {\n    \t\t{ SELECT ?statement ?qualProp ?qualValue\
+    \ WHERE { entityId: p:P1560 ?statement . ?statement ?qualProp ?qualValue . FILTER(STRSTARTS(STR(?qualProp),\
+    \ STR(pq:))) } }\n    \t\t   # only qualifiers\n    \t\tOPTIONAL { \n    \t\t\
+    ?qualProp rdfs:label ?qualPropLabel .\n    \t\tFILTER(LANG(?qualPropLabel) = \"\
+    en\")\n    \t\t}\n    \tOPTIONAL { \n    \t\t?qualValue rdfs:label ?qualValueLabel\
+    \ .\n    \t\tFILTER(LANG(?qualValueLabel) = \"en\")\n    \t\t}\n\t\t}\n\t}\n\t\
+    ORDER BY ?Formula"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Model, SPARQL #1 (source line 27)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: anchored the qualifier scan `?statement ?qualProp ?qualValue`
+    inside a subquery that also binds `?statement` — QLever plans the bare variable-predicate
+    triple as a full scan and times out on it; declared missing prefixes `p`, `pq`,
+    `ps`, `rdfs`, `wdt` (QLever has no built-in prefixes)'
+- name: Module:Model#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-model-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q6673700>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\n\
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    \tSELECT ?URL ?Label ?qualPropEntity ?qualPropLabel ?qualValue ?qualValueLabel\n\
+    \tWHERE {\n\t\tentityId: p:P1684 ?statement .\n\t\t?statement ps:P1684 ?URL .\n\
+    \t\t?URL rdfs:label ?Label\n\t\tFILTER(LANG(?Label) = \"en\")\n\n\t\tOPTIONAL\
+    \ {\n    \t\t{ SELECT ?statement ?qualProp ?qualValue WHERE { entityId: p:P1684\
+    \ ?statement . ?statement ?qualProp ?qualValue . FILTER(STRSTARTS(STR(?qualProp),\
+    \ STR(pq:))) } }\n    \t\t   # only qualifiers\n\n\t    \t# Map qualifier property\
+    \ to its property entity\n    \t\tBIND(IRI(REPLACE(STR(?qualProp), \"prop/qualifier\"\
+    , \"entity\")) AS ?qualPropEntity)\n\n\t    \tOPTIONAL {\n    \t\t\t?qualPropEntity\
+    \ rdfs:label ?qualPropLabel .\n    \t\t\tFILTER(LANG(?qualPropLabel) = \"en\"\
+    )\n    \t\t}\n\n    \t\tOPTIONAL {\n    \t\t\t?qualValue rdfs:label ?qualValueLabel\
+    \ .\n    \t\t\tFILTER(LANG(?qualValueLabel) = \"en\")\n    \t\t}\n\t\t}\n\t}\n\
+    \tORDER BY ?Label"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Model, SPARQL #2 (source line 307)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: anchored the qualifier scan `?statement ?qualProp ?qualValue`
+    inside a subquery that also binds `?statement` — QLever plans the bare variable-predicate
+    triple as a full scan and times out on it; declared missing prefixes `p`, `pq`,
+    `ps`, `rdfs` (QLever has no built-in prefixes)'
+- name: Module:Model#3
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-model-3--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q6674142>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\tSELECT ?ApproximatedURL\
+    \ ?ApproximatedLabel\n\tWHERE {\n\t\tentityId: p:P1655 ?statement.\n\t\t?statement\
+    \ ps:P1655 ?ApproximatedURL.\n\t\t?ApproximatedURL rdfs:label ?ApproximatedLabel.\n\
+    \t\tFILTER(LANG(?ApproximatedLabel) = \"en\")\n\t}\n\tORDER BY ?ApproximatedLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Model, SPARQL #3 (source line 390)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `ps`, `rdfs` (QLever has no
+    built-in prefixes)'
+- name: Module:Model#4
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-model-4--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q62127>\nPREFIX p:\
+    \ <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\tSELECT ?SoftwareURL ?SoftwareLabel\n\
+    \tWHERE {\n\t\tentityId: p:P1463 ?statement.\n\t\t?statement ps:P1463 ?SoftwareURL.\n\
+    \t\t?SoftwareURL rdfs:label ?SoftwareLabel.\n\t\tFILTER(LANG(?SoftwareLabel) =\
+    \ \"en\")\n\t}\n\tORDER BY ?SoftwareLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Model, SPARQL #4 (source line 447)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `ps`, `rdfs` (QLever has no
+    built-in prefixes)'
+- name: Module:Model#5
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-model-5--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q133773>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\tSELECT ?SimilarURL ?SimilarLabel\n\
+    \tWHERE {\n\t\tentityId: p:P1691 ?statement.\n\t\t?statement ps:P1691 ?SimilarURL.\n\
+    \t\t?SimilarURL rdfs:label ?SimilarLabel.\n\t\tFILTER(LANG(?SimilarLabel) = \"\
+    en\")\n\t}\n\tORDER BY ?SimilarLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Model, SPARQL #5 (source line 503)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `ps`, `rdfs` (QLever has no
+    built-in prefixes)'
+- name: Module:PaperOfTheDay
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-paperoftheday--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q57414>\n\t\tPREFIX\
+    \ wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\t\tPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    \t\t\n\t\tSELECT ?p1638_value ?p1639_value ?p27_value ?p28_value ?p159_value ?p205_value\n\
+    \t\tWHERE {\n\t\t  target1: wdt:P1638 ?p1638_value .\n\t\t  OPTIONAL { target1:\
+    \ wdt:P1639 ?p1639_value . }\n\t\t  OPTIONAL { target1: wdt:P27 ?p27_value . }\n\
+    \t\t  OPTIONAL { target1: wdt:P28 ?p28_value . }\n\t\t  OPTIONAL { target1: wdt:P159\
+    \ ?p159_value . }\n\t\t  OPTIONAL { target1: wdt:P205 ?p205_value . }\n\t\t}\n\
+    \t\tLIMIT 1"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PaperOfTheDay, SPARQL (source line 16)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: no change needed — already portable'
+- name: Module:PersonDoctoralStudents
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-persondoctoralstudents--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target: <https://portal.mardi4nfdi.de/entity/Q254372>\nPREFIX wdt:\
+    \ <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?property (COALESCE(?__lbl_property,\
+    \ STR(?property)) AS ?propertyLabel) ?value (COALESCE(?__lbl_value, STR(?value))\
+    \ AS ?valueLabel)\nWHERE {\n    target: wdt:P692 ?value .\n    OPTIONAL {\n  \
+    \      ?value rdfs:label ?__lbl_value .\n        FILTER(LANG(?__lbl_value) = \"\
+    en\")\n    }\n    BIND(wdt:P692 AS ?property)\n    \n\n  OPTIONAL { ?property\
+    \ rdfs:label ?__lbl_property . FILTER(LANG(?__lbl_property) = \"en\") }\n}\nORDER\
+    \ BY ?propertyLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PersonDoctoralStudents, SPARQL (source line 40)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?propertyLabel`, `?valueLabel`
+    as `COALESCE(rdfs:label, STR(uri))` — the same value the Blazegraph label service
+    produced; declared missing prefixes `rdfs` (QLever has no built-in prefixes)'
+- name: Module:PersonList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personlist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?item (COALESCE(?__lbl_item,\
+    \ STR(?item)) AS ?itemLabel)\nWHERE {\n  ?item wdt:P31 wd:Q57162.\n  \n\n  OPTIONAL\
+    \ { ?item rdfs:label ?__lbl_item . FILTER(LANG(?__lbl_item) = \"en\") }\n}\n#\
+    \  ORDER BY ?itemLabel\n LIMIT 5\n OFFSET 0"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PersonList, SPARQL (source line 19)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?itemLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs` (QLever has no built-in prefixes)'
+- name: Module:PersonMetaData#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personmetadata-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/P10>\nPREFIX wdt:\
+    \ <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    SELECT DISTINCT ?value (COALESCE(?__lbl_value, STR(?value)) AS ?valueLabel) WHERE\
+    \ {\n    target1: wdt:P11 ?value .\n    \n\n  OPTIONAL { ?value rdfs:label ?__lbl_value\
+    \ . FILTER(LANG(?__lbl_value) = \"en\") }\n}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:PersonMetaData, SPARQL #1 (source line 20)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?valueLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs` (QLever has no built-in prefixes)'
+- name: Module:PersonMetaData#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personmetadata-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q57234>\nPREFIX p:\
+    \ <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    SELECT DISTINCT ?employer (COALESCE(?__lbl_employer, STR(?employer)) AS ?employerLabel)\
+    \ ?startTime ?endTime WHERE {\n    target1: p:P17 ?stmt .\n    ?stmt ps:P17 ?employer\
+    \ .\n    OPTIONAL { ?stmt pq:P165 ?startTime . }\n    OPTIONAL { ?stmt pq:P411\
+    \ ?endTime . }\n    \n\n  OPTIONAL { ?employer rdfs:label ?__lbl_employer . FILTER(LANG(?__lbl_employer)\
+    \ = \"en\") }\n}\nORDER BY DESC(?startTime)"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:PersonMetaData, SPARQL #2 (source line 61)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?employerLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs` (QLever has no built-in prefixes)'
+- name: Module:PersonOtherProperties
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personotherproperties--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target: <https://portal.mardi4nfdi.de/entity/Q1>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wikibase: <http://wikiba.se/ontology#>
+    SELECT ?property (COALESCE(?__lbl_property, STR(?property)) AS ?propertyLabel) ?value (COALESCE(?__lbl_value, STR(?value)) AS ?valueLabel)
+    WHERE {
+        target: ?p ?value .
+        ?property ?ref ?p .
+        ?property a wikibase:Property .
+
+        OPTIONAL {
+            ?value rdfs:label ?__lbl_value .
+            FILTER(LANG(?__lbl_value) = "en")
+        }
+
+        FILTER(!(STRSTARTS(STR(?value), "http")))
+
+      OPTIONAL { ?property rdfs:label ?__lbl_property . FILTER(LANG(?__lbl_property) = "en") }
+    }
+
+    ORDER BY ?propertyLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PersonOtherProperties, SPARQL (source line 21)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?propertyLabel`, `?valueLabel`
+    as `COALESCE(rdfs:label, STR(uri))` — the same value the Blazegraph label service
+    produced; rewrote `FILTER NOT EXISTS { FILTER(…) }` as `FILTER(!(…))` — the filter-only
+    group is evaluated with the outer bindings by Blazegraph but not by QLever, which
+    silently returned extra rows; declared missing prefixes `rdfs`, `wikibase` (QLever
+    has no built-in prefixes)'
+- name: Module:PersonOtherPropertiesScholiaStyle
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personotherpropertiesscholiastyle--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX wikibase: <http://wikiba.se/ontology#>\n\
+    SELECT ?node (COALESCE(?__lbl_node, STR(?node)) AS ?nodeLabel) ?childNode (COALESCE(?__lbl_childNode,\
+    \ STR(?childNode)) AS ?childNodeLabel) \n\nWHERE {\n  {\n    {\n  SELECT DISTINCT\
+    \ ?node ?childNode WHERE {\n      BIND(target:Q140525 AS ?node)\n      ?node ?p\
+    \ ?i.\n      ?childNode ?x ?p.\n      ?childNode rdf:type wikibase:Property.\n\
+    \      FILTER(STRSTARTS(STR(?i), \"https://portal.mardi4nfdi.de/entity/Q\"))\n\
+    \      FILTER(STRSTARTS(STR(?childNode), \"https://portal.mardi4nfdi.de/entity/P\"\
+    ))\n    }\n  LIMIT 5000\n}\n  }\n  UNION\n  {\n    {\n  SELECT DISTINCT ?childNode\
+    \ ?node WHERE {\n      target:Q140525 ?p ?childNode.\n      ?node ?x ?p.\n   \
+    \   ?node rdf:type wikibase:Property.\n      FILTER(STRSTARTS(STR(?childNode),\
+    \ \"https://portal.mardi4nfdi.de/entity/Q\"))\n    }\n  LIMIT 5000\n}\n  }\n \
+    \ FILTER (?node != target:Q140525)\n          \n\n  OPTIONAL { ?node rdfs:label\
+    \ ?__lbl_node . FILTER(LANG(?__lbl_node) = \"en\") }\n\n  OPTIONAL { ?childNode\
+    \ rdfs:label ?__lbl_childNode . FILTER(LANG(?__lbl_childNode) = \"en\") }\n}\n\
+    ORDER BY ASC(?nodeLabel) ASC(?childNodeLabel)"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PersonOtherPropertiesScholiaStyle, SPARQL (source line 18)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: inlined Blazegraph named subqueries `nodes`, `childNodes`
+    (`WITH {…} AS %x` + `INCLUDE`) — QLever rejects that syntax; removed `SERVICE
+    wikibase:label { bd:serviceParam … }` — QLever has no Wikibase label service;
+    rebuilt `?nodeLabel`, `?childNodeLabel` as `COALESCE(rdfs:label, STR(uri))` —
+    the same value the Blazegraph label service produced; declared missing prefixes
+    `rdf`, `rdfs`, `wikibase` (QLever has no built-in prefixes)'
+- name: Module:PersonOtherRelations
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personotherrelations--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target: <https://portal.mardi4nfdi.de/entity/Q1>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wikibase: <http://wikiba.se/ontology#>
+    SELECT ?property (COALESCE(?__lbl_property, STR(?property)) AS ?propertyLabel) ?value (COALESCE(?__lbl_value, STR(?value)) AS ?valueLabel)
+    WHERE {
+        target: ?p ?value .
+        ?property ?ref ?p .
+        ?property a wikibase:Property .
+
+        ?value rdfs:label ?__lbl_value .
+        FILTER(LANG(?__lbl_value) = "en")
+
+      OPTIONAL { ?property rdfs:label ?__lbl_property . FILTER(LANG(?__lbl_property) = "en") }
+    }
+    ORDER BY ?propertyLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PersonOtherRelations, SPARQL (source line 21)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?propertyLabel`, `?valueLabel`
+    as `COALESCE(rdfs:label, STR(uri))` — the same value the Blazegraph label service
+    produced; declared missing prefixes `rdfs`, `wikibase` (QLever has no built-in
+    prefixes)'
+- name: Module:PersonPaperList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personpaperlist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q140525>\nPREFIX wdt:\
+    \ <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    SELECT\n  ?publication_date ?work (COALESCE(?__lbl_work, STR(?work)) AS ?workLabel)\
+    \ \n  (CONCAT(\"https://portal.mardi4nfdi.de/wiki/Publication:\", REPLACE(STR(?work),\
+    \ \"^.*/Q\", \"\")) AS ?workUrl)\n  (REPLACE(STR(?work), \"^.*/\", \"\") AS ?qid)\n\
+    \  \nWHERE {\n  ?work wdt:P16 target1: .\n  ?work wdt:P1460 wd:Q5976449 .\n\n\
+    \  OPTIONAL {\n    ?work wdt:P28 ?publication_datetime .\n    BIND(xsd:date(?publication_datetime)\
+    \ AS ?publication_date)\n  }\n\n  OPTIONAL { ?work rdfs:label ?__lbl_work . FILTER(LANG(?__lbl_work)\
+    \ = \"en\") }\n}\n\nORDER BY DESC(?publication_date)"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PersonPaperList, SPARQL (source line 28)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?workLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs`, `xsd` (QLever has no built-in prefixes)'
+- name: Module:PersonResearchOutcomesList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personresearchoutcomeslist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q140525>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT
+      ?publication_date ?work
+      (REPLACE(STR(?work), "^.*/", "") AS ?qid)
+      (COALESCE(?__workLabel, STR(?work)) AS ?workLabel)
+      ?item_type
+      ?zbmath_de_number
+      (COALESCE(?__journalLabel, "") AS ?journalLabel)
+      ?arxivId
+      ?fullWorkUrl
+
+    WHERE {
+      ?work wdt:P16 target1: .
+      VALUES ?allowedValues { wd:Q5976449 wd:Q5976450 wd:Q5984635 wd:Q6534216 }
+      ?work wdt:P1460 ?allowedValues.
+
+      OPTIONAL { ?work wdt:P28 ?publication_datetime . }
+      OPTIONAL { ?work wdt:P170 ?last_updated . }
+      BIND(COALESCE(xsd:date(?publication_datetime), xsd:date(?last_updated), "N/A") AS ?publication_date)
+
+      OPTIONAL { ?work wdt:P1460 ?item_type . }
+      OPTIONAL { ?work rdfs:label ?__workLabel . FILTER(LANG(?__workLabel) = "en") }
+      OPTIONAL { ?work wdt:P1451 ?zbmath_de_number . }
+      OPTIONAL { ?work wdt:P200 ?journal . OPTIONAL { ?journal rdfs:label ?__journalLabel . FILTER(LANG(?__journalLabel) = "en") } }
+      OPTIONAL { ?work wdt:P21 ?arxivId . }
+      OPTIONAL { ?work wdt:P205 ?fullWorkUrl . }
+    }
+    ORDER BY DESC(?publication_date)
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PersonResearchOutcomesList, SPARQL (source line 12)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?workLabel` to `?__workLabel` so the
+    `AS ?workLabel` projection is legal (QLever rejects re-binding an in-scope variable);
+    renamed body variable `?journalLabel` to `?__journalLabel` so the `AS ?journalLabel`
+    projection is legal (QLever rejects re-binding an in-scope variable); declared
+    missing prefixes `xsd` (QLever has no built-in prefixes)'
+- name: Module:PersonResearchOutcomesList/sandbox
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-personresearchoutcomeslist-sandbox--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    SELECT (REPLACE(STR(?work), "^.*/", "") AS ?qid)
+    WHERE {
+      ?work wdt:P16 wd:Q140525 .
+      VALUES ?allowedValue {
+        wd:Q5976449 wd:Q5976450 wd:Q5984635 wd:Q6534216
+      }
+      ?work wdt:P1460 ?allowedValue .
+      OPTIONAL { ?work wdt:P28 ?publication_datetime . }
+    }
+    GROUP BY ?work
+    ORDER BY
+      DESC(MIN(xsd:date(?publication_datetime)))
+      ASC(xsd:integer(REPLACE(STR(?work), "^.*/Q", "")))
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PersonResearchOutcomesList/sandbox, SPARQL (source line 20)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: no change needed — already portable'
+- name: Module:PublicationArxivClassificationList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationarxivclassificationlist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q134955>\nPREFIX wdt:\
+    \ <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?property (COALESCE(?__lbl_property,\
+    \ STR(?property)) AS ?propertyLabel) ?value (COALESCE(?__lbl_value, STR(?value))\
+    \ AS ?valueLabel)\nWHERE {\n    target1: wdt:P22 ?value .\n    OPTIONAL {\n  \
+    \      ?value rdfs:label ?__lbl_value .\n        FILTER(LANG(?__lbl_value) = \"\
+    en\")\n    }\n    BIND(wdt:P22 AS ?property)\n    \n\n  OPTIONAL { ?property rdfs:label\
+    \ ?__lbl_property . FILTER(LANG(?__lbl_property) = \"en\") }\n}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PublicationArxivClassificationList, SPARQL (source line 53)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?propertyLabel`, `?valueLabel`
+    as `COALESCE(rdfs:label, STR(uri))` — the same value the Blazegraph label service
+    produced'
+- name: Module:PublicationAuthorList#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationauthorlist-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q12918>\nPREFIX wdt:\
+    \ <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\nPREFIX wikibase: <http://wikiba.se/ontology#>\n\
+    PREFIX bd: <http://www.bigdata.com/rdf#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nSELECT DISTINCT ?value (COALESCE(?__lbl_value,\
+    \ STR(?value)) AS ?valueLabel) ?property (COALESCE(?__lbl_property, STR(?property))\
+    \ AS ?propertyLabel) ?isHuman ?seriesOrdinal\nWHERE {\n  {\n    SELECT ?value\
+    \ ?seriesOrdinal ?isHuman WHERE {\n      target1: p:P16 ?authorstatement .\n \
+    \     ?authorstatement ps:P16 ?value .\n      BIND(IF(EXISTS { ?value wdt:P31\
+    \ wd:Q57162 }, \"Y\", \"N\") AS ?isHuman)\n      OPTIONAL { ?authorstatement pq:P146\
+    \ ?seriesOrdinal. }\n    }\n  }\n  BIND(wdt:P16 AS ?property)\n  \n\n  OPTIONAL\
+    \ { ?value rdfs:label ?__lbl_value . FILTER(LANG(?__lbl_value) = \"en\") }\n\n\
+    \  OPTIONAL { ?property rdfs:label ?__lbl_property . FILTER(LANG(?__lbl_property)\
+    \ = \"en\") }\n}\nORDER BY xsd:integer(?seriesOrdinal)"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:PublicationAuthorList, SPARQL #1 (source line 77)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?valueLabel`, `?propertyLabel`
+    as `COALESCE(rdfs:label, STR(uri))` — the same value the Blazegraph label service
+    produced; declared missing prefixes `rdfs`, `xsd` (QLever has no built-in prefixes)'
+- name: Module:PublicationAuthorList#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationauthorlist-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q115286>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX wikibase: <http://wikiba.se/ontology#>
+    PREFIX bd: <http://www.bigdata.com/rdf#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT DISTINCT ?value ?seriesOrdinal
+    WHERE {
+      target1: p:P43 ?authorstatement .
+      ?authorstatement ps:P43 ?value .
+      OPTIONAL { ?authorstatement pq:P146 ?seriesOrdinal. }
+    }
+    ORDER BY xsd:integer(?seriesOrdinal)
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:PublicationAuthorList, SPARQL #2 (source line 104)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `xsd` (QLever has no built-in prefixes)'
+- name: Module:PublicationCitesWork
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationciteswork--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target: <https://portal.mardi4nfdi.de/entity/Q3073624>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?value (COALESCE(?__valueLabel, STR(?value)) AS ?valueLabel) (SAMPLE(?__type) AS ?type) (SAMPLE(?__typeLabel) AS ?typeLabel) (SAMPLE(?__zbmath_de_number) AS ?zbmath_de_number)
+    WHERE {
+      target: wdt:P223 ?value .
+      OPTIONAL { ?value rdfs:label ?__valueLabel . FILTER(LANG(?__valueLabel) = "en") }
+      OPTIONAL {
+        ?value wdt:P31 ?__type .
+        OPTIONAL { ?__type rdfs:label ?__typeLabel . FILTER(LANG(?__typeLabel) = "en") }
+      }
+      OPTIONAL { ?value wdt:P1451 ?__zbmath_de_number . }
+    }
+    GROUP BY ?value ?__valueLabel
+    ORDER BY ?valueLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PublicationCitesWork, SPARQL (source line 91)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?valueLabel` to `?__valueLabel` so
+    the `AS ?valueLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable); renamed body variable `?type` to `?__type` so the `AS ?type` projection
+    is legal (QLever rejects re-binding an in-scope variable); renamed body variable
+    `?typeLabel` to `?__typeLabel` so the `AS ?typeLabel` projection is legal (QLever
+    rejects re-binding an in-scope variable); renamed body variable `?zbmath_de_number`
+    to `?__zbmath_de_number` so the `AS ?zbmath_de_number` projection is legal (QLever
+    rejects re-binding an in-scope variable)'
+- name: Module:PublicationContainsFormulaList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationcontainsformulalist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target: <https://portal.mardi4nfdi.de/entity/Q57236>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT
+        ?formula
+        (REPLACE(STR(?formula), "^.*/", "") AS ?qid)
+        (COALESCE(?__formulaLabel, STR(?formula)) AS ?formulaLabel)
+
+    WHERE {
+      target: wdt:P1560 ?formula .
+
+      OPTIONAL { ?formula rdfs:label ?__formulaLabel . FILTER(LANG(?__formulaLabel) = "en") }
+    }
+
+    ORDER BY ?formulaLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PublicationContainsFormulaList, SPARQL (source line 26)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?formulaLabel` to `?__formulaLabel`
+    so the `AS ?formulaLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable)'
+- name: Module:PublicationContainsTheoremList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationcontainstheoremlist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target: <https://portal.mardi4nfdi.de/entity/Q5565613>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?value (COALESCE(?__valueLabel, STR(?value)) AS ?valueLabel)
+    WHERE {
+        target: wdt:P1646 ?value .
+        OPTIONAL { ?value rdfs:label ?__valueLabel . FILTER(LANG(?__valueLabel) = "en") }
+    }
+    ORDER BY ?valueLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PublicationContainsTheoremList, SPARQL (source line 56)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?valueLabel` to `?__valueLabel` so
+    the `AS ?valueLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable)'
+- name: Module:PublicationJournalEntry
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationjournalentry--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target: <https://portal.mardi4nfdi.de/entity/Q135924>\nPREFIX wdt:\
+    \ <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?property (COALESCE(?__lbl_property,\
+    \ STR(?property)) AS ?propertyLabel) ?value (COALESCE(?__lbl_value, STR(?value))\
+    \ AS ?valueLabel)\nWHERE {\n    target: wdt:P200 ?value .\n    OPTIONAL {\n  \
+    \      ?value rdfs:label ?__lbl_value .\n        FILTER(LANG(?__lbl_value) = \"\
+    en\")\n    }\n    BIND(wdt:P200 AS ?property)\n    \n\n  OPTIONAL { ?property\
+    \ rdfs:label ?__lbl_property . FILTER(LANG(?__lbl_property) = \"en\") }\n}\nORDER\
+    \ BY ?propertyLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PublicationJournalEntry, SPARQL (source line 53)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?propertyLabel`, `?valueLabel`
+    as `COALESCE(rdfs:label, STR(uri))` — the same value the Blazegraph label service
+    produced; declared missing prefixes `rdfs` (QLever has no built-in prefixes)'
+- name: Module:PublicationKeywordList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationkeywordlist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q4828422>\nPREFIX\
+    \ wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?property (COALESCE(?__lbl_property,\
+    \ STR(?property)) AS ?propertyLabel) ?value (COALESCE(?__lbl_value, STR(?value))\
+    \ AS ?valueLabel)\nWHERE {\n    target1: wdt:P1450 ?value .\n    OPTIONAL {\n\
+    \        ?value rdfs:label ?__lbl_value .\n        FILTER(LANG(?__lbl_value) =\
+    \ \"en\")\n    }\n    BIND(wdt:P16 AS ?property)\n    \n\n  OPTIONAL { ?property\
+    \ rdfs:label ?__lbl_property . FILTER(LANG(?__lbl_property) = \"en\") }\n}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PublicationKeywordList, SPARQL (source line 60)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?propertyLabel`, `?valueLabel`
+    as `COALESCE(rdfs:label, STR(uri))` — the same value the Blazegraph label service
+    produced; declared missing prefixes `rdfs` (QLever has no built-in prefixes)'
+- name: Module:PublicationMSCList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationmsclist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q57095>\nPREFIX wdt:\
+    \ <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?property (COALESCE(?__lbl_property,\
+    \ STR(?property)) AS ?propertyLabel) ?value (COALESCE(?__lbl_value, STR(?value))\
+    \ AS ?valueLabel)\nWHERE {\n    target1: wdt:P226 ?value .\n    OPTIONAL {\n \
+    \       ?value rdfs:label ?__lbl_value .\n        FILTER(LANG(?__lbl_value) =\
+    \ \"en\")\n    }\n    BIND(wdt:P16 AS ?property)\n    \n\n  OPTIONAL { ?property\
+    \ rdfs:label ?__lbl_property . FILTER(LANG(?__lbl_property) = \"en\") }\n}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PublicationMSCList, SPARQL (source line 69)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?propertyLabel`, `?valueLabel`
+    as `COALESCE(rdfs:label, STR(uri))` — the same value the Blazegraph label service
+    produced; declared missing prefixes `rdfs` (QLever has no built-in prefixes)'
+- name: Module:PublicationUsesSoftwareList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-publicationusessoftwarelist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target: <https://portal.mardi4nfdi.de/entity/Q311830>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?property ?propertyLabel ?value (COALESCE(?__valueLabel, STR(?value)) AS ?valueLabel)
+    WHERE {
+        target: wdt:P1463 ?value .
+        BIND(wdt:P1463 AS ?property)
+        OPTIONAL { ?value rdfs:label ?__valueLabel . FILTER(LANG(?__valueLabel) = "en") }
+        OPTIONAL { ?property rdfs:label ?propertyLabel . FILTER(LANG(?propertyLabel) = "en") }
+    }
+    ORDER BY ?propertyLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:PublicationUsesSoftwareList, SPARQL (source line 56)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?valueLabel` to `?__valueLabel` so
+    the `AS ?valueLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable)'
+- name: Module:Quantity#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-quantity-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q57236>\nPREFIX rdfs:\
+    \ <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    \tSELECT ?URL ?Label  \n\tWHERE {\n\t\t  entityId: wdt:P1560  ?URL.\n\t\t  ?URL\
+    \ rdfs:label ?Label\n\t\t  FILTER(LANG(?Label) = \"en\")\n\t}\n\tORDER BY ?Label"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Quantity, SPARQL #1 (source line 132)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `rdfs`, `wdt` (QLever has no built-in
+    prefixes)'
+- name: Module:Quantity#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-quantity-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q6534318>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\tSELECT ?NonDimensionalizedURL\
+    \ ?NonDimensionalizedLabel\n\tWHERE {\n\t\tentityId: p:P1658 ?statement.\n\t\t\
+    ?statement ps:P1658 ?NonDimensionalizedURL.\n\t\t?NonDimensionalizedURL rdfs:label\
+    \ ?NonDimensionalizedLabel.\n\t\tFILTER(LANG(?NonDimensionalizedLabel) = \"en\"\
+    )\n\t}\n\tORDER BY ?NonDimensionalizedLabel"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: 'Module:Quantity, SPARQL #2 (source line 190)'
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `ps`, `rdfs` (QLever has no
+    built-in prefixes)'
+- name: Module:ResearchThemePublications
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-researchthemepublications--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q56401>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT
+      (SAMPLE(?__publication_date) AS ?publication_date)
+      ?work
+      (REPLACE(STR(?work), "^.*/", "") AS ?qid)
+      (COALESCE(SAMPLE(?__workLabel), STR(?work)) AS ?workLabel)
+      (SAMPLE(?__item_type) AS ?item_type)
+      (COALESCE(SAMPLE(?__arxivId), "") AS ?arxivId)
+      (COALESCE(SAMPLE(?__doi), "") AS ?doi)
+      (COALESCE(SAMPLE(?__zbmathId), "") AS ?zbmathId)
+      (COALESCE(SAMPLE(?__hfId), "") AS ?hfId)
+      (COALESCE(SAMPLE(?__kaggleId), "") AS ?kaggleId)
+      (COALESCE(SAMPLE(?tldrRaw), "") AS ?tldr)
+      (COALESCE(SAMPLE(?descRaw), "") AS ?desc)
+    WHERE {
+      target1: wdt:P265 ?work .
+      OPTIONAL { ?work wdt:P28 ?dt . }
+      OPTIONAL { ?work wdt:P1476 ?uploadDt . }
+      BIND(COALESCE(xsd:date(?dt), xsd:date(?uploadDt), "N/A") AS ?__publication_date)
+      OPTIONAL { ?work wdt:P1460 ?__item_type . }
+      OPTIONAL { ?work rdfs:label ?__workLabel . FILTER(LANG(?__workLabel) = "en") }
+      OPTIONAL { ?work wdt:P21 ?__arxivId . }
+      OPTIONAL { ?work wdt:P27 ?__doi . }
+      OPTIONAL { ?work wdt:P225 ?__zbmathId . }
+      OPTIONAL { ?work wdt:P1991 ?__hfId . }
+      OPTIONAL { ?work wdt:P1992 ?__kaggleId . }
+      OPTIONAL { ?work wdt:P1963 ?tldrRaw . }
+      OPTIONAL { ?work wdt:P1459 ?descRaw . }
+    }
+    GROUP BY ?work
+    ORDER BY DESC(SAMPLE(?publication_date))
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:ResearchThemePublications, SPARQL (source line 15)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?publication_date` to `?__publication_date`
+    so the `AS ?publication_date` projection is legal (QLever rejects re-binding an
+    in-scope variable); renamed body variable `?workLabel` to `?__workLabel` so the
+    `AS ?workLabel` projection is legal (QLever rejects re-binding an in-scope variable);
+    renamed body variable `?item_type` to `?__item_type` so the `AS ?item_type` projection
+    is legal (QLever rejects re-binding an in-scope variable); renamed body variable
+    `?arxivId` to `?__arxivId` so the `AS ?arxivId` projection is legal (QLever rejects
+    re-binding an in-scope variable); renamed body variable `?doi` to `?__doi` so
+    the `AS ?doi` projection is legal (QLever rejects re-binding an in-scope variable);
+    renamed body variable `?zbmathId` to `?__zbmathId` so the `AS ?zbmathId` projection
+    is legal (QLever rejects re-binding an in-scope variable); renamed body variable
+    `?hfId` to `?__hfId` so the `AS ?hfId` projection is legal (QLever rejects re-binding
+    an in-scope variable); renamed body variable `?kaggleId` to `?__kaggleId` so the
+    `AS ?kaggleId` projection is legal (QLever rejects re-binding an in-scope variable);
+    declared missing prefixes `xsd` (QLever has no built-in prefixes)'
+- name: Module:ServicesList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-serviceslist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT \n  ?item \n  ?name\
+    \ \n  ?icon \n  ?description \n  ?summary \n  ?status\n  (GROUP_CONCAT(DISTINCT\
+    \ STR(?maintainer); SEPARATOR=\" | \") AS ?maintainers)\n  (SAMPLE(?maintainer_url)\
+    \ AS ?maintainer_url_sample)\n  (GROUP_CONCAT(DISTINCT STR(?category); SEPARATOR=\"\
+    \ | \") AS ?categories) \nWHERE {   \n  ?item wdt:P1460 wd:Q6503324 .\n  \n  ?item\
+    \ rdfs:label ?name .\n  FILTER(LANG(?name) = \"en\")\n\n  OPTIONAL { \n    ?item\
+    \ wdt:P19 ?maintainer_url .\n    ?maintainer_url rdfs:label ?maintainer . \n \
+    \   FILTER(LANG(?maintainer) = \"en\")\n  }\n\n  OPTIONAL { \n    ?item wdt:P1641\
+    \ ?category_url .\n    ?category_url rdfs:label ?category . \n    FILTER(LANG(?category)\
+    \ = \"en\")\n  }\n\n  OPTIONAL { ?item wdt:P1640 ?icon . }\n  OPTIONAL { ?item\
+    \ wdt:P1459 ?description . }\n  OPTIONAL { ?item wdt:P1638 ?summary . }\n  \n\
+    \  OPTIONAL { \n    ?item wdt:P230 ?status_url .\n    ?status_url rdfs:label ?status\
+    \ .   \n    FILTER(LANG(?status) = \"en\") \n  }\n}\nGROUP BY ?item ?name ?icon\
+    \ ?description ?summary ?status"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:ServicesList, SPARQL (source line 102)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: wrapped 2 `GROUP_CONCAT` arguments in `STR()` — QLever returns
+    the variable unbound, with no error, when asked to concatenate non-string literals,
+    so the column silently vanishes; declared missing prefixes `rdfs` (QLever has
+    no built-in prefixes)'
+- name: Module:SoftwareCitationList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-softwarecitationlist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target: <https://portal.mardi4nfdi.de/entity/Q3073624>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?value (COALESCE(?__valueLabel, STR(?value)) AS ?valueLabel) (SAMPLE(?__type) AS ?type)
+    WHERE {
+        target: wdt:P223 ?value .
+        OPTIONAL { ?value rdfs:label ?__valueLabel . FILTER(LANG(?__valueLabel) = "en") }
+        OPTIONAL { ?value wdt:P31 ?__type . }
+    }
+    GROUP BY ?value ?__valueLabel
+    ORDER BY ?valueLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:SoftwareCitationList, SPARQL (source line 69)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?valueLabel` to `?__valueLabel` so
+    the `AS ?valueLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable); renamed body variable `?type` to `?__type` so the `AS ?type` projection
+    is legal (QLever rejects re-binding an in-scope variable)'
+- name: Module:SoftwareDescribedByList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-softwaredescribedbylist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q12782>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?value (COALESCE(?__valueLabel, STR(?value)) AS ?valueLabel) (SAMPLE(?__zbmath_de_number) AS ?zbmath_de_number)
+    WHERE {
+        target1: wdt:P286 ?value .
+        OPTIONAL { ?value rdfs:label ?__valueLabel . FILTER(LANG(?__valueLabel) = "en") }
+        OPTIONAL { ?value wdt:P1451 ?__zbmath_de_number . }
+    }
+    GROUP BY ?value ?__valueLabel
+    ORDER BY ?valueLabel
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:SoftwareDescribedByList, SPARQL (source line 57)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: renamed body variable `?valueLabel` to `?__valueLabel` so
+    the `AS ?valueLabel` projection is legal (QLever rejects re-binding an in-scope
+    variable); renamed body variable `?zbmath_de_number` to `?__zbmath_de_number`
+    so the `AS ?zbmath_de_number` projection is legal (QLever rejects re-binding an
+    in-scope variable)'
+- name: Module:SoftwareLicenseList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-softwarelicenselist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q12918>\nPREFIX wdt:\
+    \ <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?license (COALESCE(?__lbl_license,\
+    \ STR(?license)) AS ?licenseLabel) ?logo\nWHERE {\n  target1: wdt:P163 ?license\
+    \ .\n  OPTIONAL { ?license wdt:P355 ?logo . }\n  \n\n  OPTIONAL { ?license rdfs:label\
+    \ ?__lbl_license . FILTER(LANG(?__lbl_license) = \"en\") }\n}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:SoftwareLicenseList, SPARQL (source line 20)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?licenseLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs` (QLever has no built-in prefixes)'
+- name: Module:Task
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-task--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX entityId: <https://portal.mardi4nfdi.de/entity/Q57236>\nPREFIX p:\
+    \ <https://portal.mardi4nfdi.de/prop/>\nPREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\n\
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wikibase: <http://wikiba.se/ontology#>\n\
+    \tSELECT ?Formula ?defining_formulation ?IDFormula ?qualValueLabel ?qualValue\
+    \ ?qualProp ?seriesOrdinal\n\tWHERE {\n\t\t# full statement node for P1560\n\t\
+    \tentityId: p:P1560 ?statement .\n\t\t?statement ps:P1560 ?IDFormula .\n  \n\t\
+    \tOPTIONAL { \n    \t\t?IDFormula rdfs:label ?Formula .\n    \t\tFILTER(LANG(?Formula)\
+    \ = \"en\")\n\t\t}\n\t\tOPTIONAL { ?IDFormula wdt:P989 ?defining_formulation .\
+    \ }\n\n\t\t# qualifiers on this statement\n\t\tOPTIONAL {\n    \t\t{ SELECT ?statement\
+    \ ?qualProp ?qualValue WHERE { entityId: p:P1560 ?statement . ?statement ?qualProp\
+    \ ?qualValue . FILTER(STRSTARTS(STR(?qualProp), STR(pq:))) } }\n    \t\t   # only\
+    \ qualifiers\n    \t\tOPTIONAL { \n    \t\t?qualProp rdfs:label ?qualPropLabel\
+    \ .\n    \t\tFILTER(LANG(?qualPropLabel) = \"en\")\n    \t\t}\n    \tOPTIONAL\
+    \ { \n    \t\t?qualValue rdfs:label ?qualValueLabel .\n    \t\tFILTER(LANG(?qualValueLabel)\
+    \ = \"en\")\n    \t\t}\n    \t\t# \U0001F447 extract series ordinal when qualifier\
+    \ is P146\n        OPTIONAL {\n            FILTER(?qualProp = pq:P146)\n     \
+    \       ?qualValue wikibase:quantityAmount ?seriesOrdinal .\n        \t}\n\t\t\
+    }\n\t}\n\tORDER BY\n    IF(BOUND(?seriesOrdinal), ?seriesOrdinal, 1e9)"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:Task, SPARQL (source line 47)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: anchored the qualifier scan `?statement ?qualProp ?qualValue`
+    inside a subquery that also binds `?statement` — QLever plans the bare variable-predicate
+    triple as a full scan and times out on it; declared missing prefixes `p`, `pq`,
+    `ps`, `rdfs`, `wdt`, `wikibase` (QLever has no built-in prefixes)'
+- name: Module:TestTim1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-testtim1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q140525>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT
+      ?publication_date
+      ?work (COALESCE(?__lbl_work, STR(?work)) AS ?workLabel) (CONCAT("/work/", SUBSTR(STR(?work), 32)) AS ?workUrl)
+
+    WHERE {
+      ?work wdt:P16 target1: .
+
+      OPTIONAL {
+        ?work wdt:P28 ?publication_datetime .
+        BIND(xsd:date(?publication_datetime) AS ?publication_date)
+      }
+
+      OPTIONAL { ?work rdfs:label ?__lbl_work . FILTER(LANG(?__lbl_work) = "en") }
+    }
+
+    ORDER BY DESC(?publication_date)
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:TestTim1, SPARQL (source line 16)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?workLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs`, `xsd` (QLever has no built-in prefixes)'
+- name: Module:TheoremFormalizedInList
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-theoremformalizedinlist--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX target1: <https://portal.mardi4nfdi.de/entity/Q6534204>\nPREFIX\
+    \ p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX pr: <https://portal.mardi4nfdi.de/prop/reference/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\n\
+    PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\n\
+    SELECT DISTINCT ?formalizationStatement ?formalizationInFramework ?formalizationInFrameworkLabel\
+    \ ?softwareVersion ?softwareVersionReference\nWHERE {\n    target1: p:P1648 ?formalizationStatement\
+    \ .\n    ?formalizationStatement ps:P1648 ?formalizationInFramework .\n\n    OPTIONAL\
+    \ { ?formalizationInFramework rdfs:label ?formalizationInFrameworkLabel . FILTER(LANG(?formalizationInFrameworkLabel)\
+    \ = \"en\") }\n\n    OPTIONAL { \n        ?formalizationStatement pq:P132 ?softwareVersion\
+    \ .\n        OPTIONAL { \n            ?formalizationStatement prov:wasDerivedFrom\
+    \ ?referenceNode .\n            ?referenceNode pr:P56 ?softwareVersionReference\
+    \ .\n        }\n    }\n}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:TheoremFormalizedInList, SPARQL (source line 42)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `pq`, `prov`, `ps` (QLever has
+    no built-in prefixes)'
+- name: Module:Theorems
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: module-theorems--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\n\
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nSELECT ?item ?description\
+    \  ?label ?proof ?proofLabel ?software ?softwareLabel{\n  {\n    SELECT ?item\
+    \ ?proof ?software {\n      ?item wdt:P37 wd:Q6480413 .\n      ?item p:P1603 ?proof_statement\
+    \ .\n      ?proof_statement ps:P1603 ?proof .\n      ?proof_statement pq:P114\
+    \ ?software\n    } \n  }\n  \n}"
+  url: https://github.com/user-attachments/files/32057088/module_sparql_inventory_with_sparql.md
+  title: Module:Theorems, SPARQL (source line 24)
+  description: 'module_sparql_inventory_with_sparql.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; declared missing prefixes `p`, `pq`, `ps`,
+    `wd`, `wdt` (QLever has no built-in prefixes)'
+- name: Template:Scholia-author works#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-scholia-author-works-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\nPREFIX wd: <https://portal.mardi4nfdi.de/entity/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\
+    SELECT\n  ?publication_date\n  ?work (COALESCE(?__lbl_work, STR(?work)) AS ?workLabel)\
+    \ \nWHERE {\n  ?work wdt:P16 wd:Q140525 .\n  OPTIONAL {\n    ?work wdt:P28 ?publication_datetime\
+    \ .\n    BIND(xsd:date(?publication_datetime) AS ?publication_date)\n  }\n  \n\
+    \n  OPTIONAL { ?work rdfs:label ?__lbl_work . FILTER(LANG(?__lbl_work) = \"en\"\
+    ) }\n}\nORDER BY DESC(?publication_date)"
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Scholia-author works, SPARQL #1 (wikitext line 2, via `#sparql
+    parser function`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?workLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs`, `xsd` (QLever has no built-in prefixes)'
+- name: Template:StatisticsRow#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-statisticsrow-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX schema: <http://schema.org/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT (COUNT(*) as ?work)
+    WHERE { ?item wdt:P31 wd:Q57162 }
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:StatisticsRow, SPARQL #1 (wikitext line 17, via `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: no change needed — already portable'
+- name: Template:Workflow#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX schema: <http://schema.org/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    SELECT ?Label ?Description ?Time ?Space WHERE {
+        wd:Q6032641 wdt:P557 ?item .
+        ?item wdt:P31 wd:Q68663 ;
+              rdfs:label ?Label ;
+              schema:description ?Description .
+        FILTER(LANG(?Label) = "en")
+        FILTER(LANG(?Description) = "en")
+        BIND(
+            IF(EXISTS { ?item wdt:P31 wd:Q6672091 }, "continuous",
+                IF(EXISTS { ?item wdt:P31 wd:Q6672095 }, "discrete", "independent")
+            ) AS ?Time
+        )
+        BIND(
+            IF(EXISTS { ?item wdt:P31 wd:Q6672089 }, "continuous",
+                IF(EXISTS { ?item wdt:P31 wd:Q6672093 }, "discrete", "independent")
+            ) AS ?Space
+        )
+    }
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #1 — section “Model” (wikitext line 79, via `#invoke
+    MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `rdfs`, `schema`, `wd`, `wdt` (QLever
+    has no built-in prefixes)'
+- name: Template:Workflow#2
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-2--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    SELECT ?Name ?Unit ?Symbol ?Task (?Type AS ?Dependency_Type) WHERE {
+        wd:Q6032641 p:P557 ?statement.
+        ?statement ps:P557 ?model;
+                   pq:P147 ?task.
+        ?model wdt:P31 wd:Q68663.
+        ?task rdfs:label ?Task .
+        FILTER(LANG(?Task) = "en")
+        {
+            ?task p:P1560 ?inner_statement .
+            ?inner_statement ps:P1560 ?item;
+                              pq:P560 wd:Q6480299.
+            ?item rdfs:label ?Name .
+            BIND("independent" AS ?Type)
+        }
+        UNION
+        {
+            ?task p:P1560 ?inner_statement .
+            ?inner_statement ps:P1560 ?item;
+                              pq:P560 wd:Q6480295.
+            ?item rdfs:label ?Name .
+            BIND("dependent" AS ?Type)
+        }
+        FILTER(LANG(?Name) = "en")
+        OPTIONAL {
+            ?task wdt:P1560 ?formulation.
+            ?formulation wdt:P31 wd:Q6481152;
+                         p:P983 ?inner_inner_statement .
+            ?inner_inner_statement ps:P983 ?Symbol;
+                                   pq:P984 ?item.
+        }
+        BIND("" AS ?Unit)
+    }
+    ORDER BY ?Task ?Name
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #2 — section “Variables” (wikitext line 102, via
+    `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `pq`, `ps`, `rdfs`, `wd`,
+    `wdt` (QLever has no built-in prefixes)'
+- name: Template:Workflow#3
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-3--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    SELECT ?Name ?Unit ?Symbol ?Task (?Type AS ?Dependency_Type) WHERE {
+        wd:Q6032641 p:P557 ?statement.
+        ?statement ps:P557 ?model;
+                   pq:P147 ?task.
+        ?model wdt:P31 wd:Q68663.
+        ?task rdfs:label ?Task .
+        FILTER(LANG(?Task) = "en")
+        {
+            ?task p:P1560 ?inner_statement .
+            ?inner_statement ps:P1560 ?item;
+                             pq:P560 wd:Q6480299.
+            ?item rdfs:label ?Name .
+            BIND("independent" AS ?Type)
+        }
+        UNION
+        {
+            ?task p:P1560 ?inner_statement .
+            ?inner_statement ps:P1560 ?item;
+                             pq:P560 wd:Q6480295.
+            ?item rdfs:label ?Name .
+            BIND("dependent" AS ?Type)
+        }
+        FILTER(LANG(?Name) = "en")
+        OPTIONAL {
+            ?task wdt:P1560 ?formulation.
+            ?formulation wdt:P31 wd:Q6481152;
+                         p:P983 ?inner_inner_statement .
+            ?inner_inner_statement ps:P983 ?SymbolRaw;
+                                   pq:P984 ?item.
+            BIND(CONCAT('<math>', STR(?SymbolRaw), '</math>') AS ?Symbol)
+        }
+        BIND("" AS ?Unit)
+    }
+    ORDER BY ?Task ?Name
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #3 — section “Parameters” (wikitext line 140,
+    via `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `pq`, `ps`, `rdfs`, `wd`,
+    `wdt` (QLever has no built-in prefixes)'
+- name: Template:Workflow#4
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-4--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX schema: <http://schema.org/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT ?Number ?Name ?Description
+           (GROUP_CONCAT(DISTINCT STR(?inputLink); separator=", ") AS ?Input)
+           (GROUP_CONCAT(DISTINCT STR(?outputLink); separator=", ") AS ?Output)
+           (GROUP_CONCAT(DISTINCT STR(?methodLink); separator=", ") AS ?Method)
+           (GROUP_CONCAT(DISTINCT STR(?environmentLink); separator=", ") AS ?Environment)
+           (GROUP_CONCAT(DISTINCT STR(?disciplineLink); separator=", ") AS ?Discipline)
+    WHERE {
+      wd:Q6032641 p:P557 ?mainStatement.
+      ?mainStatement ps:P557 ?stepID.
+      ?stepID wdt:P31 wd:Q6486603.
+      ?stepID rdfs:label ?NameLabel.
+      FILTER (lang(?NameLabel) = 'en')
+      BIND(replace( xsd:string(?stepID),'https://portal.mardi4nfdi.de/entity/','') as ?qid)
+      BIND (CONCAT('[[Item:', ?qid, '|', ?NameLabel, ']]') as ?Name)
+      ?mainStatement pq:P146 ?Number.
+      OPTIONAL { ?stepID schema:description ?Description. FILTER (lang(?Description) = 'en') }
+      OPTIONAL { ?stepID wdt:P1605 ?inputID. ?inputID rdfs:label ?inputLabel. FILTER (lang(?inputLabel) = 'en') BIND(replace(
+    xsd:string(?inputID),'https://portal.mardi4nfdi.de/entity/','') as ?inputQID) BIND (CONCAT('[[Item:', ?inputQID, '|', ?inputLabel, ']]') AS ?inputLink) }
+      OPTIONAL { ?stepID wdt:P1606 ?outputID. ?outputID rdfs:label ?outputLabel. FILTER (lang(?outputLabel) = 'en') BIND(replace(
+    xsd:string(?outputID),'https://portal.mardi4nfdi.de/entity/','') as ?outputQID) BIND (CONCAT('[[Item:', ?outputQID, '|', ?outputLabel, ']]') AS
+    ?outputLink) }
+      OPTIONAL { ?stepID wdt:P557 ?methodID. ?methodID wdt:P31 wd:Q127020. ?methodID rdfs:label ?methodLabel. FILTER (lang(?methodLabel) = 'en') BIND(replace(
+    xsd:string(?methodID),'https://portal.mardi4nfdi.de/entity/','') as ?methodQID) BIND (CONCAT('[[Item:', ?methodQID, '|', ?methodLabel, ']]') AS
+    ?methodLink) }
+      OPTIONAL { ?stepID wdt:P143 ?environmentID. ?environmentID rdfs:label ?environmentLabel. FILTER (lang(?environmentLabel) = 'en') BIND(replace(
+    xsd:string(?environmentID),'https://portal.mardi4nfdi.de/entity/','') as ?environmentQID) BIND (CONCAT('[[Item:', ?environmentQID, '|', ?environmentLabel,
+    ']]') AS ?environmentLink) }
+      OPTIONAL { ?stepID wdt:P437 ?fieldID. ?fieldID rdfs:label ?fieldLabel. FILTER (lang(?fieldLabel) = 'en') BIND(replace(
+    xsd:string(?fieldID),'https://portal.mardi4nfdi.de/entity/','') as ?fieldQID) BIND (CONCAT('[[Item:', ?fieldQID, '|', ?fieldLabel, ']]') AS ?fieldLink) }
+      OPTIONAL { ?stepID wdt:P226 ?mscID. }
+      BIND(COALESCE(?fieldLink, ?mscID) AS ?disciplineLink)
+    } GROUP BY ?Name ?Description ?Number ORDER BY ASC(?Number)
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #4 — section “Process steps” (wikitext line 182,
+    via `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: wrapped 5 `GROUP_CONCAT` arguments in `STR()` — QLever returns
+    the variable unbound, with no error, when asked to concatenate non-string literals,
+    so the column silently vanishes; declared missing prefixes `p`, `pq`, `ps`, `rdfs`,
+    `schema`, `wd`, `wdt`, `xsd` (QLever has no built-in prefixes)'
+- name: Template:Workflow#5
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-5--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX schema: <http://schema.org/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT ?Name ?Description
+           (GROUP_CONCAT(DISTINCT STR(?stepLink); separator=", ") AS ?Process_Step)
+           (GROUP_CONCAT(DISTINCT STR(?softwareLink); separator=", ") AS ?Implemented_By)
+    WHERE {
+      wd:Q6032641 p:P557 ?mainStatement.
+      ?mainStatement ps:P557 ?methodID.
+      ?methodID wdt:P31 wd:Q127020.
+      ?methodID rdfs:label ?NameLabel.
+      FILTER (lang(?NameLabel) = 'en')
+      BIND(replace( xsd:string(?methodID),'https://portal.mardi4nfdi.de/entity/','') as ?qid)
+      BIND (CONCAT('[[Item:', ?qid, '|', ?NameLabel, ']]') AS ?Name)
+      OPTIONAL { ?methodID schema:description ?Description. FILTER (lang(?Description) = 'en') }
+      OPTIONAL { ?mainStatement pq:P147 ?softwareID. ?softwareID rdfs:label ?softwareLabel. FILTER (lang(?softwareLabel) = 'en') BIND(replace(
+    xsd:string(?softwareID),'https://portal.mardi4nfdi.de/entity/','') as ?softwareQID) BIND (CONCAT('[[Item:', ?softwareQID, '|', ?softwareLabel, ']]') AS
+    ?softwareLink) }
+      OPTIONAL { ?stepID wdt:P557 ?methodID. ?stepID rdfs:label ?stepLabel. FILTER (lang(?stepLabel) = 'en') BIND(replace(
+    xsd:string(?stepID),'https://portal.mardi4nfdi.de/entity/','') as ?stepQID) BIND (CONCAT('[[Item:', ?stepQID, '|', ?stepLabel, ']]') AS ?stepLink) }
+    }
+    GROUP BY ?ID ?Name ?Description
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #5 — section “Methods” (wikitext line 220, via
+    `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: wrapped 2 `GROUP_CONCAT` arguments in `STR()` — QLever returns
+    the variable unbound, with no error, when asked to concatenate non-string literals,
+    so the column silently vanishes; declared missing prefixes `p`, `pq`, `ps`, `rdfs`,
+    `schema`, `wd`, `wdt`, `xsd` (QLever has no built-in prefixes)'
+- name: Template:Workflow#6
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-6--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX schema: <http://schema.org/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    SELECT ?Name ?Description ?Version
+           (GROUP_CONCAT(DISTINCT STR(?plLink); separator=", ") AS ?Programming_Language)
+           (GROUP_CONCAT(DISTINCT STR(?dpLink); separator=", ") AS ?Dependencies)
+           ?versioned ?published ?documented
+    WHERE {
+      wd:Q6032641 p:P557 ?mainStatement.
+      ?mainStatement ps:P557 ?softwareID.
+      ?softwareID wdt:P1460 wd:Q5976450.
+      ?softwareID rdfs:label ?NameLabel.
+      FILTER (lang(?NameLabel) = 'en')
+      BIND(REPLACE(STR(?softwareID), '.*entity/', '') AS ?qid)
+      BIND (CONCAT('[[Item:', ?qid, '|', ?NameLabel, ']]') AS ?Name)
+      OPTIONAL { ?softwareID schema:description ?Description. FILTER (lang(?Description) = 'en') }
+      OPTIONAL { ?mainStatement pq:P132 ?Version. }
+      OPTIONAL { ?softwareID wdt:P114 ?plID. ?plID rdfs:label ?plLabel. FILTER (lang(?plLabel) = 'en') BIND(REPLACE(STR(?plID), '.*entity/', '') AS ?plQID)
+    BIND (CONCAT('[[Item:', ?plQID, '|', ?plLabel, ']]') AS ?plLink) }
+      OPTIONAL { ?softwareID wdt:P342 ?dpID. ?dpID rdfs:label ?dpLabel. FILTER (lang(?dpLabel) = 'en') BIND(REPLACE(STR(?dpID), '.*entity/', '') AS ?dpQID)
+    BIND (CONCAT('[[Item:', ?dpQID, '|', ?dpLabel, ']]') AS ?dpLink) }
+      BIND (IF(BOUND(?Version), "Yes", "No") AS ?versioned)
+      OPTIONAL { ?softwareID wdt:P339 ?srcREPO. }
+      BIND (IF(BOUND(?srcREPO), CONCAT('[', STR(?srcREPO), ' Yes]'), "No") AS ?published)
+      OPTIONAL { ?softwareID wdt:P340 ?docu. }
+      BIND (IF(BOUND(?docu), CONCAT('[', STR(?docu), ' Yes]'), "No") AS ?documented)
+    }
+    GROUP BY ?ID ?Name ?Description ?Version ?versioned ?published ?documented
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #6 — section “Software” (wikitext line 245, via
+    `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: wrapped 2 `GROUP_CONCAT` arguments in `STR()` — QLever returns
+    the variable unbound, with no error, when asked to concatenate non-string literals,
+    so the column silently vanishes; declared missing prefixes `p`, `pq`, `ps`, `rdfs`,
+    `schema`, `wd`, `wdt` (QLever has no built-in prefixes)'
+- name: Template:Workflow#7
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-7--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX schema: <http://schema.org/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    SELECT ?Name ?Description
+           (GROUP_CONCAT(DISTINCT STR(?processorLink); separator=", ") AS ?Processor)
+           (GROUP_CONCAT(DISTINCT STR(?nodes); separator=", ") AS ?Node_Number)
+           (GROUP_CONCAT(DISTINCT STR(?cores); separator=", ") AS ?Core_Number)
+           (GROUP_CONCAT(DISTINCT STR(?softwareLink); separator=", ") AS ?Software)
+    WHERE {
+      wd:Q6032641 p:P557 ?mainStatement.
+      ?mainStatement ps:P557 ?hardwareID.
+      ?hardwareID wdt:P31 wd:Q56583.
+      ?hardwareID rdfs:label ?NameLabel.
+      FILTER (lang(?NameLabel) = 'en')
+      BIND(REPLACE(STR(?hardwareID), '.*entity/', '') AS ?qid)
+      BIND (CONCAT('[[Item:', ?qid, '|', ?NameLabel, ']]') AS ?Name)
+      OPTIONAL { ?hardwareID schema:description ?Description. FILTER (lang(?Description) = 'en') }
+      OPTIONAL { ?hardwareID p:P1540 ?mainStatement2. ?mainStatement2 ps:P1540 ?processorID. ?processorID rdfs:label ?processorLabel. ?processorID wdt:P1565
+    ?cores. FILTER (lang(?processorLabel) = 'en') BIND(REPLACE(STR(?processorID), '.*entity/', '') AS ?processorQID) BIND (CONCAT('[[Item:', ?processorQID,
+    '|', ?processorLabel, ']]') AS ?processorLink) OPTIONAL { ?mainStatement2 pq:P149 ?nodes. } }
+      OPTIONAL { wd:Q6032641 p:P557 ?softwareStatement. ?softwareStatement ps:P557 ?softwareID; pq:P143 ?hardwareID. ?softwareID rdfs:label
+    ?softwareLabel. FILTER (lang(?softwareLabel) = 'en') BIND(REPLACE(STR(?softwareID), '.*entity/', '') AS ?softwareQID) BIND (CONCAT('[[Item:',
+    ?softwareQID, '|', ?softwareLabel, ']]') AS ?softwareLink) }
+    }
+    GROUP BY ?ID ?Name ?Description
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #7 — section “Hardware” (wikitext line 276, via
+    `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: wrapped 4 `GROUP_CONCAT` arguments in `STR()` — QLever returns
+    the variable unbound, with no error, when asked to concatenate non-string literals,
+    so the column silently vanishes; declared missing prefixes `p`, `pq`, `ps`, `rdfs`,
+    `schema`, `wd`, `wdt` (QLever has no built-in prefixes)'
+- name: Template:Workflow#8
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-8--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX psv: <https://portal.mardi4nfdi.de/prop/statement/value/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX schema: <http://schema.org/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    PREFIX wikibase: <http://wikiba.se/ontology#>
+    SELECT ?Name ?Description ?Size (?DataType AS ?Data_Type) (?RepresentationFormat AS ?Representation_Format) (?FileFormat AS ?File_Format)
+    (?BinaryOrText AS ?Binary_Text) ?Proprietary (?toPublish AS ?to_Publish) (?toArchive AS ?to_Archive)
+    WHERE {
+      wd:Q6032641 p:P557 ?mainStatement.
+      ?mainStatement ps:P557 ?stepID.
+      ?stepID wdt:P31 wd:Q6486603.
+      OPTIONAL { {?stepID wdt:P1605 ?inputID.} UNION {?stepID wdt:P1606 ?inputID.} ?inputID wdt:P31 wd:Q56885 . ?inputID rdfs:label ?NameLabel. FILTER
+    (lang(?NameLabel) = 'en') BIND(REPLACE(STR(?inputID), '.*entity/', '') AS ?qid) BIND(CONCAT('[[Item:', ?qid, '|', ?NameLabel, ']]') AS ?Name) OPTIONAL {
+    ?inputID schema:description ?Description. FILTER (lang(?Description) = 'en') } OPTIONAL { ?inputID p:P1542 ?statementNode. ?statementNode psv:P1542
+    ?valueNode. ?valueNode wikibase:quantityAmount ?size; wikibase:quantityUnit ?unit. ?unit rdfs:label ?unitlabel. FILTER (lang(?unitlabel) = 'en')
+    BIND(CONCAT(STR(?size), ' ', STR(?unitlabel)) AS ?Size) } OPTIONAL { ?inputID wdt:P139 ?Sizeraw. BIND(CONCAT(STR(?Sizeraw),' Items') AS ?Size) } OPTIONAL
+    { ?inputID p:P557 ?statement_dt. ?statement_dt ps:P557 ?datatypeID; pq:P560 wd:Q78802. ?datatypeID rdfs:label ?datatypeLabel. FILTER (lang(?datatypeLabel)
+    = 'en') BIND(REPLACE(STR(?datatypeID), '.*entity/', '') AS ?datatypeQID) BIND(CONCAT('[[Item:', ?datatypeQID, '|', ?datatypeLabel, ']]') AS ?DataType) }
+    OPTIONAL { ?inputID p:P557 ?statement_rf. ?statement_rf ps:P557 ?representationID; pq:P560 wd:Q6534222. ?representationID rdfs:label ?representationLabel.
+    FILTER (lang(?representationLabel) = 'en') BIND(REPLACE(STR(?representationID), '.*entity/', '') AS ?representationQID) BIND(CONCAT('[[Item:',
+    ?representationQID, '|', ?representationLabel, ']]') AS ?RepresentationFormat) } OPTIONAL { ?inputID wdt:P921 ?FileFormat. } BIND(IF(EXISTS { ?inputID
+    wdt:P31 wd:Q6480276 }, "binary", IF(EXISTS { ?inputID wdt:P31 wd:Q6534207 }, "text", "" )) AS ?BinaryOrText) BIND(IF(EXISTS { ?inputID wdt:P31 wd:Q6480367
+    }, "yes", IF(EXISTS { ?inputID wdt:P31 wd:Q6480313 }, "no", "" )) AS ?Proprietary) OPTIONAL { ?inputID wdt:P23 ?doi. } OPTIONAL { ?inputID wdt:P188 ?url.
+    } BIND(IF(EXISTS { ?inputID wdt:P1563 wd:Q6480291 }, IF(BOUND(?doi), CONCAT('[https://dx.doi.org/', STR(?doi), ' yes]'), IF(BOUND(?url), CONCAT('[',
+    STR(?url), ' yes]'), "yes")), "no") AS ?toPublish) OPTIONAL { ?inputID p:P1563 ?archiveStmt. ?archiveStmt ps:P1563 wd:Q6480370. OPTIONAL { ?archiveStmt
+    pq:P411 ?endTime. } } BIND(IF(BOUND(?archiveStmt), IF(BOUND(?endTime), SUBSTR(STR(?endTime), 1, 4), "yes"), "no") AS ?toArchive) }
+    }
+    GROUP BY ?ID ?Name ?Description ?Size ?DataType ?RepresentationFormat ?FileFormat ?BinaryOrText ?Proprietary ?toPublish ?toArchive
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #8 — section “Data Sets” (wikitext line 304, via
+    `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `pq`, `ps`, `psv`, `rdfs`,
+    `schema`, `wd`, `wdt`, `wikibase` (QLever has no built-in prefixes)'
+- name: Template:Workflow#9
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-9--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>
+    PREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>
+    PREFIX ps: <https://portal.mardi4nfdi.de/prop/statement/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    SELECT ?Mathematically ?Runtime ?Result (?OriginalPlatform AS ?Original_Platform) (?CrossPlatform AS ?Cross_Platform) ?Transferability
+    WHERE {
+      OPTIONAL { wd:Q6032641 p:P31 ?math_statement. ?math_statement ps:P31 wd:Q6534210. BIND("Yes" AS ?math_hasTriple) OPTIONAL {
+    ?math_statement pq:P8 ?math_text. BIND(CONCAT("Yes: ", STR(?math_text)) AS ?math_result) } }
+      BIND(IF(BOUND(?math_result), ?math_result, IF(BOUND(?math_hasTriple), "Yes", "No")) AS ?Mathematically)
+      OPTIONAL { wd:Q6032641 p:P31 ?run_statement. ?run_statement ps:P31 wd:Q6534211. BIND("Yes" AS ?run_hasTriple) OPTIONAL { ?run_statement
+    pq:P8 ?run_text. BIND(CONCAT("Yes: ", STR(?run_text)) AS ?run_result) } }
+      BIND(IF(BOUND(?run_result), ?run_result, IF(BOUND(?run_hasTriple), "Yes", "No")) AS ?Runtime)
+      OPTIONAL { wd:Q6032641 p:P31 ?res_statement. ?res_statement ps:P31 wd:Q6534212. BIND("Yes" AS ?res_hasTriple) OPTIONAL { ?res_statement
+    pq:P8 ?res_text. BIND(CONCAT("Yes: ", STR(?res_text)) AS ?res_result) } }
+      BIND(IF(BOUND(?res_result), ?res_result, IF(BOUND(?res_hasTriple), "Yes", "No")) AS ?Result)
+      OPTIONAL { wd:Q6032641 p:P31 ?plat_statement. ?plat_statement ps:P31 wd:Q6534213. BIND("Yes" AS ?plat_hasTriple) OPTIONAL {
+    ?plat_statement pq:P8 ?plat_text. BIND(CONCAT("Yes: ", STR(?plat_text)) AS ?plat_result) } }
+      BIND(IF(BOUND(?plat_result), ?plat_result, IF(BOUND(?plat_hasTriple), "Yes", "No")) AS ?OriginalPlatform)
+      OPTIONAL { wd:Q6032641 p:P31 ?xplat_statement. ?xplat_statement ps:P31 wd:Q6534214. BIND("Yes" AS ?xplat_hasTriple) OPTIONAL {
+    ?xplat_statement pq:P8 ?xplat_text. BIND(CONCAT("Yes: ", STR(?xplat_text)) AS ?xplat_result) } }
+      BIND(IF(BOUND(?xplat_result), ?xplat_result, IF(BOUND(?xplat_hasTriple), "Yes", "No")) AS ?CrossPlatform)
+      OPTIONAL { wd:Q6032641 p:P31 ?trans_statement. ?trans_statement ps:P31 wd:Q6534215. BIND("Yes" AS ?trans_hasTriple) OPTIONAL {
+    ?trans_statement pq:P8 ?trans_text. BIND(CONCAT("Yes: ", STR(?trans_text)) AS ?trans_result) } }
+      BIND(IF(BOUND(?trans_result), ?trans_result, IF(BOUND(?trans_hasTriple), "Yes", "No")) AS ?Transferability)
+    }
+    GROUP BY ?Mathematically ?Runtime ?Result ?OriginalPlatform ?CrossPlatform ?Transferability
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow, SPARQL #9 — section “Reproducibility” (wikitext line
+    333, via `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: declared missing prefixes `p`, `pq`, `ps`, `wd` (QLever has
+    no built-in prefixes)'
+- name: Template:Workflow scriptbased#1
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: template-workflow-scriptbased-1--sparql-inventory@portal.mardi4nfdi.de
+  sparql: |-
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX schema: <http://schema.org/>
+    PREFIX wd: <https://portal.mardi4nfdi.de/entity/>
+    PREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>
+    SELECT ?Name
+              (GROUP_CONCAT(DISTINCT STR(?typeLink); separator=", ") AS ?Type)
+              (SAMPLE(?descriptionText) AS ?Description)
+    WHERE {
+        wd:Q6032641 wdt:P557 ?item .
+
+        ?item rdfs:label ?nameLabel .
+        FILTER(LANG(?nameLabel) = "en")
+
+        OPTIONAL {
+            ?item schema:description ?descriptionText .
+            FILTER(LANG(?descriptionText) = "en")
+        }
+
+        OPTIONAL {
+            ?item wdt:P31 ?typeItem .
+            ?typeItem rdfs:label ?typeLabel .
+            FILTER(LANG(?typeLabel) = "en")
+            BIND(REPLACE(STR(?typeItem), '.*entity/', '') AS ?typeQid)
+            BIND(CONCAT('[[Item:', ?typeQid, '|', ?typeLabel, ']]') AS ?typeLink)
+        }
+
+        BIND(REPLACE(STR(?item), '.*entity/', '') AS ?qid)
+        BIND(CONCAT('[[Item:', ?qid, '|', ?nameLabel, ']]') AS ?Name)
+    }
+    GROUP BY ?item ?Name
+    ORDER BY ?Name
+  url: https://github.com/user-attachments/files/32057137/template_sparql_inventory.md
+  title: 'Template:Workflow scriptbased, SPARQL #1 — section “Workflow Components”
+    (wikitext line 9, via `#invoke MySPARQL`)'
+  description: 'template_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: wrapped 1 `GROUP_CONCAT` argument in `STR()` — QLever returns
+    the variable unbound, with no error, when asked to concatenate non-string literals,
+    so the column silently vanishes; declared missing prefixes `rdfs`, `schema`, `wd`,
+    `wdt` (QLever has no built-in prefixes)'
+- name: MediaWiki:Common.js
+  namespace: sparql-inventory
+  domain: portal.mardi4nfdi.de
+  query_id: mediawiki-common-js--sparql-inventory@portal.mardi4nfdi.de
+  sparql: "PREFIX wd: <https://portal.mardi4nfdi.de/entity/>\nPREFIX wdt: <https://portal.mardi4nfdi.de/prop/direct/>\n\
+    PREFIX p: <https://portal.mardi4nfdi.de/prop/>\nPREFIX pq: <https://portal.mardi4nfdi.de/prop/qualifier/>\n\
+    PREFIX wikibase: <http://wikiba.se/ontology#>\nPREFIX bd: <http://www.bigdata.com/rdf#>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?item (COALESCE(?__lbl_item,\
+    \ STR(?item)) AS ?itemLabel) ?itemType ?relation ?link (COALESCE(?__lbl_link,\
+    \ STR(?link)) AS ?linkLabel) ?linkType WHERE {\n  ?item wdt:P1495 wd:Q6534265\
+    \ .\n  OPTIONAL { ?item wdt:P31 ?itemType }\n  {\n    VALUES ?relation { wdt:P1560\
+    \ wdt:P1684 wdt:P1513 wdt:P1674 wdt:P1655 wdt:P1656 wdt:P1657 wdt:P1658 wdt:P147\
+    \ wdt:P286 }\n    ?item ?relation ?link .\n  }\n  UNION\n  {\n    ?item p:P983\
+    \ ?statement0 .\n    ?statement0 pq:P984 ?link .\n    BIND( wdt:P983 AS ?relation\
+    \ )\n  }\n  OPTIONAL { ?link wdt:P31 ?linkType }\n  \n\n  OPTIONAL { ?item rdfs:label\
+    \ ?__lbl_item . FILTER(LANG(?__lbl_item) = \"en\") }\n\n  OPTIONAL { ?link rdfs:label\
+    \ ?__lbl_link . FILTER(LANG(?__lbl_link) = \"en\") }\n}\nLIMIT 200000"
+  url: https://github.com/user-attachments/files/32057235/live_sparql_inventory.md
+  title: 'MediaWiki:Common.js, Result: the query as it stands today'
+  description: 'live_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
+    adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
+    QLever has no Wikibase label service; rebuilt `?itemLabel`, `?linkLabel` as `COALESCE(rdfs:label,
+    STR(uri))` — the same value the Blazegraph label service produced; declared missing
+    prefixes `rdfs` (QLever has no built-in prefixes)'
