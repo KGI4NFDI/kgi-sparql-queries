@@ -11,14 +11,9 @@ import subprocess
 import time
 from datetime import datetime, timezone
 from typing import Callable, Dict, List, Optional
-from urllib.parse import urlparse
 
 import requests
 import yaml
-from rdflib import Graph
-from rdflib.compare import to_canonical_graph
-from rdflib.plugins.sparql.algebra import translateQuery
-from rdflib.plugins.sparql.parser import parseQuery
 from snapquery.sparql_analyzer import SparqlAnalyzer
 
 from kgi_example_queries import __version__
@@ -27,18 +22,9 @@ from kgi_example_queries.harvest import load_sources
 USER_AGENT = f"kgi-sparql-queries/{__version__} (https://github.com/KGI4NFDI/kgi-sparql-queries)"
 TIMEOUT = 60
 RETRY_WAIT = 60
-MAX_RETRY_WAIT = 300
-MAX_BYTES = 100 << 20
 HOST_WAIT = 1
 ERROR_LENGTH = 400
 EXCEPTIONS = "tests/live_query_exceptions.yaml"
-ACCEPT = {
-    "SELECT": "application/sparql-results+json",
-    "ASK": "application/sparql-results+json",
-    "CONSTRUCT": "application/n-triples, text/turtle;q=0.9",
-    "DESCRIBE": "application/n-triples, text/turtle;q=0.9",
-}
-RDF_FORMATS = {"n-triples": "nt", "turtle": "turtle", "rdf+xml": "xml", "ld+json": "json-ld"}
 
 
 def read_query_sets(rev: Optional[str] = None) -> Dict[str, dict]:
@@ -90,9 +76,23 @@ def changed_queries(base: Dict[str, dict], head: Dict[str, dict]) -> List[dict]:
     return changed
 
 
+def without_comments(sparql: str) -> str:
+    """
+    the query text without IRIs and comments
+
+    Args:
+        sparql: the query text
+
+    Returns:
+        the text with each IRI and each comment replaced by a space
+    """
+    text = re.sub(r"#[^\n]*", " ", re.sub(r"<[^>\s]*>", " ", sparql))
+    return text
+
+
 def query_form(sparql: str) -> str:
     """
-    the form of a query
+    the form of a query: its first query keyword
 
     Args:
         sparql: the query text
@@ -100,13 +100,8 @@ def query_form(sparql: str) -> str:
     Returns:
         SELECT, ASK, CONSTRUCT or DESCRIBE; SELECT when the text names none
     """
-    try:
-        form = parseQuery(sparql)[1].name.replace("Query", "").upper()
-    except Exception:
-        # dialects rdflib does not read: the first keyword outside comments and IRIs
-        text = re.sub(r"#[^\n]*|<[^>\s]*>", " ", sparql)
-        match = re.search(r"\b(SELECT|ASK|CONSTRUCT|DESCRIBE)\b", text, re.IGNORECASE)
-        form = match.group(1).upper() if match else "SELECT"
+    match = re.search(r"\b(SELECT|ASK|CONSTRUCT|DESCRIBE)\b", without_comments(sparql), re.IGNORECASE)
+    form = match.group(1).upper() if match else "SELECT"
     return form
 
 
@@ -118,27 +113,11 @@ def is_comparable(sparql: str) -> bool:
         sparql: the query text
 
     Returns:
-        False if a LIMIT or OFFSET has no ORDER BY below it
+        False if the query has LIMIT or OFFSET and no ORDER BY
     """
-    try:
-        algebra = translateQuery(parseQuery(SparqlAnalyzer.add_missing_prefixes(sparql))).algebra
-    except Exception:
-        text = re.sub(r"#[^\n]*", " ", sparql)
-        has_slice = re.search(r"\b(LIMIT|OFFSET)\b", text, re.IGNORECASE)
-        return not has_slice or bool(re.search(r"\bORDER\s+BY\b", text, re.IGNORECASE))
-    comparable = True
-    nodes = [algebra]
-    while nodes:
-        node = nodes.pop()
-        if getattr(node, "name", None) == "Slice":
-            below = node.p
-            while getattr(below, "name", None) in ("Project", "Distinct", "Reduced", "ToMultiSet"):
-                below = below.p
-            comparable = comparable and getattr(below, "name", None) == "OrderBy"
-        if isinstance(node, dict):
-            nodes.extend(value for value in node.values() if isinstance(value, (dict, list)))
-        elif isinstance(node, list):
-            nodes.extend(value for value in node if isinstance(value, (dict, list)))
+    text = without_comments(sparql)
+    has_slice = re.search(r"\b(LIMIT|OFFSET)\b", text, re.IGNORECASE)
+    comparable = not has_slice or bool(re.search(r"\bORDER\s+BY\b", text, re.IGNORECASE))
     return comparable
 
 
@@ -193,38 +172,34 @@ def send(endpoint: str, sparql: str, form: str) -> dict:
     Returns:
         the state, and the error or the result: rows with their lines, or the ASK answer
     """
-    headers = {"Accept": ACCEPT[form], "User-Agent": USER_AGENT}
+    graph = form in ("CONSTRUCT", "DESCRIBE")
+    accept = "application/n-triples" if graph else "application/sparql-results+json"
+    headers = {"Accept": accept, "User-Agent": USER_AGENT}
     started = time.monotonic()
     try:
-        # GET: Nomisma refuses POST with 403; POST when an endpoint refuses GET or the URL is too long
+        # GET: Nomisma answers POST with 403
         response = requests.get(endpoint, params={"query": sparql}, headers=headers, timeout=(10, TIMEOUT), stream=True)
-        if response.status_code in (405, 413, 414):
-            response = requests.post(
-                endpoint, data={"query": sparql}, headers=headers, timeout=(10, TIMEOUT), stream=True
-            )
         # the timeout of requests limits each wait for data, not the whole answer
-        body = b""
+        chunks = []
         for chunk in response.iter_content(1 << 20):
-            body += chunk
+            chunks.append(chunk)
             if time.monotonic() - started > TIMEOUT:
                 return {"state": "queryFailed", "error": f"no full answer within {TIMEOUT} s"}
-            if len(body) > MAX_BYTES:
-                return {"state": "queryFailed", "error": f"the answer is larger than {MAX_BYTES >> 20} MB"}
     except requests.ConnectionError as ex:
         return {"state": "unreachable", "error": str(ex)}
     except requests.Timeout:
         return {"state": "queryFailed", "error": f"no answer within {TIMEOUT} s"}
     except requests.RequestException as ex:
         return {"state": "queryFailed", "error": str(ex)}
-    text = body.decode(response.encoding or "utf-8", errors="replace")
+    text = b"".join(chunks).decode(response.encoding or "utf-8", errors="replace")
     if response.status_code >= 400:
-        outcome = {"state": "queryFailed", "error": f"HTTP {response.status_code}: {text}"}
-        if response.status_code == 429:
-            retry_after = response.headers.get("Retry-After", "")
-            outcome["retryAfter"] = min(int(retry_after), MAX_RETRY_WAIT) if retry_after.isdigit() else RETRY_WAIT
-        return outcome
+        return {"state": "queryFailed", "error": f"HTTP {response.status_code}: {text}", "status": response.status_code}
     try:
-        if form in ("SELECT", "ASK"):
+        if graph:
+            if "n-triples" not in response.headers.get("Content-Type", ""):
+                raise ValueError(f"not N-Triples but {response.headers.get('Content-Type')}")
+            lines = [re.sub(r"_:\S+", "_:b", line) for line in text.splitlines() if line.strip() and line[0] != "#"]
+        else:
             result = json.loads(text)
             if "boolean" in result:
                 return {"state": "ok", "boolean": result["boolean"]}
@@ -233,11 +208,6 @@ def send(endpoint: str, sparql: str, form: str) -> dict:
                 json.dumps([term_text(row.get(var)) for var in variables], ensure_ascii=False)
                 for row in result["results"]["bindings"]
             ]
-        else:
-            mime = response.headers.get("Content-Type", "")
-            rdf_format = next((fmt for key, fmt in RDF_FORMATS.items() if key in mime), "turtle")
-            graph = to_canonical_graph(Graph().parse(data=text, format=rdf_format))
-            lines = [line for line in graph.serialize(format="nt").splitlines() if line.strip()]
     except Exception as ex:
         return {"state": "queryFailed", "error": f"unreadable answer: {ex}"}
     return {"state": "ok", "lines": lines}
@@ -283,10 +253,10 @@ def run_query(query: dict, endpoint: Optional[str], sleep: Callable[[float], Non
     record["probedURL"] = endpoint
     for attempt in range(2):
         if attempt:
-            sleep(outcome.get("retryAfter", RETRY_WAIT))
+            sleep(RETRY_WAIT)
         record["checked"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         outcome = send(endpoint, sparql, form)
-        if outcome["state"] != "unreachable" and "retryAfter" not in outcome:
+        if outcome["state"] != "unreachable" and outcome.get("status") != 429:
             break
     record["state"] = outcome["state"]
     if "error" in outcome:
@@ -370,15 +340,9 @@ def live(base: str, out: str) -> int:
     exceptions = load_exceptions()
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     records = []
-    last_sent: Dict[str, float] = {}
     for query in changed_queries(read_query_sets(base), read_query_sets()):
-        endpoint = endpoints.get((query["namespace"], query["domain"]))
-        if endpoint:
-            host = urlparse(endpoint).netloc
-            time.sleep(max(0.0, last_sent.get(host, 0.0) + HOST_WAIT - time.monotonic()))
-        records.append(run_query(query, endpoint))
-        if endpoint:
-            last_sent[host] = time.monotonic()
+        records.append(run_query(query, endpoints.get((query["namespace"], query["domain"]))))
+        time.sleep(HOST_WAIT)
     ended = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     document = {"run": {"started": started, "ended": ended, "base": base, "software": USER_AGENT}, "records": records}
     with open(out, "w", encoding="utf-8") as json_file:

@@ -42,8 +42,8 @@ class FakeEndpoint:
         self.answers = list(answers)
         self.calls = []
 
-    def __call__(self, url, headers, timeout, stream, params=None, data=None):
-        self.calls.append((url, (params or data)["query"], headers, "GET" if params else "POST"))
+    def __call__(self, url, params, headers, timeout, stream):
+        self.calls.append((url, params["query"], headers))
         answer = self.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
@@ -67,7 +67,7 @@ class TestLive(unittest.TestCase):
         """
         fake = FakeEndpoint(*answers)
         query = {"query_id": "q--test@example.org", "sparql": sparql}
-        with mock.patch.object(live.requests, "get", fake), mock.patch.object(live.requests, "post", fake):
+        with mock.patch.object(live.requests, "get", fake):
             record = run_query(query, ENDPOINT, sleep=lambda seconds: None)
         return record, fake
 
@@ -105,6 +105,8 @@ class TestLive(unittest.TestCase):
         triple = "<http://example.org/a> <http://example.org/p> _:b0 .\n"
         record, fake = self.run_fake(construct, (200, triple))
         empty, _ = self.run_fake(construct, (200, ""))
+        html, _ = self.run_fake(construct, (200, "<html></html>", {"Content-Type": "text/html"}))
+        self.assertEqual("queryFailed", html["state"])
         self.assertEqual((1, True), (record["rows"], record["passed"]))
         self.assertEqual((0, False), (empty["rows"], empty["passed"]))
         self.assertIn("n-triples", fake.calls[0][2]["Accept"])
@@ -117,14 +119,6 @@ class TestLive(unittest.TestCase):
         self.assertEqual(("queryFailed", False, 1), (record["state"], record["passed"], len(fake.calls)))
         self.assertEqual(400, len(record["error"]))
 
-    def test_post_when_get_is_refused(self):
-        """
-        a query goes by GET, and by POST when the endpoint refuses GET
-        """
-        record, fake = self.run_fake(SELECT, (405, "no GET"), (200, bindings(ROW_A)))
-        self.assertEqual(["GET", "POST"], [call[3] for call in fake.calls])
-        self.assertTrue(record["passed"])
-
     def test_broken_answer_is_query_failed(self):
         """
         an answer that breaks off is queryFailed and not retried
@@ -134,23 +128,14 @@ class TestLive(unittest.TestCase):
 
     def test_too_many_requests_is_retried_once(self):
         """
-        an HTTP 429 answer is retried once, after the wait the endpoint asks for
+        an HTTP 429 answer is retried once
         """
         waits = []
-        fake = FakeEndpoint((429, "", {"Retry-After": "7"}), (200, bindings(ROW_A)))
+        fake = FakeEndpoint((429, ""), (200, bindings(ROW_A)))
         query = {"query_id": "q--test@example.org", "sparql": SELECT}
         with mock.patch.object(live.requests, "get", fake):
             record = run_query(query, ENDPOINT, sleep=waits.append)
-        self.assertEqual(([7], True), (waits, record["passed"]))
-
-    def test_large_answer_is_query_failed(self):
-        """
-        an answer larger than the cap is queryFailed
-        """
-        with mock.patch.object(live, "MAX_BYTES", 10):
-            record, _ = self.run_fake(SELECT, (200, bindings(ROW_A)))
-        self.assertEqual("queryFailed", record["state"])
-        self.assertIn("larger than", record["error"])
+        self.assertEqual(([live.RETRY_WAIT], True), (waits, record["passed"]))
 
     def test_timeout_is_query_failed(self):
         """
@@ -190,7 +175,7 @@ class TestLive(unittest.TestCase):
         self.assertTrue(is_comparable(SELECT))
         self.assertFalse(is_comparable(SELECT + " LIMIT 5"))
         self.assertTrue(is_comparable(SELECT + " ORDER BY ?s LIMIT 5"))
-        self.assertFalse(is_comparable("SELECT * WHERE { { SELECT ?s WHERE { ?s ?p ?o } LIMIT 1 } } ORDER BY ?s"))
+        self.assertFalse(is_comparable("SELECT * WHERE { ?s <http://example.org/limit> ?o } OFFSET 2"))
         record, _ = self.run_fake(SELECT + " LIMIT 5", (200, bindings(ROW_A)))
         self.assertEqual("notComparable", record["checksum"])
 
