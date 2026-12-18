@@ -1,0 +1,26 @@
+# the queries that tests/test_live.py and the live-queries check let fail on their endpoint (#40),
+# grouped by cause; the check still sends a listed query when its source has an endpoint
+deliberate-error:
+  description: "invalid SPARQL on purpose (#33)"
+  queries:
+    - b-malformed--checklist-ladder@kgi.services.base4nfdi.de
+placeholder:
+  description: "holds a placeholder to fill in before it runs: %%ENDPOINT%%, %%NAMESPACE%% or <URI>"
+  queries:
+    - b-service-bound--checklist-ladder@kgi.services.base4nfdi.de
+    - b-service-variable--checklist-ladder@kgi.services.base4nfdi.de
+    - c-labelled-classes--checklist-ladder@kgi.services.base4nfdi.de
+    - q4--d3.1@kgi.services.base4nfdi.de
+no-endpoint:
+  description: "the source has no endpoint in data/sources.yaml"
+  queries:
+    - a-ask--checklist-ladder@kgi.services.base4nfdi.de
+    - b-select--checklist-ladder@kgi.services.base4nfdi.de
+    - b-count-all--checklist-ladder@kgi.services.base4nfdi.de
+    - b-count-distinct--checklist-ladder@kgi.services.base4nfdi.de
+    - c-graph-counts--checklist-ladder@kgi.services.base4nfdi.de
+    - c-graph-list--checklist-ladder@kgi.services.base4nfdi.de
+    - c-nothing--checklist-ladder@kgi.services.base4nfdi.de
+    - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
+    - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
+    - federation--interop-monitor@kgi.services.base4nfdi.de
