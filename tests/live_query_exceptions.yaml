@@ -24,3 +24,11 @@ no-endpoint:
     - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
     - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
     - federation--interop-monitor@kgi.services.base4nfdi.de
+whole-graph:
+  description: "asks for every triple; no endpoint answers it within the check's timeout"
+  queries:
+    - select-all-triples--examples@portal.mardi4nfdi.de
+class-mismatch:
+  description: "the published query asks for a class the data does not use: MaRDI's MathModDB types its values formula or quantity, not mathematical expression (Q6481152)"
+  queries:
+    - find-all-roles-of-expressions-sorted-by-usage-frequency--examples@portal.mardi4nfdi.de
