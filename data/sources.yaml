@@ -6,6 +6,7 @@
 # with format: json a JSON API, e.g. behind a JavaScript page given as page, whose fields map
 # the dotted paths of the list of examples (items), of their number (total, optional)
 # and of each example's title, description and sparql,
+# with format: <function> a function of kgi_example_queries/custom.py written for one page (#14),
 # or with format: pinned a query set written by a script in scripts/ and kept by the harvest;
 # an HTML source with several pages lists them under pages, each a URL or a url
 # with the ids of the section headings whose queries it takes
@@ -214,3 +215,14 @@ sources:
       - nfdi4culture.de/go/
     url: https://nfdi4culture.de/resources/knowledge-graph
     endpoint: https://nfdi4culture.de/sparql
+  - id: KGR16
+    name: FactGrid
+    namespace: examples
+    domain: database.factgrid.de
+    graph: factgrid
+    format: harvest_factgrid
+    short_links:
+      - tinyurl.com
+      - kurzelinks.de
+    url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+    endpoint: https://database.factgrid.de/sparql

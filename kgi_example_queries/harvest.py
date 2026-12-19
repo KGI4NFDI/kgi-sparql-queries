@@ -29,6 +29,13 @@ URL = re.compile(r"https?://\S+")
 MAX_REDIRECTS = 5
 
 
+class HarvestError(Exception):
+    """
+    a source that could not be harvested completely: the harvest writes
+    nothing for it and ends with exit code 1
+    """
+
+
 def load_sources(path: str = "data/sources.yaml") -> List[dict]:
     """
     load the sources of the manifest
@@ -442,6 +449,11 @@ def harvest_source(source: dict, content: Optional[Union[str, Dict[str, str]]] =
         query_set = harvest_links(source, content)
     elif source.get("format") == "json":
         query_set = harvest_json(source, content)
+    elif source.get("format"):
+        # a source-specific function of custom.py (#14), which builds on this module
+        from kgi_example_queries import custom
+
+        query_set = getattr(custom, source["format"])(source, content)
     else:
         query_set = harvest_html(source, content)
     return query_set
@@ -461,6 +473,10 @@ def harvest() -> int:
             continue
         try:
             query_set = harvest_source(source)
+        except HarvestError as error:
+            print(f"{source['id']} {source['name']}: {error}, nothing written")
+            exit_code = 1
+            continue
         except ValueError as error:
             print(f"{error}, nothing written")
             exit_code = 1
