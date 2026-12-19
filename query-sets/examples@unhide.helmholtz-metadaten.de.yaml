@@ -1,0 +1,116 @@
+domain: unhide.helmholtz-metadaten.de
+namespace: examples
+target_graph_name: unhide
+queries:
+- name: List Datasets created by a specific organization.
+  namespace: examples
+  domain: unhide.helmholtz-metadaten.de
+  query_id: list-datasets-created-by-a-specific-organization--examples@unhide.helmholtz-metadaten.de
+  sparql: |-
+    PREFIX schema: <https://schema.org/>
+
+    SELECT ?title ?authorName ?orgName WHERE {
+      ?dataset a schema:Dataset ;
+               schema:name ?title ;
+               schema:creator ?person .
+
+      ?person schema:name ?authorName ;
+              schema:affiliation ?org .
+
+      ?org schema:name ?orgName .
+
+      # Filter for a specific organization keyword
+      FILTER(CONTAINS(?orgName, "Helmholtz"))
+    }
+  url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries#list-datasets-created-by-a-specific-organization
+  title: List Datasets created by a specific organization.
+  description: ''
+- name: List Software with MIT or legalcode license.
+  namespace: examples
+  domain: unhide.helmholtz-metadaten.de
+  query_id: list-software-with-mit-or-legalcode-license--examples@unhide.helmholtz-metadaten.de
+  sparql: "PREFIX schema: <https://schema.org/>\nSELECT ?software ?softwareName ?license\n\
+    WHERE {\n  ?software a schema:SoftwareSourceCode ;\n            schema:name ?softwareName\
+    \ ;\n\t        schema:license ?license .\n\t FILTER(?license in (<https://opensource.org/licenses/MIT>\
+    \ , <https://creativecommons.org/licenses/by/4.0/legalcode>))\n\n}"
+  url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries#list-software-with-mit-or-legalcode-license
+  title: List Software with MIT or legalcode license.
+  description: ''
+- name: List Top 3 organisations in the Helmholtz Association by total count of published
+    digital assets (datasets, documents, and software combined).
+  namespace: examples
+  domain: unhide.helmholtz-metadaten.de
+  query_id: list-top-3-organisations-in-the-helmholtz-association-by-total-count-of-published-digital-assets-datasets-documents-and-software-combined--examples@unhide.helmholtz-metadaten.de
+  sparql: |-
+    PREFIX schema: <https://schema.org/>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    SELECT ?orgName (COUNT(DISTINCT ?asset) AS ?assetCount)
+    WHERE {
+      ?asset schema:publisher ?org .
+      ?org schema:name ?orgName .
+      ?asset rdf:type ?assetType .
+      FILTER (?assetType IN (schema:Dataset, schema:ScholarlyArticle, schema:SoftwareSourceCode))
+    }
+    GROUP BY ?orgName
+    ORDER BY DESC(?assetCount)
+    LIMIT 3
+  url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries#list-top-3-organisations-in-the-helmholtz-association-by-total-count-of-published-digital-assets-datasets-documents-and-software-combined
+  title: List Top 3 organisations in the Helmholtz Association by total count of published
+    digital assets (datasets, documents, and software combined).
+  description: ''
+- name: List contributions and their types that demonstrate collaboration by a person
+    from Forschungszentrum Jülich (FZJ).
+  namespace: examples
+  domain: unhide.helmholtz-metadaten.de
+  query_id: list-contributions-and-their-types-that-demonstrate-collaboration-by-a-person-from-forschungszentrum-jülich-fzj--examples@unhide.helmholtz-metadaten.de
+  sparql: "PREFIX schema: <https://schema.org/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\
+    SELECT DISTINCT ?outputName ?assetClass ?fzjAuthorName ?fzjOrgName\nWHERE {\n\
+    \        ?output rdf:type schema:Thing.\n\t?output (schema:creator|schema:author|schema:contributor)\
+    \ ?fzjAuthor .\n\t?fzjAuthor schema:affiliation ?fzjOrg .\n\t?fzjOrg schema:name\
+    \ ?fzjOrgName .\n\tFILTER (REGEX(?fzjOrgName, \"Forschungszentrum Jülich|FZJ\"\
+    , \"i\"))\n\t?fzjAuthor schema:name ?fzjAuthorName .\n\t?output schema:name ?outputName\
+    \ .\n  \tOPTIONAL { ?output rdf:type ?assetClass . }\n}"
+  url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries#list-contributions-and-their-types-that-demonstrate-collaboration-by-a-person-from-forschungszentrum-jülich-fzj
+  title: List contributions and their types that demonstrate collaboration by a person
+    from Forschungszentrum Jülich (FZJ).
+  description: ''
+- name: List Scholarly articles that directly cite a Dataset.
+  namespace: examples
+  domain: unhide.helmholtz-metadaten.de
+  query_id: list-scholarly-articles-that-directly-cite-a-dataset--examples@unhide.helmholtz-metadaten.de
+  sparql: |-
+    PREFIX schema: <https://schema.org/>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    SELECT DISTINCT *
+    WHERE {
+        ?article rdf:type schema:ScholarlyArticle .
+        ?article schema:citation ?object.
+        ?object rdf:type schema:Dataset .
+    }
+  url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries#list-scholarly-articles-that-directly-cite-a-dataset
+  title: List Scholarly articles that directly cite a Dataset.
+  description: ''
+- name: List all seminars since 2020 organized by Helmholtz AI about neural networks.
+  namespace: examples
+  domain: unhide.helmholtz-metadaten.de
+  query_id: list-all-seminars-since-2020-organized-by-helmholtz-ai-about-neural-networks--examples@unhide.helmholtz-metadaten.de
+  sparql: |-
+    PREFIX schema: <https://schema.org/>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT DISTINCT *
+    WHERE {
+      ?event rdf:type schema:Event; schema:name ?eventName .
+      OPTIONAL { ?event schema:startDate ?startDate . }
+      OPTIONAL { ?event schema:date ?dateFallback . }
+      FILTER (xsd:dateTime(?startDate)>="2020-01-01"^^xsd:date)
+      OPTIONAL { ?event schema:organizer/schema:name ?organizerName . }
+      OPTIONAL { ?event schema:url ?eventURL . }
+      OPTIONAL { ?event schema:description ?description . }
+      FILTER ( (REGEX(?eventName, "seminar", "i")  ))
+      FILTER ( (REGEX(?organizerName, "Helmholtz AI", "i")  ))
+      FILTER ( (REGEX(?description, "neural networks", "i")  ))
+    }
+  url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries#list-all-seminars-since-2020-organized-by-helmholtz-ai-about-neural-networks
+  title: List all seminars since 2020 organized by Helmholtz AI about neural networks.
+  description: ''

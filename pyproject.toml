@@ -29,6 +29,7 @@ dependencies = [
 # only needed to rebuild the pinned sources of data/sources.yaml,
 # e.g. with scripts/extract_d31.py
 pinned = [
+  "protego>=0.3",
   "pypdf>=4",
 ]
 

@@ -1,7 +1,15 @@
 # where each knowledge graph publishes its example queries
 # a source is an HTML page with the queries in pre or textarea elements,
 # with format: wikitext a wiki page with the queries in SPARQL templates,
+# with format: links an HTML page whose links carry the queries, directly or
+# through short links on the short_links hosts, whose robots.txt must allow it,
+# with format: json a JSON API, e.g. behind a JavaScript page given as page, whose fields map
+# the dotted paths of the list of examples (items), of their number (total, optional)
+# and of each example's title, description and sparql,
+# with format: <function> a function of kgi_example_queries/custom.py written for one page (#14),
 # or with format: pinned a query set written by a script in scripts/ and kept by the harvest;
+# an HTML source with several pages lists them under pages, each a URL or a url
+# with the ids of the section headings whose queries it takes
 # endpoint is the SPARQL endpoint the source publishes its queries for, from the KGI registry
 # (kgi-interop-monitor's snapshot), with the SPARQL path where the registry names a query UI
 sources:
@@ -110,6 +118,14 @@ sources:
     graph: nomisma
     url: https://nomisma.org/documentation/sparql/
     endpoint: https://nomisma.org/query
+  - id: KGR77
+    name: NFDI4BIOIMAGE KG
+    namespace: examples
+    domain: kg.nfdi4bioimage.de
+    graph: nfdi4bioimage
+    format: pinned
+    url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org
+    endpoint: https://kg.nfdi4bioimage.de/N4BIKG/sparql
   - id: KGR25
     name: B3Kat
     namespace: b3kat
@@ -117,3 +133,104 @@ sources:
     graph: b3kat
     url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
     endpoint: https://lod.b3kat.de/sparql
+  - id: KGR43
+    name: Open Research Knowledge Graph
+    namespace: examples
+    domain: orkg.org
+    graph: orkg
+    format: json
+    url: https://orkg.org/strapi/api/sparql-examples/?pagination[pageSize]=100
+    page: https://orkg.org/sparql/
+    endpoint: https://orkg.org/triplestore
+    fields:
+      items: data
+      total: meta.pagination.total
+      title: title
+      description: description
+      sparql: content
+  - id: KGR28
+    name: MaRDI portal
+    namespace: examples
+    domain: portal.mardi4nfdi.de
+    graph: mardi
+    format: wikitext
+    url: https://portal.mardi4nfdi.de/wiki/Project:Sample_queries
+    endpoint: https://query.portal.mardi4nfdi.de/sparql
+  - id: KGR68
+    name: UnHide
+    namespace: examples
+    domain: unhide.helmholtz-metadaten.de
+    graph: unhide
+    url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries
+    # the backend URL of the QLever UI that UnHide's docs name; the KGI registry and the monitor have no endpoint
+    endpoint: https://sparql.unhide.helmholtz-metadaten.de/sparql
+  - id: KGR28-INVENTORY
+    name: MaRDI portal's own queries, inventory of the QLever migration
+    namespace: sparql-inventory
+    domain: portal.mardi4nfdi.de
+    graph: mardi
+    format: pinned
+    url: https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232
+    endpoint: https://query.portal.mardi4nfdi.de/sparql
+  - id: KGR74
+    name: Materials Science and Engineering Knowledge Graph
+    namespace: matwerk
+    domain: nfdi.fiz-karlsruhe.de
+    graph: matwerk
+    url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/
+    endpoint: https://nfdi.fiz-karlsruhe.de/matwerk/sparql
+    pages:
+      - https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/
+      - url: https://nfdi.fiz-karlsruhe.de/matwerk/Federated_queries/
+        sections: [discovering-endpoints-from-the-graph-itself]
+      - https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/wikidata/
+      - https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/atomrdf/
+      - url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/creeplitkg/
+        sections: [locate-it-in-the-matwerk-kg]
+      - url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/iuc02/
+        sections: [locate-it-in-the-matwerk-kg]
+      - url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/iuc07/
+        sections: [locate-it-in-the-matwerk-kg]
+      - https://nfdi.fiz-karlsruhe.de/matwerk/statistics/
+      - https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/
+  # InteractOA's page https://interactoa.zbmed.de/ (moved from interactoa.toolforge.org) is rendered
+  # from this template of its public source repository: the page's robots.txt answers 500, which
+  # RFC 9309 reads as disallow, so the harvest reads the template instead (checked 2026-12-14)
+  - id: KGR22
+    name: InteractOA
+    namespace: examples
+    domain: interactoa.zbmed.de
+    graph: wikidata
+    format: links
+    url: https://raw.githubusercontent.com/foerstner-lab/InteractOA/main/templates/index.html
+    endpoint: https://query.wikidata.org/sparql
+  - id: KGR7
+    name: Culture Knowledge Graph
+    namespace: examples
+    domain: nfdi4culture.de
+    graph: culture-kg
+    format: links
+    short_links:
+      # only the persistent identifiers under /go/, not every link to the site
+      - nfdi4culture.de/go/
+    url: https://nfdi4culture.de/resources/knowledge-graph
+    endpoint: https://nfdi4culture.de/sparql
+  - id: KGR16
+    name: FactGrid
+    namespace: examples
+    domain: database.factgrid.de
+    graph: factgrid
+    format: harvest_factgrid
+    short_links:
+      - tinyurl.com
+      - kurzelinks.de
+    url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+    endpoint: https://database.factgrid.de/sparql
+  - id: KGR23
+    name: Linked Stage Graph
+    namespace: examples
+    domain: slod.fiz-karlsruhe.de
+    graph: linked-stage-graph
+    format: harvest_linked_stage_graph
+    url: https://slod.fiz-karlsruhe.de/about
+    endpoint: https://slod.fiz-karlsruhe.de/sparql

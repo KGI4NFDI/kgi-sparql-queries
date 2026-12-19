@@ -211,7 +211,11 @@ def send(endpoint: str, sparql: str, form: str) -> dict:
                 for row in result["results"]["bindings"]
             ]
     except Exception as ex:
-        return {"state": "queryFailed", "error": f"unreadable answer: {ex}"}
+        # say what came instead, such as an HTML page that a bot check answers with
+        kind = response.headers.get("Content-Type")
+        start = " ".join(text[:80].split())
+        error = f"unreadable answer, HTTP {response.status_code}, {kind}, starting {start!r}: {ex}"
+        return {"state": "queryFailed", "error": error}
     return {"state": "ok", "lines": lines}
 
 

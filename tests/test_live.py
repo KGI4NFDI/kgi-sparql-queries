@@ -141,6 +141,15 @@ class TestLive(unittest.TestCase):
         self.assertEqual(("queryFailed", False, 1), (record["state"], record["passed"], len(fake.calls)))
         self.assertEqual(400, len(record["error"]))
 
+    def test_unreadable_answer_says_what_came(self):
+        """
+        an answer that is no SPARQL result is queryFailed, with its status, type and start
+        """
+        page = (200, "<html><title>Checking your browser</title></html>", {"Content-Type": "text/html"})
+        record, fake = self.run_fake(SELECT, page)
+        self.assertEqual(("queryFailed", 1), (record["state"], len(fake.calls)))
+        self.assertIn("HTTP 200, text/html, starting '<html><title>Checking", record["error"])
+
     def test_broken_answer_is_query_failed(self):
         """
         an answer that breaks off is queryFailed and not retried
