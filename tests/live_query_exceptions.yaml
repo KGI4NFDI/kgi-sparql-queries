@@ -1,5 +1,6 @@
 # the queries that tests/test_live.py and the live-queries check let fail on their endpoint (#40),
-# grouped by cause; the check still sends a listed query when its source has an endpoint
+# grouped by cause; the check still sends a listed query when its source has an endpoint,
+# unless the cause has send: false
 deliberate-error:
   description: "invalid SPARQL on purpose (#33)"
   queries:
