@@ -340,6 +340,27 @@ def load_exceptions(path: str = EXCEPTIONS) -> Dict[str, str]:
     return exceptions
 
 
+def unsent_queries(path: str = EXCEPTIONS) -> Dict[str, str]:
+    """
+    the listed queries that are not sent: those of a cause with send: false
+
+    Args:
+        path: the exception file
+
+    Returns:
+        the cause by query id
+    """
+    with open(path, encoding="utf-8") as yaml_file:
+        causes = yaml.safe_load(yaml_file)
+    unsent = {
+        query_id: cause
+        for cause, entry in causes.items()
+        if entry.get("send", True) is False
+        for query_id in entry["queries"]
+    }
+    return unsent
+
+
 def summary(records: List[dict], exceptions: Dict[str, str]) -> str:
     """
     the records as a markdown job summary
@@ -391,12 +412,18 @@ def live(base: str, out: str) -> int:
     """
     endpoints = {(s["namespace"], s["domain"]): s.get("endpoint") for s in load_sources()}
     exceptions = load_exceptions()
+    unsent = unsent_queries()
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     records = []
     robots: Dict[str, Protego] = {}
     for query in changed_queries(read_query_sets(base), read_query_sets()):
         endpoint = endpoints.get((query["namespace"], query["domain"]))
-        not_sent, wait = check_robots(endpoint, query["sparql"], robots) if endpoint else (None, 0)
+        if query["query_id"] in unsent:
+            not_sent, wait = f"not sent: its cause {unsent[query['query_id']]} has send: false", 0
+        elif endpoint:
+            not_sent, wait = check_robots(endpoint, query["sparql"], robots)
+        else:
+            not_sent, wait = None, 0
         records.append(run_query(query, endpoint, not_sent=not_sent))
         if endpoint and not not_sent:
             time.sleep(wait)

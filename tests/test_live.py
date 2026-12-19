@@ -1,4 +1,6 @@
 import json
+import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -13,6 +15,7 @@ from kgi_example_queries.live import (
     read_query_sets,
     run_query,
     summary,
+    unsent_queries,
 )
 
 ENDPOINT = "https://example.org/sparql"
@@ -259,3 +262,18 @@ class TestLive(unittest.TestCase):
             with mock.patch.object(live.requests, "get", get):
                 not_sent, wait = check_robots(ENDPOINT, SELECT, {})
             self.assertEqual((allowed, live.HOST_WAIT), (not_sent is None, wait), status)
+
+    def test_unsent_queries(self):
+        """
+        a cause with send: false keeps its queries from being sent, other causes do not
+        """
+        text = (
+            "full-export:\n  description: x\n  send: false\n  queries: [a]\nempty:\n  description: y\n  queries: [b]\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8") as yaml_file:
+            yaml_file.write(text)
+        try:
+            self.assertEqual({"a": "full-export"}, unsent_queries(yaml_file.name))
+            self.assertEqual({"a": "full-export", "b": "empty"}, load_exceptions(yaml_file.name))
+        finally:
+            os.remove(yaml_file.name)
