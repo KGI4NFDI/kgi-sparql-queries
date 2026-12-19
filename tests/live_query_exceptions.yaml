@@ -24,6 +24,19 @@ no-endpoint:
     - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
     - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
     - federation--interop-monitor@kgi.services.base4nfdi.de
+expired-certificate:
+  description: "the endpoint's host serves a TLS certificate that expired: kg.nfdi4bioimage.de on 2026-09-23 (checked 2026-12-19)"
+  queries:
+    - named-graphs--examples@kg.nfdi4bioimage.de
+    - spo--examples@kg.nfdi4bioimage.de
+    - creators-and-contributors-for-a-record--examples@kg.nfdi4bioimage.de
+    - orcid-properties--examples@kg.nfdi4bioimage.de
+    - number-of-records-in-zenodo-community--examples@kg.nfdi4bioimage.de
+    - number-of-records-total--examples@kg.nfdi4bioimage.de
+    - count-number-of-creators-and-contributors-per-record--examples@kg.nfdi4bioimage.de
+    - records-by-institution-affiliation--examples@kg.nfdi4bioimage.de
+    - records-by-creator--examples@kg.nfdi4bioimage.de
+    - number-of-images-per-omero-instance--examples@kg.nfdi4bioimage.de
 outdated-iri:
   description: "the published query asks for an IRI form the data no longer uses: B3Kat's guide has http://d-nb.info/gnd/, its data https://dnb.info/gnd/"
   queries:
