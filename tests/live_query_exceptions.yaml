@@ -26,6 +26,17 @@ no-endpoint:
     - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
     - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
     - federation--interop-monitor@kgi.services.base4nfdi.de
+outdated-iri:
+  description: "the published query asks for an IRI form the data no longer uses: B3Kat's guide has http://d-nb.info/gnd/, its data https://dnb.info/gnd/"
+  queries:
+    - suche-nach-titeln-zu-einer-swd-gnd-nummer-1--b3kat@lod.b3kat.de
+    - suche-nach-titeln-zu-einer-swd-gnd-nummer-2--b3kat@lod.b3kat.de
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-3--b3kat@lod.b3kat.de
+    - das-kleingedruckte-maximal-30-sekunden-pro-query--b3kat@lod.b3kat.de
+form-prefix:
+  description: "uses prefixes that the endpoint's query form adds and the endpoint itself rejects: B3Kat's dc and frbr"
+  queries:
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
 outdated-data-model:
   description: "reads statements FactGrid now records another way or not at all, checked 2026-12-19: archives by P329 not P47, documents linked to Q2040 by P51 not P8, miniature painters as P165 Q165475, no P360 on Q220486"
   queries:

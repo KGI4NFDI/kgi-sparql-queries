@@ -113,6 +113,13 @@ sources:
     graph: nomisma
     url: https://nomisma.org/documentation/sparql/
     endpoint: https://nomisma.org/query
+  - id: KGR25
+    name: B3Kat
+    namespace: b3kat
+    domain: lod.b3kat.de
+    graph: b3kat
+    url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
+    endpoint: https://lod.b3kat.de/sparql
   - id: KGR16
     name: FactGrid
     namespace: examples
