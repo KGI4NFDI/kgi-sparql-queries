@@ -87,6 +87,10 @@ rdflib-duplicate-prefix-iri:
   issue: https://github.com/RDFLib/rdflib/issues/2077
   queries:
     - module-personotherpropertiesscholiastyle--sparql-inventory@portal.mardi4nfdi.de
+rdflib-path-mod-variable:
+  description: "a variable right after a predicate, as in wdt:P128?target; rdflib reads the ? as the zero-or-one path modifier, where SPARQL's longest-match rule reads ?target as a variable"
+  queries:
+    - download-all-srnas-in-tabular-format--examples@interactoa.zbmed.de
 deliberate-syntax-error:
   description: "a syntax error on purpose, to test how an endpoint reports errors (#33)"
   queries:

@@ -1,6 +1,8 @@
 # where each knowledge graph publishes its example queries
 # a source is an HTML page with the queries in pre or textarea elements,
 # with format: wikitext a wiki page with the queries in SPARQL templates,
+# with format: links an HTML page whose links carry the queries, directly or
+# through short links on the short_links hosts, whose robots.txt must allow it,
 # with format: json a JSON API, e.g. behind a JavaScript page given as page, whose fields map
 # the dotted paths of the list of examples (items), of their number (total, optional)
 # and of each example's title, description and sparql,
@@ -182,3 +184,14 @@ sources:
         sections: [locate-it-in-the-matwerk-kg]
       - https://nfdi.fiz-karlsruhe.de/matwerk/statistics/
       - https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/
+  # InteractOA's page https://interactoa.zbmed.de/ (moved from interactoa.toolforge.org) is rendered
+  # from this template of its public source repository: the page's robots.txt answers 500, which
+  # RFC 9309 reads as disallow, so the harvest reads the template instead (checked 2026-12-14)
+  - id: KGR22
+    name: InteractOA
+    namespace: examples
+    domain: interactoa.zbmed.de
+    graph: wikidata
+    format: links
+    url: https://raw.githubusercontent.com/foerstner-lab/InteractOA/main/templates/index.html
+    endpoint: https://query.wikidata.org/sparql

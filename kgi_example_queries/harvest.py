@@ -3,9 +3,12 @@ Harvest the example queries of the sources in data/sources.yaml with snapquery
 """
 
 import json
+import logging
 import re
 from collections import Counter
-from typing import Any, Dict, List, Optional, Union
+from functools import partial
+from typing import Any, Callable, Dict, List, Optional, Union
+from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
 import requests
 import yaml
@@ -18,6 +21,12 @@ from kgi_example_queries import __version__
 USER_AGENT = f"kgi-sparql-queries/{__version__} (https://github.com/KGI4NFDI/kgi-sparql-queries)"
 HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"]
 SPARQL = re.compile(r"\b(SELECT|CONSTRUCT|ASK|DESCRIBE)\b.*\{", re.IGNORECASE | re.DOTALL)
+# the headings of the sections of a page, below its h1 title
+SECTION_HEADINGS = HEADINGS[1:]
+# the elements whose text names a query link: list items, table cells, image captions, paragraphs
+LINK_ITEMS = ["li", "dd", "td", "figcaption", "p"]
+URL = re.compile(r"https?://\S+")
+MAX_REDIRECTS = 5
 
 
 def load_sources(path: str = "data/sources.yaml") -> List[dict]:
@@ -33,6 +42,21 @@ def load_sources(path: str = "data/sources.yaml") -> List[dict]:
     with open(path, encoding="utf-8") as yaml_file:
         sources = yaml.safe_load(yaml_file)["sources"]
     return sources
+
+
+def fetch(url: str) -> str:
+    """
+    fetch a page
+
+    Args:
+        url: the address of the page
+
+    Returns:
+        the page content
+    """
+    response = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=30)
+    response.raise_for_status()
+    return response.text
 
 
 def source_pages(source: dict) -> List[dict]:
@@ -152,6 +176,149 @@ def harvest_html(source: dict, html: Optional[Union[str, Dict[str, str]]] = None
     return query_set
 
 
+def follow_short_link(url: str, hosts: List[str]) -> str:
+    """
+    follow the redirects of a short link while they stay on a short-link host,
+    without requesting the address they end at
+
+    Args:
+        url: the short link
+        hosts: the short-link hosts, as listed in the source
+
+    Returns:
+        the address the short link redirects to
+    """
+    for _ in range(MAX_REDIRECTS):
+        if urlsplit(url).netloc not in hosts:
+            break
+        response = requests.get(url, headers={"User-Agent": USER_AGENT}, allow_redirects=False, timeout=30)
+        location = response.headers.get("Location")
+        if not location:
+            break
+        url = urljoin(url, location)
+    return url
+
+
+def query_of_link(url: str) -> Optional[str]:
+    """
+    read the SPARQL query a link carries: the query parameter of the address,
+    the query parameter of its fragment, or else the whole fragment
+
+    Args:
+        url: the address of the link
+
+    Returns:
+        the query, or None when the link carries none
+    """
+    parts = urlsplit(url)
+    values = parse_qs(parts.query).get("query")
+    if not values and re.match(r"(.*&)?query=", parts.fragment):
+        values = parse_qs(parts.fragment).get("query")
+    text = values[0] if values else unquote(parts.fragment)
+    query = text.strip() if SPARQL.search(text) else None
+    return query
+
+
+def link_title(link, item, item_links: int, heading) -> str:
+    """
+    name a query link by its link text, or by the text of the list item,
+    caption or paragraph it sits in when it is the item's only query link
+    or its text is just an address; addresses are left out of the name, and
+    a name of fewer than three words, such as "Try it", gives way to the
+    section heading above
+
+    Args:
+        link: the a element
+        item: the enclosing list item, caption or paragraph, or None
+        item_links: the number of query links in that item
+        heading: the section heading above the link, or None
+
+    Returns:
+        the title, empty when there is none
+    """
+    title = " ".join(link.get_text().split())
+    if item is not None and (item_links == 1 or URL.fullmatch(title)):
+        title = " ".join(item.get_text().split())
+    title = " ".join(URL.sub(" ", title).split()).strip(" /,;:-")
+    if len(title.split()) < 3 and heading is not None:
+        title = " ".join(heading.get_text().split())
+    return title
+
+
+def harvest_links(
+    source: dict, html: Optional[str] = None, resolve: Optional[Callable[[str], str]] = None
+) -> NamedQuerySet:
+    """
+    extract the example queries carried in the links of an HTML page: links
+    whose address holds a SPARQL query in its fragment or in a query
+    parameter, directly or after the redirect of a short link on one of the
+    source's short_links hosts; each distinct query once, in page order,
+    named by link_title and numbered where several share a name
+
+    Args:
+        source: the source record
+        html: the page content, fetched from the source url when None
+        resolve: maps a short link to the address it redirects to,
+            follow_short_link with the source's short_links hosts when None
+
+    Returns:
+        the snapquery named query set
+    """
+    if html is None:
+        html = fetch(source["url"])
+    hosts = source.get("short_links", [])
+    if resolve is None:
+        resolve = partial(follow_short_link, hosts=hosts)
+    soup = BeautifulSoup(html, "html.parser")
+    found = []
+    for link in soup.find_all("a", href=True):
+        url = urljoin(source["url"], link["href"])
+        short = urlsplit(url).netloc in hosts
+        if short:
+            url = resolve(url)
+        sparql = query_of_link(url)
+        if sparql is None:
+            if short:
+                logging.warning("%s: short link %s carries no query", source["id"], link["href"])
+            continue
+        found.append((link, sparql))
+    query_links = {id(link) for link, _sparql in found}
+    entries = []
+    seen_sparql = set()
+    for link, sparql in found:
+        if sparql in seen_sparql:
+            continue
+        seen_sparql.add(sparql)
+        item = link.find_parent(LINK_ITEMS)
+        item_links = 0
+        if item is not None:
+            item_links = sum(1 for other in item.find_all("a", href=True) if id(other) in query_links)
+        heading = link.find_previous(SECTION_HEADINGS)
+        title = link_title(link, item, item_links, heading) or source["name"]
+        anchor = None
+        if heading is not None:
+            anchor = heading.get("id") or next((tag["id"] for tag in heading.find_all(id=True)), None)
+        url = f"{source['url']}#{anchor}" if anchor else source["url"]
+        entries.append((title, url, sparql))
+    total = Counter(title for title, _url, _sparql in entries)
+    seen = Counter()
+    query_set = NamedQuerySet(domain=source["domain"], namespace=source["namespace"], target_graph_name=source["graph"])
+    for title, url, sparql in entries:
+        seen[title] += 1
+        name = f"{title} {seen[title]}" if total[title] > 1 else title
+        query = NamedQuery(
+            domain=source["domain"],
+            namespace=source["namespace"],
+            name=name,
+            title=name,
+            description="",
+            url=url,
+            sparql=sparql,
+        )
+        query_set.add(query)
+    return query_set
+
+
 def harvest_wikitext(source: dict, wikitext: Optional[str] = None) -> NamedQuerySet:
     """
     extract the example queries of a Wikibase examples page
@@ -266,6 +433,8 @@ def harvest_source(source: dict, content: Optional[Union[str, Dict[str, str]]] =
     """
     if source.get("format") == "wikitext":
         query_set = harvest_wikitext(source, content)
+    elif source.get("format") == "links":
+        query_set = harvest_links(source, content)
     elif source.get("format") == "json":
         query_set = harvest_json(source, content)
     else:

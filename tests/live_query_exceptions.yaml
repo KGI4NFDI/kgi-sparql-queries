@@ -75,3 +75,7 @@ data-not-loaded:
     - which-files-per-zenodo-record-were-imported-with-description-text--matwerk@nfdi.fiz-karlsruhe.de
     - what-is-the-reasoner-validation-status-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
     - when-was-each-zenodo-file-graph-harvested--matwerk@nfdi.fiz-karlsruhe.de
+gateway-error:
+  description: "Wikidata's query service answers HTTP 502 Bad Gateway, three times after 15 to 18 s, in N-Triples and in Turtle, well under its 60 s limit; the SELECT query of the same page over the same data passes; reason not found (2026-12-19)"
+  queries:
+    - download-all-srnas-in-rdf-format--examples@interactoa.zbmed.de
