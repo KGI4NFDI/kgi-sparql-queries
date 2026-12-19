@@ -226,3 +226,11 @@ sources:
       - kurzelinks.de
     url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
     endpoint: https://database.factgrid.de/sparql
+  - id: KGR23
+    name: Linked Stage Graph
+    namespace: examples
+    domain: slod.fiz-karlsruhe.de
+    graph: linked-stage-graph
+    format: harvest_linked_stage_graph
+    url: https://slod.fiz-karlsruhe.de/about
+    endpoint: https://slod.fiz-karlsruhe.de/sparql
