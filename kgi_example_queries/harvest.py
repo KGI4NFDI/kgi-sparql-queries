@@ -41,6 +41,10 @@ def harvest_html(source: dict, html: Optional[str] = None) -> NamedQuerySet:
     element holding a SPARQL query, named by the heading above it and
     numbered where several queries share a heading
 
+    A br element in a block is a line break, as a browser shows it
+    (Docusaurus ends each code line with one). Zero-width spaces in a
+    heading, such as the text of a Docusaurus anchor link, are dropped.
+
     Args:
         source: the source record
         html: the page content, fetched from the source url when None
@@ -53,9 +57,14 @@ def harvest_html(source: dict, html: Optional[str] = None) -> NamedQuerySet:
         response.raise_for_status()
         html = response.text
     soup = BeautifulSoup(html, "html.parser")
+    for line_break in soup.select("pre br, textarea br"):
+        line_break.replace_with("\n")
     blocks = [block for block in soup.find_all(["pre", "textarea"]) if SPARQL.search(block.get_text())]
     headings = [block.find_previous(HEADINGS) for block in blocks]
-    titles = [" ".join(heading.get_text().split()) if heading else source["name"] for heading in headings]
+    titles = [
+        " ".join(heading.get_text().replace("\u200b", "").split()) if heading else source["name"]
+        for heading in headings
+    ]
     total = Counter(titles)
     seen = Counter()
     query_set = NamedQuerySet(domain=source["domain"], namespace=source["namespace"], target_graph_name=source["graph"])

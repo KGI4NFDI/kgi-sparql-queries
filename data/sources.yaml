@@ -143,3 +143,11 @@ sources:
     format: wikitext
     url: https://portal.mardi4nfdi.de/wiki/Project:Sample_queries
     endpoint: https://query.portal.mardi4nfdi.de/sparql
+  - id: KGR68
+    name: UnHide
+    namespace: examples
+    domain: unhide.helmholtz-metadaten.de
+    graph: unhide
+    url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries
+    # the backend URL of the QLever UI that UnHide's docs name; the KGI registry and the monitor have no endpoint
+    endpoint: https://sparql.unhide.helmholtz-metadaten.de/sparql

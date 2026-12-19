@@ -32,6 +32,19 @@ JSON = """
  "meta": {"pagination": {"page": 1, "pageSize": 100, "pageCount": 1, "total": 2}}}
 """
 
+# a Docusaurus code block, as on UnHide's sample queries page: one div per line,
+# each ending with a br, and an anchor link holding a zero-width space in the heading
+DOCUSAURUS = """
+<h4 class="anchor" id="list-software">List Software.<a class="hash-link" href="#list-software">\u200b</a></h4>
+<pre class="prism-code language-sparql"><code class="codeBlockLines">\
+<div class="token-line"><span class="token plain">SELECT ?software</span><br/></div>\
+<div class="token-line"><span class="token plain">WHERE {</span><br/></div>\
+<div class="token-line"><span class="token plain" style="display:inline-block"></span><br/></div>\
+<div class="token-line"><span class="token plain">  ?software a &lt;https://schema.org/SoftwareSourceCode&gt; .</span><br/></div>\
+<div class="token-line"><span class="token plain">}</span><br/></div>\
+</code></pre>
+"""
+
 SOURCE = {
     "id": "X1",
     "name": "Example",
@@ -116,6 +129,19 @@ class TestHarvest(unittest.TestCase):
             harvest_source(source, json.dumps({"data": items, "meta": {"total": 5}}))
         with self.assertRaises(ValueError):
             harvest_source(source, '{"error": "moved"}')
+
+    def test_harvest_html_line_breaks(self):
+        """
+        test that a br in a code block is a line break and that a heading's
+        anchor link adds nothing to the name
+        """
+        query_set = harvest_source(SOURCE, DOCUSAURUS)
+        self.assertEqual(1, len(query_set))
+        query = query_set.queries[0]
+        self.assertEqual("List Software.", query.name)
+        expected = "SELECT ?software\nWHERE {\n\n  ?software a <https://schema.org/SoftwareSourceCode> .\n}"
+        self.assertEqual(expected, query.sparql)
+        self.assertEqual("https://example.org/doc#list-software", query.url)
 
     def test_pinned_sources(self):
         """

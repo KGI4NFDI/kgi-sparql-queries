@@ -43,3 +43,7 @@ class-mismatch:
   description: "the published query asks for a class the data does not use: MaRDI's MathModDB types its values formula or quantity, not mathematical expression (Q6481152)"
   queries:
     - find-all-roles-of-expressions-sorted-by-usage-frequency--examples@portal.mardi4nfdi.de
+no-matching-data:
+  description: "the published query's filters match nothing in the current data: no UnHide event is a seminar by Helmholtz AI about neural networks"
+  queries:
+    - list-all-seminars-since-2020-organized-by-helmholtz-ai-about-neural-networks--examples@unhide.helmholtz-metadaten.de
