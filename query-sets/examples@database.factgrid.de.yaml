@@ -1815,3 +1815,56 @@ queries:
   title: Get Factgrid IDs that don't have a Wikidata QID, but can be found in Wikidata
     via its Factgrid ID
   description: ''
+- name: Looking for a statement - give it with all the qualifying statements
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: looking-for-a-statement-give-it-with-all-the-qualifying-statements--examples@database.factgrid.de
+  sparql: |-
+    SELECT * WHERE {
+      ?s wdt:P2 wd:Q7.
+      ?s p:P266 ?st. # ?st is the the statement node
+      ?st ps:P266 ?o. # that simulates the predicate
+      ?st ?qualifier ?value. # this is an attribute (a qualifier)
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: Looking for a statement - give it with all the qualifying statements
+  description: ''
+- name: Get all properties of an item
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: get-all-properties-of-an-item--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?p ?o WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      wd:Q406029 ?p ?o
+     }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: Get all properties of an item
+  description: ''
+- name: count statements per item within a certain project
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: count-statements-per-item-within-a-certain-project--examples@database.factgrid.de
+  sparql: |-
+    SELECT DISTINCT ?item ?itemLabel ?statementcount WHERE {
+       SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+       # change property item relation
+       ?item wdt:P131 wd:Q400012 .
+       ?item wikibase:statements ?statementcount.
+     }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: count statements per item within a certain project
+  description: ''
+- name: Get popular items
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: get-popular-items--examples@database.factgrid.de
+  sparql: "SELECT ?item ?itemLabel ?outcoming ?sitelinks ?incoming {\n     ?item wdt:P2\
+    \ wd:Q11211.\n     ?item wikibase:statements ?outcoming .\n     ?item wikibase:sitelinks\
+    \ ?sitelinks .\n        {\n        SELECT (count(?s) AS ?incoming) ?item WHERE\
+    \ {\n            ?item wdt:P2 wd:Q11211.\n            ?s ?p ?item .\n        \
+    \    [] wikibase:directClaim ?p \n        } GROUP BY ?item\n  }\n   SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"en\" . }.  \n } ORDER BY DESC (?incoming)"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: Get popular items
+  description: ''
