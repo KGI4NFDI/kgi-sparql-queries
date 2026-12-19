@@ -24,3 +24,14 @@ no-endpoint:
     - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
     - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
     - federation--interop-monitor@kgi.services.base4nfdi.de
+outdated-iri:
+  description: "the published query asks for an IRI form the data no longer uses: B3Kat's guide has http://d-nb.info/gnd/, its data https://dnb.info/gnd/"
+  queries:
+    - suche-nach-titeln-zu-einer-swd-gnd-nummer-1--b3kat@lod.b3kat.de
+    - suche-nach-titeln-zu-einer-swd-gnd-nummer-2--b3kat@lod.b3kat.de
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-3--b3kat@lod.b3kat.de
+    - das-kleingedruckte-maximal-30-sekunden-pro-query--b3kat@lod.b3kat.de
+form-prefix:
+  description: "uses prefixes that the endpoint's query form adds and the endpoint itself rejects: B3Kat's dc and frbr"
+  queries:
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
