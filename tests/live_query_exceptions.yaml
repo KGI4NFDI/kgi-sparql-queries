@@ -121,5 +121,6 @@ whole-graph-scan:
     - get-popular-items--examples@database.factgrid.de
 full-export:
   description: "exports a whole mapping on purpose, with no LIMIT: dblp answers with over 1 GB of JSON, which the check could not read (2026-12-19)"
+  send: false
   queries:
     - citations-2--examples@dblp.org
