@@ -234,3 +234,10 @@ sources:
     format: harvest_linked_stage_graph
     url: https://slod.fiz-karlsruhe.de/about
     endpoint: https://slod.fiz-karlsruhe.de/sparql
+  - id: KGR14
+    name: dblp
+    namespace: examples
+    domain: dblp.org
+    graph: dblp
+    url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+    endpoint: https://sparql.dblp.org/sparql

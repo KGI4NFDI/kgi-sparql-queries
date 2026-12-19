@@ -119,3 +119,8 @@ whole-graph-scan:
     - all-qualifiers-and-how-often-used-on-the-p173-property--examples@database.factgrid.de
     - all-the-items-that-lack-a-p2-instance-of-statement-2732-on-26-april-2023--examples@database.factgrid.de
     - get-popular-items--examples@database.factgrid.de
+full-export:
+  description: "exports a whole mapping on purpose, with no LIMIT: dblp answers with over 1 GB of JSON, which the check could not read (2026-12-19)"
+  send: false
+  queries:
+    - citations-2--examples@dblp.org
