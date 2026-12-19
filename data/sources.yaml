@@ -118,6 +118,14 @@ sources:
     graph: nomisma
     url: https://nomisma.org/documentation/sparql/
     endpoint: https://nomisma.org/query
+  - id: KGR77
+    name: NFDI4BIOIMAGE KG
+    namespace: examples
+    domain: kg.nfdi4bioimage.de
+    graph: nfdi4bioimage
+    format: pinned
+    url: https://github.com/NFDI4BIOIMAGE/NFDI4BI-KG/blob/f222aa51839e286457353c369351770b1656446b/README.org
+    endpoint: https://kg.nfdi4bioimage.de/N4BIKG/sparql
   - id: KGR25
     name: B3Kat
     namespace: b3kat
