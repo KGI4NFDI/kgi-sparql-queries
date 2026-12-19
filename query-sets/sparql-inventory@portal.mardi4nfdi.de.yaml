@@ -2039,7 +2039,7 @@ queries:
     \ ?__lbl_item . FILTER(LANG(?__lbl_item) = \"en\") }\n\n  OPTIONAL { ?link rdfs:label\
     \ ?__lbl_link . FILTER(LANG(?__lbl_link) = \"en\") }\n}\nLIMIT 200000"
   url: https://github.com/user-attachments/files/32057235/live_sparql_inventory.md
-  title: 'MediaWiki:Common.js, Result: the query as it stands today'
+  title: MediaWiki:Common.js, The query, as `buildQuery()` assembles it
   description: 'live_sparql_inventory.md of https://github.com/MaRDI4NFDI/MaRDIRoadmap/issues/232,
     adjusted for QLever: removed `SERVICE wikibase:label { bd:serviceParam … }` —
     QLever has no Wikibase label service; rebuilt `?itemLabel`, `?linkLabel` as `COALESCE(rdfs:label,

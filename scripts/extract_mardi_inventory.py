@@ -56,7 +56,9 @@ FILES = [
 ]
 
 PAGE = re.compile(r"^== (.+) ==$")
-QUERY = re.compile(r"^=== (.+) ===$")
+# the heading of a query: "SPARQL #2 (source line 141)", or in live_sparql_inventory.md
+# "The query, as `buildQuery()` assembles it"; other headings name results
+QUERY = re.compile(r"^=== ((?:SPARQL|The query)\b.*) ===$")
 ADJUSTED = re.compile(r"^={3,4} Adjusted (SPARQL|query) \(runs on Blazegraph and QLever\) ={3,4}$")
 COMMON_JS = "MediaWiki:Common.js"
 
