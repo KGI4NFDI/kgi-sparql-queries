@@ -37,6 +37,46 @@ form-prefix:
   description: "uses prefixes that the endpoint's query form adds and the endpoint itself rejects: B3Kat's dc and frbr"
   queries:
     - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
+whole-graph:
+  description: "asks for every triple; no endpoint answers it within the check's timeout"
+  queries:
+    - select-all-triples--examples@portal.mardi4nfdi.de
+class-mismatch:
+  description: "the published query asks for a class the data does not use: MaRDI's MathModDB types its values formula or quantity, not mathematical expression (Q6481152)"
+  queries:
+    - find-all-roles-of-expressions-sorted-by-usage-frequency--examples@portal.mardi4nfdi.de
+no-matching-data:
+  description: "the published query's filters match nothing in the current data: no UnHide event is a seminar by Helmholtz AI about neural networks"
+  queries:
+    - list-all-seminars-since-2020-organized-by-helmholtz-ai-about-neural-networks--examples@unhide.helmholtz-metadaten.de
+example-without-data:
+  description: "the example item MaRDI's inventory filled in has no data for this query; MaRDI's own runs also got 0 rows, on Blazegraph and on QLever"
+  queries:
+    - template-workflow-4--sparql-inventory@portal.mardi4nfdi.de
+    - template-workflow-8--sparql-inventory@portal.mardi4nfdi.de
+heavy-reverse-lookup:
+  description: "finds every statement that points at the example item, about 10,000 for Q1025939, and rewrites each IRI as a string; Blazegraph needs more than the check's 60 s"
+  queries:
+    - module-mathmoddbhelpermethods-5--sparql-inventory@portal.mardi4nfdi.de
+federated-rate-limit:
+  description: "sends its rows through SERVICE to another endpoint, which refuses the source endpoint's calls with HTTP 429 Too Many Requests: Wikidata's for the MSE KG (2026-12-19)"
+  queries:
+    - which-organizations-in-the-matwerk-kg-can-be-linked-to-wikidata-via-their-ror-id-and-what-are-their-city-acronym-and-country--matwerk@nfdi.fiz-karlsruhe.de
+    - which-people-in-the-matwerk-kg-are-linked-to-wikidata-through-orcid-and-what-are-their-employers-and-countries--matwerk@nfdi.fiz-karlsruhe.de
+federated-timeout:
+  description: "sends its rows through SERVICE to another endpoint and gets no full answer within the check's 60 s: atomRDF's for the MSE KG, on two tries (2026-12-19)"
+  queries:
+    - which-chemical-elements-are-studied-in-datasets-linked-to-atomrdf-simulations--matwerk@nfdi.fiz-karlsruhe.de
+data-not-loaded:
+  description: "asks for data the endpoint does not hold: the MSE KG's pages describe Zenodo file graphs, but none of its 15 named graphs is one (2026-12-19)"
+  queries:
+    - what-are-the-zenodo-file-graphs-imported-into-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+    - how-many-triples-does-each-zenodo-file-graph-carry--matwerk@nfdi.fiz-karlsruhe.de
+    - which-zenodo-records-contributed-rdf-and-how-many-files-each--matwerk@nfdi.fiz-karlsruhe.de
+    - what-is-the-download-url-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
+    - which-files-per-zenodo-record-were-imported-with-description-text--matwerk@nfdi.fiz-karlsruhe.de
+    - what-is-the-reasoner-validation-status-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
+    - when-was-each-zenodo-file-graph-harvested--matwerk@nfdi.fiz-karlsruhe.de
 outdated-data-model:
   description: "reads statements FactGrid now records another way or not at all, checked 2026-12-19: archives by P329 not P47, documents linked to Q2040 by P51 not P8, miniature painters as P165 Q165475, no P360 on Q220486"
   queries:
