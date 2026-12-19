@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest import mock
 
@@ -8,6 +9,7 @@ from kgi_example_queries.harvest import (
     harvest_links,
     harvest_source,
     harvest_wikitext,
+    json_value,
     load_sources,
     query_of_link,
 )
@@ -27,6 +29,16 @@ HTML = """
 <pre>ex: &lt;http://example.org/&gt;</pre>
 <h2>Counting</h2>
 <pre>SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }</pre>
+"""
+
+# the shape of ORKG's Strapi API, https://orkg.org/strapi/api/sparql-examples/
+JSON = """
+{"data": [
+  {"id": 1, "title": "Comparisons", "content": "# Comparisons\\nSELECT ?c WHERE { ?c a orkgc:Comparison }\\n",
+   "description": "Get the list of comparisons"},
+  {"id": 2, "title": "Shapes", "content": "CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }", "description": null}
+ ],
+ "meta": {"pagination": {"page": 1, "pageSize": 100, "pageCount": 1, "total": 2}}}
 """
 
 SOURCE = {
@@ -173,6 +185,40 @@ class TestHarvest(unittest.TestCase):
         self.assertEqual("https://query.example.org/#SELECT", url)
         self.assertEqual(2, get.call_count)
         self.assertFalse(get.call_args.kwargs["allow_redirects"])
+
+    def test_harvest_json(self):
+        """
+        test that the examples of a JSON API become a snapquery named query set
+        """
+        source = dict(SOURCE, format="json", url="https://example.org/api/examples", page="https://example.org/sparql/")
+        source["fields"] = {"items": "data", "title": "title", "description": "description", "sparql": "content"}
+        query_set = harvest_source(source, JSON)
+        names = [query.name for query in query_set.queries]
+        self.assertEqual(["Comparisons", "Shapes"], names)
+        self.assertEqual("# Comparisons\nSELECT ?c WHERE { ?c a orkgc:Comparison }", query_set.queries[0].sparql)
+        self.assertEqual("Get the list of comparisons", query_set.queries[0].description)
+        self.assertEqual("", query_set.queries[1].description)
+        self.assertEqual("https://example.org/sparql/", query_set.queries[1].url)
+        self.assertEqual("shapes--example@example.org", query_set.queries[1].query_id)
+        self.assertEqual("Shapes", json_value({"attributes": {"title": "Shapes"}}, "attributes.title"))
+
+    def test_harvest_json_checks(self):
+        """
+        test that the JSON reader numbers examples that share a title, skips a
+        text that is no query, and fails on a changed API or a cut page
+        """
+        source = dict(SOURCE, format="json", url="https://example.org/api/examples")
+        source["fields"] = {"items": "data", "total": "meta.total", "title": "title", "sparql": "content"}
+        ask = "ASK { ?s ?p ?o }"
+        items = [{"title": "Same", "content": ask}, {"title": "Same", "content": ask}, {"content": ask}]
+        items.append({"title": "Note", "content": "see the manual"})
+        text = json.dumps({"data": items, "meta": {"total": 4}})
+        names = [query.name for query in harvest_source(source, text).queries]
+        self.assertEqual(["Same 1", "Same 2", "Example"], names)
+        with self.assertRaises(ValueError):
+            harvest_source(source, json.dumps({"data": items, "meta": {"total": 5}}))
+        with self.assertRaises(ValueError):
+            harvest_source(source, '{"error": "moved"}')
 
     def test_pinned_sources(self):
         """
