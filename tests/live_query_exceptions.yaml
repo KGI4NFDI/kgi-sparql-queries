@@ -56,6 +56,25 @@ heavy-reverse-lookup:
   description: "finds every statement that points at the example item, about 10,000 for Q1025939, and rewrites each IRI as a string; Blazegraph needs more than the check's 60 s"
   queries:
     - module-mathmoddbhelpermethods-5--sparql-inventory@portal.mardi4nfdi.de
+federated-rate-limit:
+  description: "sends its rows through SERVICE to another endpoint, which refuses the source endpoint's calls with HTTP 429 Too Many Requests: Wikidata's for the MSE KG (2026-12-19)"
+  queries:
+    - which-organizations-in-the-matwerk-kg-can-be-linked-to-wikidata-via-their-ror-id-and-what-are-their-city-acronym-and-country--matwerk@nfdi.fiz-karlsruhe.de
+    - which-people-in-the-matwerk-kg-are-linked-to-wikidata-through-orcid-and-what-are-their-employers-and-countries--matwerk@nfdi.fiz-karlsruhe.de
+federated-timeout:
+  description: "sends its rows through SERVICE to another endpoint and gets no full answer within the check's 60 s: atomRDF's for the MSE KG, on two tries (2026-12-19)"
+  queries:
+    - which-chemical-elements-are-studied-in-datasets-linked-to-atomrdf-simulations--matwerk@nfdi.fiz-karlsruhe.de
+data-not-loaded:
+  description: "asks for data the endpoint does not hold: the MSE KG's pages describe Zenodo file graphs, but none of its 15 named graphs is one (2026-12-19)"
+  queries:
+    - what-are-the-zenodo-file-graphs-imported-into-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+    - how-many-triples-does-each-zenodo-file-graph-carry--matwerk@nfdi.fiz-karlsruhe.de
+    - which-zenodo-records-contributed-rdf-and-how-many-files-each--matwerk@nfdi.fiz-karlsruhe.de
+    - what-is-the-download-url-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
+    - which-files-per-zenodo-record-were-imported-with-description-text--matwerk@nfdi.fiz-karlsruhe.de
+    - what-is-the-reasoner-validation-status-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
+    - when-was-each-zenodo-file-graph-harvested--matwerk@nfdi.fiz-karlsruhe.de
 gateway-error:
   description: "Wikidata's query service answers HTTP 502 Bad Gateway, three times after 15 to 18 s, in N-Triples and in Turtle, well under its 60 s limit; the SELECT query of the same page over the same data passes; reason not found (2026-12-19)"
   queries:
