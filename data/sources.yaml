@@ -112,3 +112,14 @@ sources:
     graph: nomisma
     url: https://nomisma.org/documentation/sparql/
     endpoint: https://nomisma.org/query
+  - id: KGR7
+    name: Culture Knowledge Graph
+    namespace: examples
+    domain: nfdi4culture.de
+    graph: culture-kg
+    format: links
+    short_links:
+      # only the persistent identifiers under /go/, not every link to the site
+      - nfdi4culture.de/go/
+    url: https://nfdi4culture.de/resources/knowledge-graph
+    endpoint: https://nfdi4culture.de/sparql
