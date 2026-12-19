@@ -1,0 +1,41 @@
+# Send every example query that a pull request adds or changes to the endpoint
+# of its source, and fail when one does not pass (#40)
+
+name: Live queries
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  live-queries:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+
+    steps:
+    # the merge commit and its first parent, the base branch
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 2
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+
+    - name: install
+      run: |
+        scripts/install
+
+    - name: Send the added and changed queries
+      # bash with pipefail, so that tee keeps the exit code of kgi-queries
+      shell: bash
+      run: |
+        kgi-queries live --base HEAD^1 --out live-queries.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: live-queries
+        path: live-queries.json
