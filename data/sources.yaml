@@ -135,3 +135,11 @@ sources:
       title: title
       description: description
       sparql: content
+  - id: KGR28
+    name: MaRDI portal
+    namespace: examples
+    domain: portal.mardi4nfdi.de
+    graph: mardi
+    format: wikitext
+    url: https://portal.mardi4nfdi.de/wiki/Project:Sample_queries
+    endpoint: https://query.portal.mardi4nfdi.de/sparql
