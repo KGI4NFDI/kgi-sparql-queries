@@ -7,6 +7,7 @@ import requests
 from kgi_example_queries import live
 from kgi_example_queries.live import (
     changed_queries,
+    check_robots,
     is_comparable,
     load_exceptions,
     read_query_sets,
@@ -31,6 +32,24 @@ ROW_A = {
     "o": {"type": "literal", "value": "A", "xml:lang": "en"},
 }
 ROW_B = {"s": {"type": "bnode", "value": "x1"}}
+# the rules of data.europa.eu and sparql.dblp.org that matter here
+DATA_EUROPA_ROBOTS = "User-agent: *\nDisallow: /sparql*\nDisallow: /*?query=*\n"
+DBLP_ROBOTS = "User-agent: *\nCrawl-delay: 10\nDisallow: /\nAllow: /sparql\n"
+
+
+def robots_answer(status, text=""):
+    """
+    a fake requests.get that answers every robots.txt request the same way, and counts the calls
+    """
+    calls = []
+
+    def get(url, headers, timeout):
+        calls.append(url)
+        if isinstance(status, Exception):
+            raise status
+        return mock.Mock(status_code=status, text=text)
+
+    return get, calls
 
 
 class FakeEndpoint:
@@ -61,14 +80,14 @@ class TestLive(unittest.TestCase):
     Test the live-queries check, offline, with a fake endpoint
     """
 
-    def run_fake(self, sparql, *answers):
+    def run_fake(self, sparql, *answers, not_sent=None):
         """
         run one query against a fake endpoint that gives the answers
         """
         fake = FakeEndpoint(*answers)
         query = {"query_id": "q--test@example.org", "sparql": sparql}
         with mock.patch.object(live.requests, "get", fake):
-            record = run_query(query, ENDPOINT, sleep=lambda seconds: None)
+            record = run_query(query, ENDPOINT, sleep=lambda seconds: None, not_sent=not_sent)
         return record, fake
 
     def test_select_with_rows_passes(self):
@@ -206,3 +225,37 @@ class TestLive(unittest.TestCase):
         """
         missing = sorted(set(load_exceptions()) - set(read_query_sets()))
         self.assertEqual([], missing, "gone, remove from tests/live_query_exceptions.yaml")
+
+    def test_robots_disallows(self):
+        """
+        a query that robots.txt disallows is not sent
+        """
+        get, calls = robots_answer(200, DATA_EUROPA_ROBOTS)
+        with mock.patch.object(live.requests, "get", get):
+            not_sent, _ = check_robots("https://data.europa.eu/sparql", SELECT, {})
+        self.assertEqual(["https://data.europa.eu/robots.txt"], calls)
+        self.assertIn("disallows", not_sent)
+        record, fake = self.run_fake(SELECT, not_sent=not_sent)
+        self.assertEqual(("notTested", None, []), (record["state"], record.get("passed"), fake.calls))
+
+    def test_crawl_delay(self):
+        """
+        an allowed query waits for the host's Crawl-delay, and robots.txt is read once per host
+        """
+        get, calls = robots_answer(200, DBLP_ROBOTS)
+        robots = {}
+        with mock.patch.object(live.requests, "get", get):
+            first = check_robots("https://sparql.dblp.org/sparql", SELECT, robots)
+            second = check_robots("https://sparql.dblp.org/sparql", SELECT + " LIMIT 1", robots)
+        self.assertEqual([(None, 10.0), (None, 10.0)], [first, second])
+        self.assertEqual(1, len(calls))
+
+    def test_robots_fetch_errors(self):
+        """
+        RFC 9309: a 4xx answer for robots.txt allows everything, a 5xx answer or none disallows everything
+        """
+        for status, allowed in ((404, True), (503, False), (requests.ConnectionError("down"), False)):
+            get, _ = robots_answer(status)
+            with mock.patch.object(live.requests, "get", get):
+                not_sent, wait = check_robots(ENDPOINT, SELECT, {})
+            self.assertEqual((allowed, live.HOST_WAIT), (not_sent is None, wait), status)

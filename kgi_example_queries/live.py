@@ -10,10 +10,12 @@ import re
 import subprocess
 import time
 from datetime import datetime, timezone
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
+from urllib.parse import urljoin
 
 import requests
 import yaml
+from protego import Protego
 from snapquery.sparql_analyzer import SparqlAnalyzer
 
 from kgi_example_queries import __version__
@@ -230,7 +232,55 @@ def passes(record: dict, form: str) -> bool:
     return passed
 
 
-def run_query(query: dict, endpoint: Optional[str], sleep: Callable[[float], None] = time.sleep) -> dict:
+def read_robots(url: str) -> Protego:
+    """
+    read a robots.txt as RFC 9309 says: a 4xx answer allows everything, a 5xx answer or none disallows everything
+
+    Args:
+        url: the URL of the robots.txt
+
+    Returns:
+        the rules
+    """
+    try:
+        response = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=(10, TIMEOUT))
+        status, text = response.status_code, response.text
+    except requests.RequestException:
+        status, text = 500, ""
+    if status >= 500:
+        text = "User-agent: *\nDisallow: /"
+    elif status >= 400:
+        text = ""
+    robots = Protego.parse(text)
+    return robots
+
+
+def check_robots(endpoint: str, sparql: str, robots: Dict[str, Protego]) -> Tuple[Optional[str], float]:
+    """
+    may the query be sent to the endpoint, and how long to wait after it?
+
+    Args:
+        endpoint: the endpoint
+        sparql: the query text
+        robots: the rules read so far by robots.txt URL; a host's robots.txt is read once
+
+    Returns:
+        why robots.txt forbids the request, None when it allows it, and the wait after the request in seconds:
+        HOST_WAIT or the host's Crawl-delay, whichever is longer
+    """
+    robots_url = urljoin(endpoint, "/robots.txt")
+    if robots_url not in robots:
+        robots[robots_url] = read_robots(robots_url)
+    rules = robots[robots_url]
+    url = requests.Request("GET", endpoint, params={"query": sparql}).prepare().url
+    not_sent = None if rules.can_fetch(url, USER_AGENT) else f"not sent: {robots_url} disallows the request"
+    wait = max(HOST_WAIT, rules.crawl_delay(USER_AGENT) or 0)
+    return not_sent, wait
+
+
+def run_query(
+    query: dict, endpoint: Optional[str], sleep: Callable[[float], None] = time.sleep, not_sent: Optional[str] = None
+) -> dict:
     """
     send one query to its endpoint, with one retry when unreachable or answered with HTTP 429, and record the outcome
 
@@ -238,6 +288,7 @@ def run_query(query: dict, endpoint: Optional[str], sleep: Callable[[float], Non
         query: the query
         endpoint: the endpoint of its source, None when the source has none
         sleep: the wait function
+        not_sent: why the query is not sent, None to send it
 
     Returns:
         the record
@@ -246,8 +297,10 @@ def run_query(query: dict, endpoint: Optional[str], sleep: Callable[[float], Non
     valid = SparqlAnalyzer.is_valid(SparqlAnalyzer.add_missing_prefixes(sparql))
     record = {"query": query["query_id"], "parser": "accepts" if valid else "rejects"}
     if endpoint is None:
+        not_sent = "the source has no endpoint"
+    if not_sent:
         record["state"] = "notTested"
-        record["error"] = "the source has no endpoint"
+        record["error"] = not_sent
         return record
     form = query_form(sparql)
     record["probedURL"] = endpoint
@@ -340,9 +393,13 @@ def live(base: str, out: str) -> int:
     exceptions = load_exceptions()
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     records = []
+    robots: Dict[str, Protego] = {}
     for query in changed_queries(read_query_sets(base), read_query_sets()):
-        records.append(run_query(query, endpoints.get((query["namespace"], query["domain"]))))
-        time.sleep(HOST_WAIT)
+        endpoint = endpoints.get((query["namespace"], query["domain"]))
+        not_sent, wait = check_robots(endpoint, query["sparql"], robots) if endpoint else (None, 0)
+        records.append(run_query(query, endpoint, not_sent=not_sent))
+        if endpoint and not not_sent:
+            time.sleep(wait)
     ended = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     document = {"run": {"started": started, "ended": ended, "base": base, "software": USER_AGENT}, "records": records}
     with open(out, "w", encoding="utf-8") as json_file:

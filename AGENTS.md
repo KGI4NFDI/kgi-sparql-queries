@@ -37,7 +37,8 @@ parameterization, scheduled harvests - belongs in an issue first.
 The harvester only reads the web pages listed in `data/sources.yaml`. The
 `live-queries` check (#40) sends only the example queries a pull request adds
 or changes, each to the endpoint its source names, one at a time, with a
-timeout.
+timeout, only where the host's `robots.txt` allows the request, and waits for
+its `Crawl-delay`.
 
 - Respect `robots.txt` and never work around bot challenges or other access
   controls; record the refusal and ask the owner instead.
