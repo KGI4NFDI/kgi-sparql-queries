@@ -1,0 +1,58 @@
+domain: slod.fiz-karlsruhe.de
+namespace: examples
+target_graph_name: linked-stage-graph
+queries:
+- name: 'Example Query 1: Query Linked Stage Graph'
+  namespace: examples
+  domain: slod.fiz-karlsruhe.de
+  query_id: example-query-1-query-linked-stage-graph--examples@slod.fiz-karlsruhe.de
+  sparql: "PREFIX schema: <http://schema.org/> \nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\
+    \  \nPREFIX wikibase: <http://wikiba.se/ontology#>\nPREFIX bd: <http://www.bigdata.com/rdf#>\n\
+    \nSELECT DISTINCT ?resource ?label ?contributor ?name ?genre\n    WHERE {\n  \
+    \      ?resource schema:contributor ?contributor .\n        ?resource rdfs:label\
+    \ ?label .\n        ?contributor rdfs:label ?name .\n        OPTIONAL {?resource\
+    \ schema:genre ?genre }\n        }"
+  url: https://slod.fiz-karlsruhe.de/about
+  title: 'Example Query 1: Query Linked Stage Graph'
+  description: ''
+- name: 'Example Query 2: Federated Query (via Wikidata)'
+  namespace: examples
+  domain: slod.fiz-karlsruhe.de
+  query_id: example-query-2-federated-query-via-wikidata--examples@slod.fiz-karlsruhe.de
+  sparql: "PREFIX schema: <http://schema.org/> \nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\
+    \  \nPREFIX wikibase: <http://wikiba.se/ontology#>\nPREFIX bd: <http://www.bigdata.com/rdf#>\n\
+    \nSELECT distinct ?resource ?resourcelabel ?publicationdate\nWHERE {\n?resource\
+    \ <http://schema.org/isBasedOn> ?wikiresource .\n?resource rdfs:label ?resourcelabel\
+    \ .\n\tSERVICE <https://query.wikidata.org/sparql> {\n\t\t?wikiresource <http://www.wikidata.org/prop/direct/P577>\
+    \ ?publicationdate .\n\t}\n}"
+  url: https://slod.fiz-karlsruhe.de/about
+  title: 'Example Query 2: Federated Query (via Wikidata)'
+  description: ''
+- name: 'Example Query 3: Federated Query (via DBpedia)'
+  namespace: examples
+  domain: slod.fiz-karlsruhe.de
+  query_id: example-query-3-federated-query-via-dbpedia--examples@slod.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+    PREFIX gnd: <http://d-nb.info/gnd/>
+    PREFIX schema: <http://schema.org/>
+    PREFIX slod: <http://slod.fiz-karlsruhe.de/>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+    SELECT distinct ?resource ?resourcelabel ?dbp ?abstract
+    WHERE {
+    ?resource schema:isBasedOn ?wikiresource .
+    ?resource rdfs:label ?resourcelabel .
+
+    SERVICE <http://dbpedia.org/sparql> {
+    ?dbp ?p ?wikiresource .
+    filter regex(?dbp, 'http://dbpedia.org/', 'i')
+    ?dbp <http://dbpedia.org/ontology/abstract> ?abstract .
+    filter (lang(?abstract) = 'en') .
+    }
+
+
+    }
+  url: https://slod.fiz-karlsruhe.de/about
+  title: 'Example Query 3: Federated Query (via DBpedia)'
+  description: ''

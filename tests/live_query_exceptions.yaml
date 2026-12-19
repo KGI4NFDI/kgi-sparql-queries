@@ -1,12 +1,15 @@
 # the queries that tests/test_live.py and the live-queries check let fail on their endpoint (#40),
-# grouped by cause; the check still sends a listed query when its source has an endpoint
+# grouped by cause; the check still sends a listed query when its source has an endpoint,
+# unless the cause has send: false
 deliberate-error:
   description: "invalid SPARQL on purpose (#33)"
   queries:
     - b-malformed--checklist-ladder@kgi.services.base4nfdi.de
 placeholder:
-  description: "holds a placeholder to fill in before it runs: %%ENDPOINT%%, %%NAMESPACE%% or <URI>"
+  description: "holds a placeholder to fill in before it runs: %%ENDPOINT%%, %%NAMESPACE%% or <URI>, or [AUTO_LANGUAGE] in a FILTER, which only the Wikibase query UI fills in"
   queries:
+    - create-a-map-of-all-german-localities-that-are-called-naundorf--examples@database.factgrid.de
+    - get-all-item-with-csd-in-its-labels-within-the-remove-na-project--examples@database.factgrid.de
     - b-service-bound--checklist-ladder@kgi.services.base4nfdi.de
     - b-service-variable--checklist-ladder@kgi.services.base4nfdi.de
     - c-labelled-classes--checklist-ladder@kgi.services.base4nfdi.de
@@ -24,6 +27,98 @@ no-endpoint:
     - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
     - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
     - federation--interop-monitor@kgi.services.base4nfdi.de
+expired-certificate:
+  description: "the endpoint's host serves a TLS certificate that expired: kg.nfdi4bioimage.de on 2026-09-23 (checked 2026-12-19)"
+  queries:
+    - named-graphs--examples@kg.nfdi4bioimage.de
+    - spo--examples@kg.nfdi4bioimage.de
+    - creators-and-contributors-for-a-record--examples@kg.nfdi4bioimage.de
+    - orcid-properties--examples@kg.nfdi4bioimage.de
+    - number-of-records-in-zenodo-community--examples@kg.nfdi4bioimage.de
+    - number-of-records-total--examples@kg.nfdi4bioimage.de
+    - count-number-of-creators-and-contributors-per-record--examples@kg.nfdi4bioimage.de
+    - records-by-institution-affiliation--examples@kg.nfdi4bioimage.de
+    - records-by-creator--examples@kg.nfdi4bioimage.de
+    - number-of-images-per-omero-instance--examples@kg.nfdi4bioimage.de
+outdated-iri:
+  description: "the published query asks for an IRI form the data no longer uses: B3Kat's guide has http://d-nb.info/gnd/, its data https://dnb.info/gnd/"
+  queries:
+    - suche-nach-titeln-zu-einer-swd-gnd-nummer-1--b3kat@lod.b3kat.de
+    - suche-nach-titeln-zu-einer-swd-gnd-nummer-2--b3kat@lod.b3kat.de
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-3--b3kat@lod.b3kat.de
+    - das-kleingedruckte-maximal-30-sekunden-pro-query--b3kat@lod.b3kat.de
+form-prefix:
+  description: "uses prefixes that the endpoint's query form adds and the endpoint itself rejects: B3Kat's dc and frbr"
+  queries:
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
+whole-graph:
+  description: "asks for every triple; no endpoint answers it within the check's timeout"
+  queries:
+    - select-all-triples--examples@portal.mardi4nfdi.de
+class-mismatch:
+  description: "the published query asks for a class the data does not use: MaRDI's MathModDB types its values formula or quantity, not mathematical expression (Q6481152)"
+  queries:
+    - find-all-roles-of-expressions-sorted-by-usage-frequency--examples@portal.mardi4nfdi.de
+no-matching-data:
+  description: "the published query's filters match nothing in the current data: no UnHide event is a seminar by Helmholtz AI about neural networks"
+  queries:
+    - list-all-seminars-since-2020-organized-by-helmholtz-ai-about-neural-networks--examples@unhide.helmholtz-metadaten.de
+example-without-data:
+  description: "the example item MaRDI's inventory filled in has no data for this query; MaRDI's own runs also got 0 rows, on Blazegraph and on QLever"
+  queries:
+    - template-workflow-4--sparql-inventory@portal.mardi4nfdi.de
+    - template-workflow-8--sparql-inventory@portal.mardi4nfdi.de
+heavy-reverse-lookup:
+  description: "finds every statement that points at the example item, about 10,000 for Q1025939, and rewrites each IRI as a string; Blazegraph needs more than the check's 60 s"
+  queries:
+    - module-mathmoddbhelpermethods-5--sparql-inventory@portal.mardi4nfdi.de
+federated-rate-limit:
+  description: "sends its rows through SERVICE to another endpoint, which refuses the source endpoint's calls with HTTP 429 Too Many Requests: Wikidata's for the MSE KG, DBpedia's for the Linked Stage Graph (2026-12-19)"
+  queries:
+    - which-organizations-in-the-matwerk-kg-can-be-linked-to-wikidata-via-their-ror-id-and-what-are-their-city-acronym-and-country--matwerk@nfdi.fiz-karlsruhe.de
+    - which-people-in-the-matwerk-kg-are-linked-to-wikidata-through-orcid-and-what-are-their-employers-and-countries--matwerk@nfdi.fiz-karlsruhe.de
+    - example-query-3-federated-query-via-dbpedia--examples@slod.fiz-karlsruhe.de
+federated-timeout:
+  description: "sends its rows through SERVICE to another endpoint and gets no full answer within the check's 60 s: atomRDF's for the MSE KG, on two tries, and Wikidata's for the Linked Stage Graph, whose page warns of this when Wikidata is busy (2026-12-19)"
+  queries:
+    - which-chemical-elements-are-studied-in-datasets-linked-to-atomrdf-simulations--matwerk@nfdi.fiz-karlsruhe.de
+    - example-query-2-federated-query-via-wikidata--examples@slod.fiz-karlsruhe.de
+data-not-loaded:
+  description: "asks for data the endpoint does not hold: the MSE KG's pages describe Zenodo file graphs, but none of its 15 named graphs is one (2026-12-19)"
+  queries:
+    - what-are-the-zenodo-file-graphs-imported-into-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+    - how-many-triples-does-each-zenodo-file-graph-carry--matwerk@nfdi.fiz-karlsruhe.de
+    - which-zenodo-records-contributed-rdf-and-how-many-files-each--matwerk@nfdi.fiz-karlsruhe.de
+    - what-is-the-download-url-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
+    - which-files-per-zenodo-record-were-imported-with-description-text--matwerk@nfdi.fiz-karlsruhe.de
+    - what-is-the-reasoner-validation-status-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
+    - when-was-each-zenodo-file-graph-harvested--matwerk@nfdi.fiz-karlsruhe.de
+gateway-error:
+  description: "Wikidata's query service answers HTTP 502 Bad Gateway, three times after 15 to 18 s, in N-Triples and in Turtle, well under its 60 s limit; the SELECT query of the same page over the same data passes; reason not found (2026-12-19)"
+  queries:
+    - download-all-srnas-in-rdf-format--examples@interactoa.zbmed.de
+outdated-model:
+  description: "the published query asks for a data model the graph no longer uses: the Culture Knowledge Graph's partners query asks for organizations that are schema:memberOf a role, and none is"
+  queries:
+    - partners-of-nfdi4culture--examples@nfdi4culture.de
+outdated-data-model:
+  description: "reads statements FactGrid now records another way or not at all, checked 2026-12-19: archives by P329 not P47, documents linked to Q2040 by P51 not P8, miniature painters as P165 Q165475, no P360 on Q220486"
+  queries:
+    - all-documents-of-a-file-listed-in-sequence-table--examples@database.factgrid.de
+    - all-documents-of-a-specific-archive-and-research-interest-by-date-table--examples@database.factgrid.de
+    - parisian-miniaturists-in-1834-with-clusters--examples@database.factgrid.de
+    - when-was-the-gregorian-calendar-introduced--examples@database.factgrid.de
+unbound-variable:
+  description: "filters on a variable that no pattern binds; the page comments out the line that would bind it"
+  queries:
+    - get-factgrid-ids-that-don-t-have-a-wikidata-qid-but-can-be-found-in-wikidata-via-its-factgrid-id--examples@database.factgrid.de
+whole-graph-scan:
+  description: "visits every item, statement or incoming link of a large part of the graph and gets no answer within the check's 60 s"
+  queries:
+    - all-items-with-a-wikidata-equivalent-without-humans-and-localities--examples@database.factgrid.de
+    - all-qualifiers-and-how-often-used-on-the-p173-property--examples@database.factgrid.de
+    - all-the-items-that-lack-a-p2-instance-of-statement-2732-on-26-april-2023--examples@database.factgrid.de
+    - get-popular-items--examples@database.factgrid.de
 full-export:
   description: "exports a whole mapping on purpose, with no LIMIT: dblp answers with over 1 GB of JSON, which the check could not read (2026-12-19)"
   queries:

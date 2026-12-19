@@ -34,21 +34,31 @@ harvest-empty:
 blazegraph-named-subquery:
   description: "Blazegraph named subquery WITH { … } AS %name"
   queries:
+    - area-chart-of-a-books-on-mesmerism-by-language--examples@database.factgrid.de
+    - arthur-schopenhauer-places-of-residence--examples@database.factgrid.de
+    - bar-chart-of-a-historical-book-production-by-decade-script-by-bruno-belhoste-books-on-mesmerism-by-language--examples@database.factgrid.de
+    - bar-chart-of-books-on-mesmerism-country--examples@database.factgrid.de
+    - chopin-s-homes-in-paris--examples@database.factgrid.de
+    - comte-s-homes-in-paris--examples@database.factgrid.de
     - fictional-characters-whose-birth-death-date-is-in-the-current-decade--examples@wikidata.org
+    - heinrich-heine-s-parisian-addresses--examples@database.factgrid.de
     - items-about-authors-with-a-wikispecies-page--examples@wikidata.org
     - items-with-a-wikispecies-sitelink--examples@wikidata.org
     - items-with-the-exact-label-admiral-in-at-least-one-language--examples@wikidata.org
     - largest-cities-of-the-world--examples@wikidata.org
+    - liszt-s-homes-in-paris--examples@database.factgrid.de
     - metabolite-metabolite-interactions-mostly-conversions-and-their-pka-change-federated-query--examples@wikidata.org
     - most-prolific-fathers--examples@wikidata.org
     - people-deceased-in-2018-ordered-by-the-number-of-sitelinks--examples@wikidata.org
     - recent-events--examples@wikidata.org
     - scientific-journals-with-editors-on-twitter--examples@wikidata.org
+    - second-mission-of-the-french-prophets-1-june-1712-1714--examples@database.factgrid.de
     - solubilities-of-chemicals--examples@wikidata.org
     - the-100-most-translated-concepts-in-the-lexeme-namespace--examples@wikidata.org
+    - the-second-missionary-journey-of-the-french-prophets-1712-1714--examples@database.factgrid.de
     - who-discovered-the-most-asteroids--examples@wikidata.org
 endpoint-prefix:
-  description: "prefix the endpoint predefines: wdsubgraph, tib, tibt, MBI's own wdt"
+  description: "prefix the endpoint or its query form predefines: wdsubgraph, tib, tibt, MBI's own wdt, B3Kat's frbr"
   queries:
     - authors-of-scientific-articles-by-occupation--examples@wikidata.org
     - birthdays-of-authors-in-the-wikidata-the-making-of-article-using-hint-to-avoid-timeout--examples@wikidata.org
@@ -60,6 +70,7 @@ endpoint-prefix:
     - overview-of-types-of-of-human-made-objects-and-instances--examples@semantic-kompakkt.de
     - simple-query-to-get-more-information-about-weikersheim-castle-via-gnd-external-id-method--examples@semantic-kompakkt.de
     - simple-query-to-get-more-information-about-weikersheim-castle-via-owl-sameas-method--examples@semantic-kompakkt.de
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
     - wikisource-pages-for-authors-of-scientific-articles--examples@wikidata.org
     - works-from-the-biodiversity-heritage-library-combining-results-from-both-graphs-with-union--examples@wikidata.org
 virtuoso-syntax:
@@ -81,6 +92,15 @@ rdflib-nested-service:
     - getting-basic-information-for-one-item--examples@wikidata.org
     - listing-1-9--d3.1@kgi.services.base4nfdi.de
     - using-values-for-extracting-scientific-articles-of-specific-authors--examples@wikidata.org
+rdflib-duplicate-prefix-iri:
+  description: "two PREFIX lines for one IRI; rdflib keeps only the last, so the first prefix is unknown"
+  issue: https://github.com/RDFLib/rdflib/issues/2077
+  queries:
+    - module-personotherpropertiesscholiastyle--sparql-inventory@portal.mardi4nfdi.de
+rdflib-path-mod-variable:
+  description: "a variable right after a predicate, as in wdt:P128?target; rdflib reads the ? as the zero-or-one path modifier, where SPARQL's longest-match rule reads ?target as a variable"
+  queries:
+    - download-all-srnas-in-tabular-format--examples@interactoa.zbmed.de
 deliberate-syntax-error:
   description: "a syntax error on purpose, to test how an endpoint reports errors (#33)"
   queries:

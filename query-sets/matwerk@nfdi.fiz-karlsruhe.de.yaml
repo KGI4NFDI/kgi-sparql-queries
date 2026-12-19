@@ -1,0 +1,1732 @@
+domain: nfdi.fiz-karlsruhe.de
+namespace: matwerk
+target_graph_name: matwerk
+queries:
+- name: What are the submitted records in NFDI-MatWerk Zenodo community present in
+    the MatWerk KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-submitted-records-in-nfdi-matwerk-zenodo-community-present-in-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset: <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX has_part:         <http://purl.obolibrary.org/obo/BFO_0000051>
+    PREFIX rdfs:             <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?records ?recordsLabel_ ?filesInRecordLabel_ ?doi WHERE {
+
+      # Records are datasets (upper class)
+      ?records a nfdicore_dataset: ;
+               rdfs:label ?recordsLabel_ ;
+               has_part: ?containsInRecord .
+
+      ?containsInRecord rdfs:label ?filesInRecordLabel_ ;
+                        rdfs:seeAlso ?doi .
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-submitted-records-in-nfdi-matwerk-zenodo-community-present-in-the-matwerk-kg
+  title: What are the submitted records in NFDI-MatWerk Zenodo community present in
+    the MatWerk KG?
+  description: ''
+- name: What are the Fair Digital Objects present in the MatWerk KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-fair-digital-objects-present-in-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_fdo:     <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001037>
+    PREFIX part_of:          <http://purl.obolibrary.org/obo/BFO_0000050>
+    PREFIX has_url:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX rdfs:             <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?FDOs ?FDOsLabel_ ?FDOsParentDataset ?FDOsURL WHERE {
+
+      ?FDOs a nfdicore_fdo: ;
+            rdfs:label ?FDOsLabel_ ;
+            part_of: ?FDOsParentDataset ;
+            has_url: ?FDOsURL .
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-fair-digital-objects-present-in-the-matwerk-kg
+  title: What are the Fair Digital Objects present in the MatWerk KG?
+  description: ''
+- name: What are the softwares present in the MatWerk KG? What are the license, programming
+    language, repository URL and publication of these softwares?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-softwares-present-in-the-matwerk-kg-what-are-the-license-programming-language-repository-url-and-publication-of-these-softwares--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_software:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000121>
+    PREFIX has_license:             <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000142>
+    PREFIX has_programming_language:<https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000187>
+    PREFIX nfdicore_publication:    <http://purl.obolibrary.org/obo/IAO_0000311>
+    PREFIX denoted_by:            <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_value:           <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001007>
+    PREFIX has_url:               <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX mwo_repository:          <http://purls.helmholtz-metadaten.de/mwo/MWO_0001113>
+    PREFIX rdfs:                    <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT
+      ?software
+      ?softwareLabel_
+      ?licenseLabel
+      ?languageLabel
+      ?repositoryURL
+      ?publicationLabel
+    WHERE {
+
+      ?software a nfdicore_software: .
+
+      # Software label: via a metadata node with rdfs:label
+      OPTIONAL {
+        ?software denoted_by: ?softwareLabelNode .
+        ?softwareLabelNode rdfs:label ?softwareLabel_ .
+      }
+
+      OPTIONAL {
+        ?software has_license: ?license .
+        OPTIONAL { ?license rdfs:label ?licenseLabel . }
+      }
+
+      OPTIONAL {
+        ?software has_programming_language: ?language .
+        OPTIONAL { ?language rdfs:label ?languageLabel . }
+      }
+
+      OPTIONAL {
+        ?software denoted_by: ?publication .
+        ?publication a nfdicore_publication: ;
+                     rdfs:label ?publicationLabel .
+      }
+
+      OPTIONAL {
+        ?software denoted_by: ?repositoryNode .
+        ?repositoryNode a mwo_repository: ;
+                        has_url: ?repositoryURL .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-softwares-present-in-the-matwerk-kg-what-are-the-license-programming-language-repository-url-and-publication-of-these-softwares
+  title: What are the softwares present in the MatWerk KG? What are the license, programming
+    language, repository URL and publication of these softwares?
+  description: ''
+- name: What are the services present in the MatWerk KG? What are the service URL,
+    documentation URL and code URL of these services?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-services-present-in-the-matwerk-kg-what-are-the-service-url-documentation-url-and-code-url-of-these-services--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_service:  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000232>
+    PREFIX is_subject_of:          <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000226>
+    PREFIX denoted_by:      <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX written_name:     <http://purl.obolibrary.org/obo/IAO_0000590>
+    PREFIX has_url:         <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX rdfs:              <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?service ?serviceLabel_ ?serviceURL ?docURL ?codeURL WHERE {
+
+      ?service a nfdicore_service: .
+
+      OPTIONAL {
+        ?service denoted_by: ?serviceLabelNode .
+        ?serviceLabelNode a written_name: ;
+                          rdfs:label ?serviceLabel_ .
+      }
+
+      OPTIONAL {
+        ?service is_subject_of: ?urlNode .
+        ?urlNode has_url: ?serviceURL .
+      }
+
+      OPTIONAL {
+        ?service is_subject_of: ?docNode .
+        ?docNode has_url: ?docURL .
+      }
+
+      OPTIONAL {
+        ?service is_subject_of: ?codeNode .
+        ?codeNode has_url: ?codeURL .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-services-present-in-the-matwerk-kg-what-are-the-service-url-documentation-url-and-code-url-of-these-services
+  title: What are the services present in the MatWerk KG? What are the service URL,
+    documentation URL and code URL of these services?
+  description: ''
+- name: What are the organizations present in the MatWerk KG? What are the acronym,
+    city, rorID of these organizations?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-organizations-present-in-the-matwerk-kg-what-are-the-acronym-city-rorid-of-these-organizations--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX organization: <http://purl.obolibrary.org/obo/OBI_0000245>
+    PREFIX located_in:            <http://purl.obolibrary.org/obo/RO_0001025>
+    PREFIX nfdicore_city:         <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000106>
+    PREFIX denoted_by:          <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_external_identifier:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001006>
+    PREFIX has_url:             <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX has_acronym:             <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0010015>
+    PREFIX rdfs:                  <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?org ?label_en ?acronym ?city ?rorID WHERE {
+      ?org a organization: .
+      OPTIONAL { ?org rdfs:label ?label_en . }
+      ?org has_acronym: ?acronym .
+      OPTIONAL {
+        ?org located_in: ?cityNode .
+        ?cityNode a nfdicore_city: ;
+                  rdfs:label ?city .
+      }
+
+      OPTIONAL {
+        ?org has_external_identifier: ?idNode .
+        ?idNode has_url: ?rorID .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-organizations-present-in-the-matwerk-kg-what-are-the-acronym-city-rorid-of-these-organizations
+  title: What are the organizations present in the MatWerk KG? What are the acronym,
+    city, rorID of these organizations?
+  description: ''
+- name: What are the people present in the MatWerk KG? What are the email addresses
+    and ORCID IDs of these people?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-people-present-in-the-matwerk-kg-what-are-the-email-addresses-and-orcid-ids-of-these-people--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: "PREFIX nfdicore_person:  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000004>\n\
+    PREFIX denoted_by:     <http://purl.obolibrary.org/obo/IAO_0000235>\nPREFIX email_address:\
+    \      <http://purl.obolibrary.org/obo/IAO_0000429>\nPREFIX has_external_identifier:\
+    \   <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001006>\nPREFIX has_url:   \
+    \     <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>\nPREFIX rdfs:    \
+    \         <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?person ?label\
+    \ ?email ?orcid WHERE {\n\n  ?person a nfdicore_person: .\n  ?person rdfs:label\
+    \ ?label . \n\n  OPTIONAL {\n    ?person denoted_by: ?emailNode .\n    ?emailNode\
+    \ a email_address: ;\n               rdfs:label ?email .\n  }\n\n  OPTIONAL {\n\
+    \    ?person has_external_identifier: ?orcid .\n  }\n}\nLIMIT 999"
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-people-present-in-the-matwerk-kg-what-are-the-email-addresses-and-orcid-ids-of-these-people
+  title: What are the people present in the MatWerk KG? What are the email addresses
+    and ORCID IDs of these people?
+  description: ''
+- name: Which organization is each person a member of?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: which-organization-is-each-person-a-member-of--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_person:  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000004>
+    PREFIX organization:     <http://purl.obolibrary.org/obo/OBI_0000245>
+    PREFIX member_of:        <http://purl.obolibrary.org/obo/RO_0002350>
+    PREFIX denoted_by:       <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_value:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001007>
+    PREFIX rdfs:             <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?person ?personLabel ?organization ?organizationName WHERE {
+
+      ?person a nfdicore_person: ;
+              rdfs:label ?personLabel ;
+              member_of: ?organization .
+
+      ?organization a organization: .
+
+      OPTIONAL { ?organization rdfs:label ?organizationName }
+
+      OPTIONAL {
+        ?organization denoted_by: ?nameNode .
+        ?nameNode has_value: ?organizationName .
+      }
+    }
+    ORDER BY ?organizationName ?personLabel
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#which-organization-is-each-person-a-member-of
+  title: Which organization is each person a member of?
+  description: ''
+- name: Who manufactures each instrument, and who owns it?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: who-manufactures-each-instrument-and-who-owns-it--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX pmd_instrument:   <https://w3id.org/pmd/co/PMD_0000602>
+    PREFIX manufacturing:    <https://w3id.org/pmd/co/PMD_0000833>
+    PREFIX manufacturer_role: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001060>
+    PREFIX participates_in:  <http://purl.obolibrary.org/obo/RO_0000056>
+    PREFIX has_participant:  <http://purl.obolibrary.org/obo/RO_0000057>
+    PREFIX realizes:         <http://purl.obolibrary.org/obo/BFO_0000055>
+    PREFIX has_agent:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000240>
+    PREFIX denoted_by:       <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX rdfs:             <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?instrument ?name ?manufacturer ?owner WHERE {
+
+      ?instrument a pmd_instrument: .
+
+      OPTIONAL {
+        ?instrument denoted_by: ?nameNode .
+        ?nameNode rdfs:label ?name .
+      }
+
+      # the manufacturer: the agent bearing a manufacturer role in the
+      # manufacturing process this instrument participates in
+      OPTIONAL {
+        ?instrument participates_in: ?process .
+        ?process a manufacturing: ;
+                 has_participant: ?manufacturerAgent ;
+                 realizes: ?role .
+        ?role a manufacturer_role: .
+        ?manufacturerAgent rdfs:label ?manufacturer .
+      }
+
+      # the owner: a plain has-agent link that bears no manufacturer role
+      OPTIONAL {
+        ?instrument has_agent: ?ownerAgent .
+        ?ownerAgent rdfs:label ?owner .
+        FILTER NOT EXISTS {
+          ?ownerRole a manufacturer_role: ;
+                     <http://purl.obolibrary.org/obo/RO_0000081> ?ownerAgent .
+        }
+      }
+    }
+    ORDER BY ?name
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#who-manufactures-each-instrument-and-who-owns-it
+  title: Who manufactures each instrument, and who owns it?
+  description: ''
+- name: What are the events present in the MatWerk KG? What are the URL, associated
+    organization and participating consortia of these events?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-events-present-in-the-matwerk-kg-what-are-the-url-associated-organization-and-participating-consortia-of-these-events--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_event:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000018>
+    PREFIX denoted_by:          <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX nfdicore_title:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001019>
+    PREFIX has_url:             <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX participant:           <http://purl.obolibrary.org/obo/RO_0000057>
+    PREFIX organization: <http://purl.obolibrary.org/obo/OBI_0000245>
+    PREFIX nfdicore_consortium:   <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000006>
+    PREFIX rdfs:                  <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?event ?contributionLabel ?eventURL ?orgLabel ?consortiumLabel WHERE {
+
+      ?event a nfdicore_event: .
+
+      # Event contribution label
+      OPTIONAL {
+        ?event denoted_by: ?contributionLabelNode .
+        ?contributionLabelNode a nfdicore_title: ;
+                               rdfs:label ?contributionLabel .
+      }
+
+      # Link (URL / PID)
+      OPTIONAL {
+        ?event denoted_by: ?URL .
+        ?URL has_url: ?eventURL .
+      }
+
+      # Associated organization
+      OPTIONAL {
+        ?event participant: ?org .
+        ?org a organization: ;
+             rdfs:label ?orgLabel .
+      }
+
+      # Participating consortia
+      OPTIONAL {
+        ?event participant: ?consortium .
+        ?consortium a nfdicore_consortium: ;
+                    rdfs:label ?consortiumLabel .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-events-present-in-the-matwerk-kg-what-are-the-url-associated-organization-and-participating-consortia-of-these-events
+  title: What are the events present in the MatWerk KG? What are the URL, associated
+    organization and participating consortia of these events?
+  description: ''
+- name: What are the SPARQL endpoints in the MatWerk KG that are about "process"?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-sparql-endpoints-in-the-matwerk-kg-that-are-about-process--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset: <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX denoted_by:     <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_url:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX bfo_process:      <http://purl.obolibrary.org/obo/BFO_0000015>
+    PREFIX rdfs:             <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX void:             <http://rdfs.org/ns/void#>
+    PREFIX xsd:              <http://www.w3.org/2001/XMLSchema#>
+
+    SELECT DISTINCT ?dataset_name ?dataset ?sparql_endpoint ?term_class (xsd:integer(?n) AS ?instances)
+    WHERE {
+      ?dataset a nfdicore_dataset: ;
+               denoted_by: ?epInd ;
+               void:classPartition ?cp ;
+               denoted_by: ?sparql_endpoint_node .
+
+      ?sparql_endpoint_node has_url: ?sparql_endpoint .
+
+      OPTIONAL {
+        ?dataset rdfs:label ?dataset_name .
+      }
+
+      ?cp void:class ?term_class ;
+          void:entities ?n .
+
+      VALUES ?term_class {
+        bfo_process:      # BFO process
+        # add more IRIs
+      }
+    }
+    ORDER BY ?dataset ?term_class
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-sparql-endpoints-in-the-matwerk-kg-that-are-about-process
+  title: What are the SPARQL endpoints in the MatWerk KG that are about "process"?
+  description: ''
+- name: What are the datasets present in the MatWerk KG? What are creators, creator's
+    affiliations and link of these datasets?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-datasets-present-in-the-matwerk-kg-what-are-creators-creator-s-affiliations-and-link-of-these-datasets--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset:            <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX denoted_by:                <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX nfdicore_title:              <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001019>
+    PREFIX has_part:             <http://purl.obolibrary.org/obo/BFO_0000051>
+    PREFIX nfdicore_creator_role:       <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001032>
+    PREFIX nfdicore_institution_list:   <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001033>
+    PREFIX has_url:                   <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX rdfs:                        <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?dataset ?title ?creatorLabel ?creatorAffiliationLabel ?link
+    WHERE {
+      ?dataset a nfdicore_dataset: .
+
+      # Dataset title
+      ?dataset denoted_by: ?titleNode .
+        ?titleNode a nfdicore_title: ;
+                   rdfs:label ?title .
+
+      # Creator
+      OPTIONAL {
+        ?dataset has_part: ?creator .
+        ?creator a nfdicore_creator_role: ;
+                 rdfs:label ?creatorLabel .
+      }
+
+      # Creator affiliation
+      OPTIONAL {
+        ?dataset has_part: ?creatorAffiliation .
+        ?creatorAffiliation a nfdicore_institution_list: ;
+                            rdfs:label ?creatorAffiliationLabel .
+      }
+
+      # Link (URL or PID)
+      OPTIONAL {
+        ?dataset denoted_by: ?linkNode .
+        ?linkNode has_url: ?link .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-datasets-present-in-the-matwerk-kg-what-are-creators-creators-affiliations-and-link-of-these-datasets
+  title: What are the datasets present in the MatWerk KG? What are creators, creator's
+    affiliations and link of these datasets?
+  description: ''
+- name: What are the data portals present in the MatWerk KG? What are the links, repositories
+    and contactpoint names or email addresses of these data portals?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-data-portals-present-in-the-matwerk-kg-what-are-the-links-repositories-and-contactpoint-names-or-email-addresses-of-these-data-portals--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: "PREFIX nfdicore_dataportal:  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000123>\n\
+    PREFIX denoted_by:         <http://purl.obolibrary.org/obo/IAO_0000235>\nPREFIX\
+    \ nfdicore_title:       <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001019>\n\
+    PREFIX has_value:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001007>\n\
+    PREFIX has_url:            <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>\n\
+    PREFIX participates_in:      <http://purl.obolibrary.org/obo/RO_0000056>\nPREFIX\
+    \ participant:          <http://purl.obolibrary.org/obo/RO_0000057>\nPREFIX has_role:\
+    \             <http://purl.obolibrary.org/obo/BFO_0000055>\nPREFIX written_name:\
+    \        <http://purl.obolibrary.org/obo/IAO_0000590>\nPREFIX email_address: \
+    \       <http://purl.obolibrary.org/obo/IAO_0000429>\nPREFIX nfdicore_website:\
+    \         <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000223>\nPREFIX rdfs:\
+    \                 <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?portal\
+    \ ?name ?link ?repository\nWHERE {\n  ?portal a nfdicore_dataportal: .\n\n  ?portal\
+    \ denoted_by: ?nameNode .\n  ?nameNode a nfdicore_title: ;\n              rdfs:label\
+    \ ?name .\n  \n  ?portal denoted_by: ?linkNode .\n  ?linkNode has_url: ?link .\n\
+    \  \n  ?portal denoted_by: ?repositoryNode .\n  ?repositoryNode has_url: ?repository\
+    \ .\n  \n  # Participates in contacting process\n  OPTIONAL {\n    ?portal participates_in:\
+    \ ?contactingProcess .\n    ?contactingProcess participant: ?contactpoint ;\n\
+    \                      has_role: ?contactpointRole .\n    \n    ?contactpoint\
+    \ denoted_by: ?contactpointNode .\n    OPTIONAL {\n      ?contactpointNode a written_name:\
+    \ ;\n                        has_value: ?contactpointName .\n    }\n\n    ?contactpointRole\
+    \ denoted_by: ?Email .\n    OPTIONAL {\n      ?Email a email_address: ;\n    \
+    \           has_value: ?Email .\n    }\n  }\n}\nLIMIT 999"
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-data-portals-present-in-the-matwerk-kg-what-are-the-links-repositories-and-contactpoint-names-or-email-addresses-of-these-data-portals
+  title: What are the data portals present in the MatWerk KG? What are the links,
+    repositories and contactpoint names or email addresses of these data portals?
+  description: ''
+- name: What are the instruments present in the MatWerk KG? What are the contactpoint
+    names or email addresses or websites of these instruments?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-instruments-present-in-the-matwerk-kg-what-are-the-contactpoint-names-or-email-addresses-or-websites-of-these-instruments--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: "PREFIX pmd_instrument:    <https://w3id.org/pmd/co/PMD_0000602>\nPREFIX\
+    \ denoted_by:      <http://purl.obolibrary.org/obo/IAO_0000235>\nPREFIX has_value:\
+    \     <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001007>\nPREFIX participates_in:\
+    \   <http://purl.obolibrary.org/obo/RO_0000056>\nPREFIX participant:       <http://purl.obolibrary.org/obo/RO_0000057>\n\
+    PREFIX has_role:          <http://purl.obolibrary.org/obo/BFO_0000055>\nPREFIX\
+    \ written_name:     <http://purl.obolibrary.org/obo/IAO_0000590>\nPREFIX email_address:\
+    \     <http://purl.obolibrary.org/obo/IAO_0000429>\nPREFIX nfdicore_website: \
+    \     <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000223>\nPREFIX has_url: \
+    \        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>\nPREFIX rdfs: \
+    \             <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?instrument\
+    \ ?name ?contactpointName ?Email ?Website\nWHERE {\n  ?instrument a pmd_instrument:\
+    \ .\n\n  OPTIONAL {\n    ?instrument denoted_by: ?instrumentNode .\n    ?instrumentNode\
+    \ rdfs:label ?name . \n  }\n\n  OPTIONAL {\n    ?instrument participates_in: ?contactingProcess\
+    \ .\n    ?contactingProcess participant: ?contactpoint ;\n                   \
+    \   has_role: ?contactpointRole .\n\n    OPTIONAL {\n      ?contactpoint denoted_by:\
+    \ ?contactpointNode .\n      ?contactpointNode a written_name: ;\n           \
+    \             has_value: ?contactpointName .\n    }\n\n    OPTIONAL {\n      ?contactpointRole\
+    \ denoted_by: ?EmailWebsite .\n      ?EmailWebsite a email_address: ;\n      \
+    \              has_value: ?Email .\n    }\n\n    OPTIONAL {\n      ?contactpointRole\
+    \ denoted_by: ?EmailWebsite .\n      ?EmailWebsite a nfdicore_website: ;\n   \
+    \                  has_url: ?Website .\n    }\n  }\n}\nLIMIT 999"
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-instruments-present-in-the-matwerk-kg-what-are-the-contactpoint-names-or-email-addresses-or-websites-of-these-instruments
+  title: What are the instruments present in the MatWerk KG? What are the contactpoint
+    names or email addresses or websites of these instruments?
+  description: ''
+- name: What are the large scale facilities present in the MatWerk KG? What are the
+    acronyms, organization or email or website of providers of these large scale facilities?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-large-scale-facilities-present-in-the-matwerk-kg-what-are-the-acronyms-organization-or-email-or-website-of-providers-of-these-large-scale-facilities--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_large_scale_facility:          <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001206>
+    PREFIX denoted_by:          <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX written_name:        <http://purl.obolibrary.org/obo/IAO_0000590>
+    PREFIX abbreviation_textual_entity:         <http://purl.obolibrary.org/obo/IAO_0000605>
+    PREFIX is_output_of:    <http://purl.obolibrary.org/obo/RO_0002353>
+    PREFIX participant:           <http://purl.obolibrary.org/obo/RO_0000057>
+    PREFIX has_role:              <http://purl.obolibrary.org/obo/BFO_0000055>
+    PREFIX organization: <http://purl.obolibrary.org/obo/OBI_0000245>
+    PREFIX nfdicore_providerrole: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000230>
+    PREFIX email_address:         <http://purl.obolibrary.org/obo/IAO_0000429>
+    PREFIX has_value:         <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001007>
+    PREFIX nfdicore_website:          <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000223>
+    PREFIX has_url:             <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX rdfs:                  <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?facility ?name ?acronym ?orgLabel ?Email ?Website
+    WHERE {
+      ?facility a nfdicore_large_scale_facility: .
+
+      OPTIONAL {
+        ?facility denoted_by: ?facilityNode .
+        ?facilityNode a written_name: ;
+                      rdfs:label ?name .
+      }
+
+        ?facility denoted_by: ?acr .
+        ?acr a abbreviation_textual_entity: ;
+             rdfs:label ?acronym .
+
+      OPTIONAL {
+        ?facility is_output_of: ?outputProcess .
+        ?outputProcess participant: ?org ;
+                       has_role: ?Role .
+
+        ?org a organization: ;
+               rdfs:label ?orgLabel .
+
+        ?Role a nfdicore_providerrole: ;
+              denoted_by: ?EmailWebsite .
+
+        OPTIONAL {
+          ?EmailWebsite a email_address: ;
+                        has_value: ?Email .
+        }
+        OPTIONAL {
+          ?EmailWebsite a nfdicore_website: ;
+                        has_url: ?Website .
+        }
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-large-scale-facilities-present-in-the-matwerk-kg-what-are-the-acronyms-organization-or-email-or-website-of-providers-of-these-large-scale-facilities
+  title: What are the large scale facilities present in the MatWerk KG? What are the
+    acronyms, organization or email or website of providers of these large scale facilities?
+  description: ''
+- name: What are the present metadata in the MatWerk KG? What are the names and repository
+    links of these metadata?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-present-metadata-in-the-matwerk-kg-what-are-the-names-and-repository-links-of-these-metadata--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_standard: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000206>
+    PREFIX denoted_by:      <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX written_name:        <http://purl.obolibrary.org/obo/IAO_0000590>
+    PREFIX has_url:         <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX rdfs:              <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?metadata ?name ?repoLink
+    WHERE {
+      ?metadata a nfdicore_standard: .
+
+      OPTIONAL {
+        ?metadata denoted_by: ?metadataNode .
+        ?metadataNode a written_name: ;
+                      rdfs:label ?name .
+      }
+
+      OPTIONAL {
+        ?metadata denoted_by: ?Link .
+        ?Link has_url: ?repoLink .
+      }
+
+      OPTIONAL {
+        ?metadata denoted_by: ?Link2 .
+        ?Link2 has_url: ?docLink .
+      }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-present-metadata-in-the-matwerk-kg-what-are-the-names-and-repository-links-of-these-metadata
+  title: What are the present metadata in the MatWerk KG? What are the names and repository
+    links of these metadata?
+  description: ''
+- name: What are the ontologies present in the MatWerk KG? What are the name and links
+    of these ontologies?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-ontologies-present-in-the-matwerk-kg-what-are-the-name-and-links-of-these-ontologies--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_ontology: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000023>
+    PREFIX denoted_by:       <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX written_name:    <http://purl.obolibrary.org/obo/IAO_0000590>
+    PREFIX has_value:     <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001007>
+    PREFIX nfdicore_source_code_repository:     <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000030>
+    PREFIX has_url:         <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+
+    SELECT DISTINCT ?ontology ?ontoname ?repoLink
+    WHERE {
+      ?ontology a nfdicore_ontology: .
+
+      OPTIONAL {
+        ?ontology denoted_by: ?ontologyTitle .
+        ?ontologyTitle a written_name: ;
+                       has_value: ?ontoname .
+      }
+
+      OPTIONAL {
+        ?ontology denoted_by: ?ontologyRepo .
+        ?ontologyRepo a nfdicore_source_code_repository: ;
+                      has_url: ?repoLink .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-ontologies-present-in-the-matwerk-kg-what-are-the-name-and-links-of-these-ontologies
+  title: What are the ontologies present in the MatWerk KG? What are the name and
+    links of these ontologies?
+  description: ''
+- name: What are the international collaborations present in the MatWerk KG? What
+    are the names of these international collaborations?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-international-collaborations-present-in-the-matwerk-kg-what-are-the-names-of-these-international-collaborations--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX mwo_collaboration: <http://purls.helmholtz-metadaten.de/mwo/MWO_0001003>
+    PREFIX denoted_by:                   <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX nfdicore_title:                 <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001019>
+    PREFIX rdfs:                           <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?int_collaboration ?name
+    WHERE {
+      ?int_collaboration a mwo_collaboration: .
+
+      OPTIONAL {
+        ?int_collaboration denoted_by: ?nameNode .
+        ?nameNode a nfdicore_title: ;
+                  rdfs:label ?name .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-international-collaborations-present-in-the-matwerk-kg-what-are-the-names-of-these-international-collaborations
+  title: What are the international collaborations present in the MatWerk KG? What
+    are the names of these international collaborations?
+  description: ''
+- name: What are the publications present in the MatWerk KG? What are the DOI, authors
+    and authors affiliations of these publications?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-publications-present-in-the-matwerk-kg-what-are-the-doi-authors-and-authors-affiliations-of-these-publications--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_publication:       <http://purl.obolibrary.org/obo/IAO_0000311>
+    PREFIX has_external_identifier:             <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001006>
+    PREFIX has_url:                  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX has_part:            <http://purl.obolibrary.org/obo/BFO_0000051>
+    PREFIX nfdicore_author_list:       <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001030>
+    PREFIX nfdicore_institution_list:  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001033>
+    PREFIX rdfs:                       <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?publications ?name ?DOI ?authorsLabel ?authorsAffiliationLabel
+    WHERE {
+      ?publications a nfdicore_publication: .
+
+      OPTIONAL { ?publications rdfs:label ?name . }
+
+      OPTIONAL {
+        ?publications has_external_identifier: ?DOINode .
+        ?DOINode has_url: ?DOI .
+      }
+
+      OPTIONAL {
+        ?publications has_part: ?authors .
+        ?authors a nfdicore_author_list: ;
+                 rdfs:label ?authorsLabel .
+      }
+
+      OPTIONAL {
+        ?publications has_part: ?authorsAffiliation .
+        ?authorsAffiliation a nfdicore_institution_list: ;
+                            rdfs:label ?authorsAffiliationLabel .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-publications-present-in-the-matwerk-kg-what-are-the-doi-authors-and-authors-affiliations-of-these-publications
+  title: What are the publications present in the MatWerk KG? What are the DOI, authors
+    and authors affiliations of these publications?
+  description: ''
+- name: What are the Task Areas in MatWerk which are present in the MatWerk KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-task-areas-in-matwerk-which-are-present-in-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX mwo_nfdi_matwerk_consortium:     <http://purls.helmholtz-metadaten.de/mwo/MWO_0001022>
+    PREFIX participates_in:      <http://purl.obolibrary.org/obo/RO_0000056>
+    PREFIX concretizes:         <http://purl.obolibrary.org/obo/RO_0000059>
+    PREFIX objective_specification:        <http://purl.obolibrary.org/obo/IAO_0000005>
+    PREFIX denoted_by:         <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX nfdicore_description: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001018>
+    PREFIX rdfs:                 <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?ta ?label ?description
+    WHERE {
+      ?ta a objective_specification: ;
+          rdfs:label ?label .
+
+      ?ta denoted_by: ?descriptionNode .
+      ?descriptionNode a nfdicore_description: ;
+                         rdfs:label ?description .
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-task-areas-in-matwerk-which-are-present-in-the-matwerk-kg
+  title: What are the Task Areas in MatWerk which are present in the MatWerk KG?
+  description: ''
+- name: What are the Infrastructure Use Cases in MatWerk which are present in the
+    MatWerk KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-infrastructure-use-cases-in-matwerk-which-are-present-in-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX mwo_iuc:       <http://purls.helmholtz-metadaten.de/mwo/MWO_0001026>
+    PREFIX denoted_by:  <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX written_name:    <http://purl.obolibrary.org/obo/IAO_0000590>
+    PREFIX rdfs:          <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?iuc ?label ?name
+    WHERE {
+      ?iuc a mwo_iuc: .
+      OPTIONAL { ?iuc rdfs:label ?label . }
+      OPTIONAL {
+        ?iuc denoted_by: ?nameNode .
+        ?nameNode a written_name: ;
+                  rdfs:label ?name .
+      }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-infrastructure-use-cases-in-matwerk-which-are-present-in-the-matwerk-kg
+  title: What are the Infrastructure Use Cases in MatWerk which are present in the
+    MatWerk KG?
+  description: ''
+- name: What are the Participant Projects in MatWerk which are present in the MatWerk
+    KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-participant-projects-in-matwerk-which-are-present-in-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: "PREFIX mwo_pp:        <http://purls.helmholtz-metadaten.de/mwo/MWO_0001029>\n\
+    PREFIX denoted_by:  <http://purl.obolibrary.org/obo/IAO_0000235>\nPREFIX written_name:\
+    \    <http://purl.obolibrary.org/obo/IAO_0000590>\nPREFIX rdfs:          <http://www.w3.org/2000/01/rdf-schema#>\n\
+    \nSELECT DISTINCT ?pp ?label ?name \nWHERE {\n  ?pp a mwo_pp: .\n\n  OPTIONAL\
+    \ { ?pp rdfs:label ?label . }\n  OPTIONAL {\n    ?pp denoted_by: ?nameNode .\n\
+    \    ?nameNode a written_name: ;\n              rdfs:label ?name .\n  }\n}"
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-participant-projects-in-matwerk-which-are-present-in-the-matwerk-kg
+  title: What are the Participant Projects in MatWerk which are present in the MatWerk
+    KG?
+  description: ''
+- name: What are the SPARQL endpoints in the MatWerk KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-sparql-endpoints-in-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_sparql_endpoint:     <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001095>
+    PREFIX has_url:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX nfdicore_dataset: <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX denoted_by:     <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX rdfs:             <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?dataset ?datasetLabel ?endpoint ?endpointLabel ?sparqlURL
+    WHERE {
+      ?endpoint a nfdicore_sparql_endpoint: ;
+                rdfs:label ?endpointLabel ;
+                has_url: ?sparqlURL .
+
+      OPTIONAL {
+        ?dataset a nfdicore_dataset: ;
+                 denoted_by: ?endpoint .
+        OPTIONAL { ?dataset rdfs:label ?datasetLabel }
+      }
+    }
+    ORDER BY ?dataset ?endpoint
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/general_queries/#what-are-the-sparql-endpoints-in-the-matwerk-kg
+  title: What are the SPARQL endpoints in the MatWerk KG?
+  description: ''
+- name: Discovering endpoints from the graph itself
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: discovering-endpoints-from-the-graph-itself--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_sparql_endpoint: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001095>
+    PREFIX nfdicore_dataset:         <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX denoted_by:               <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_url:                  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX rdfs:                     <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?dataset ?datasetLabel ?sparqlURL
+    WHERE {
+      ?endpoint a nfdicore_sparql_endpoint: ;
+                has_url: ?sparqlURL .
+
+      ?dataset a nfdicore_dataset: ;
+               denoted_by: ?endpoint ;
+               rdfs:label ?datasetLabel .
+    }
+    ORDER BY ?datasetLabel
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/Federated_queries/#discovering-endpoints-from-the-graph-itself
+  title: Discovering endpoints from the graph itself
+  description: ''
+- name: Which organizations in the MatWerk KG can be linked to Wikidata via their
+    ROR ID, and what are their city, acronym, and country?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: which-organizations-in-the-matwerk-kg-can-be-linked-to-wikidata-via-their-ror-id-and-what-are-their-city-acronym-and-country--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX organization: <http://purl.obolibrary.org/obo/OBI_0000245>
+    PREFIX located_in:   <http://purl.obolibrary.org/obo/RO_0001025>
+    PREFIX nfdicore_city:<https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000106>
+    PREFIX has_external_identifier: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001006>
+    PREFIX has_url:      <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX has_acronym:  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0010015>
+    PREFIX rdfs:         <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wdt:          <http://www.wikidata.org/prop/direct/>
+
+    SELECT DISTINCT
+      ?org
+      ?orgLabel
+      ?acronym
+      ?city
+      ?rorURL
+      ?wikidataOrg
+      ?wikidataOrgLabel
+      ?countryLabel
+    WHERE {
+      ?org a organization: .
+      OPTIONAL { ?org rdfs:label ?orgLabel . }
+      OPTIONAL { ?org has_acronym: ?acronym . }
+
+      OPTIONAL {
+        ?org located_in: ?cityNode .
+        ?cityNode a nfdicore_city: ;
+                  rdfs:label ?city .
+      }
+
+      ?org has_external_identifier: ?idNode .
+      ?idNode has_url: ?rorURL .
+
+      BIND(REPLACE(STR(?rorURL), "^.*/", "") AS ?rorId)
+
+      SERVICE <https://query.wikidata.org/sparql> {
+        ?wikidataOrg wdt:P6782 ?rorId .
+        OPTIONAL {
+          ?wikidataOrg rdfs:label ?wikidataOrgLabel .
+          FILTER(LANG(?wikidataOrgLabel) = "en")
+        }
+        OPTIONAL {
+          ?wikidataOrg wdt:P17 ?country .
+          ?country rdfs:label ?countryLabel .
+          FILTER(LANG(?countryLabel) = "en")
+        }
+      }
+    }
+    LIMIT 100
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/wikidata/#which-organizations-in-the-matwerk-kg-can-be-linked-to-wikidata-via-their-ror-id-and-what-are-their-city-acronym-and-country
+  title: Which organizations in the MatWerk KG can be linked to Wikidata via their
+    ROR ID, and what are their city, acronym, and country?
+  description: ''
+- name: Which people in the MatWerk KG are linked to Wikidata through ORCID, and what
+    are their employers and countries?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: which-people-in-the-matwerk-kg-are-linked-to-wikidata-through-orcid-and-what-are-their-employers-and-countries--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_person:  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000004>
+    PREFIX has_external_identifier: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001006>
+    PREFIX has_url: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+
+    SELECT DISTINCT
+      ?person
+      ?personLabel
+      ?orcidURL
+      ?orcidId
+      ?wikidataPerson
+      ?wikidataPersonLabel
+      ?employerLabel
+      ?countryLabel
+    WHERE {
+      ?person a nfdicore_person: .
+      OPTIONAL { ?person rdfs:label ?personLabel . }
+
+      ?person has_external_identifier: ?orcidURL .
+
+      FILTER(CONTAINS(LCASE(STR(?orcidURL)), "orcid.org"))
+
+      BIND(REPLACE(REPLACE(STR(?orcidURL), "^https?://orcid.org/", ""), "/$", "") AS ?orcidId)
+
+      SERVICE <https://query.wikidata.org/sparql> {
+        ?wikidataPerson wdt:P496 ?orcidId .
+
+        OPTIONAL {
+          ?wikidataPerson rdfs:label ?wikidataPersonLabel .
+          FILTER(LANG(?wikidataPersonLabel) = "en")
+        }
+
+        OPTIONAL {
+          ?wikidataPerson wdt:P108 ?employer .
+          ?employer rdfs:label ?employerLabel .
+          FILTER(LANG(?employerLabel) = "en")
+        }
+
+        OPTIONAL {
+          ?wikidataPerson wdt:P27 ?country .
+          ?country rdfs:label ?countryLabel .
+          FILTER(LANG(?countryLabel) = "en")
+        }
+      }
+    }
+    LIMIT 100
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/wikidata/#which-people-in-the-matwerk-kg-are-linked-to-wikidata-through-orcid-and-what-are-their-employers-and-countries
+  title: Which people in the MatWerk KG are linked to Wikidata through ORCID, and
+    what are their employers and countries?
+  description: ''
+- name: Locate it in the MatWerk KG 1
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: locate-it-in-the-matwerk-kg-1--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset:         <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX nfdicore_sparql_endpoint: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001095>
+    PREFIX denoted_by:               <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_url:                  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX has_part:                 <http://purl.obolibrary.org/obo/BFO_0000051>
+    PREFIX has_license:              <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000142>
+    PREFIX rdfs:                     <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?label ?sparqlURL ?licence ?creator
+    WHERE {
+      BIND(<https://nfdi.fiz-karlsruhe.de/matwerk/msekg/176113442890318> AS ?kg)
+
+      ?kg a nfdicore_dataset: ;
+          rdfs:label ?label ;
+          denoted_by: ?endpoint .
+
+      ?endpoint a nfdicore_sparql_endpoint: ;
+                has_url: ?sparqlURL .
+
+      OPTIONAL { ?kg has_license: ?lic  . ?lic     rdfs:label ?licence }
+      OPTIONAL { ?kg has_part:    ?crea . ?crea    rdfs:label ?creator }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/atomrdf/#locate-it-in-the-matwerk-kg
+  title: Locate it in the MatWerk KG 1
+  description: ''
+- name: Which atomistic samples correspond to a dataset entry in MatWerk KG, and what
+    are their segregation energies for Fe–Au Σ5 grain boundaries?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: which-atomistic-samples-correspond-to-a-dataset-entry-in-matwerk-kg-and-what-are-their-segregation-energies-for-fe-au-σ5-grain-boundaries--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset: <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX denoted_by: <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_url: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+
+    PREFIX cmso: <http://purls.helmholtz-metadaten.de/cmso/>
+    PREFIX asmo: <http://purls.helmholtz-metadaten.de/asmo/>
+    PREFIX cdco: <http://purls.helmholtz-metadaten.de/cdos/cdco/>
+    PREFIX pldo: <http://purls.helmholtz-metadaten.de/cdos/pldo/>
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+
+    SELECT DISTINCT ?dataset ?link ?doi ?sample ?E_seg ?unit
+    WHERE {
+
+      # --- Step 1: Select dataset from MatWerk KG ---
+      ?dataset a nfdicore_dataset: .
+      ?dataset denoted_by: ?linkNode .
+      ?linkNode has_url: ?link .
+
+      # --- Step 2: Query AtomRDF for scientific data ---
+      SERVICE <https://atomkg.pyscal.org/sparql> {
+
+        # Atomic sample
+        ?sample a cmso:AtomicScaleSample .
+
+        # Grain boundary with Σ = 5
+        ?sample cmso:hasMaterial ?mat .
+        ?mat cdco:hasCrystallographicDefect ?gb .
+        ?gb pldo:hasSigmaValue 5 .
+
+        # Material contains Fe
+        ?sample cmso:hasSpecies ?sp1 .
+        ?sp1 cmso:hasElement ?el1 .
+        ?el1 cmso:hasChemicalSymbol "Fe" .
+
+        # Material contains Au
+        ?sample cmso:hasSpecies ?sp2 .
+        ?sp2 cmso:hasElement ?el2 .
+        ?el2 cmso:hasChemicalSymbol "Au" .
+
+        # Segregation energy
+        ?sample asmo:hasCalculatedProperty ?prop .
+        ?prop a asmo:SegregationEnergy ;
+              asmo:hasValue ?E_seg ;
+              asmo:hasUnit ?unit .
+
+        # DOI of associated publication
+        ?sample dcterms:isPartOf ?ds .
+        ?ds dcterms:isReferencedBy ?pub .
+        ?pub dcterms:identifier ?doi .
+      }
+      FILTER(STR(?link) = STR(?doi))
+    }
+    ORDER BY ?E_seg
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/atomrdf/#which-atomistic-samples-correspond-to-a-dataset-entry-in-matwerk-kg-and-what-are-their-segregation-energies-for-feau-5-grain-boundaries
+  title: Which atomistic samples correspond to a dataset entry in MatWerk KG, and
+    what are their segregation energies for Fe–Au Σ5 grain boundaries?
+  description: ''
+- name: Who created datasets that are linked to atomistic segregation energy calculations?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: who-created-datasets-that-are-linked-to-atomistic-segregation-energy-calculations--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset: <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX denoted_by: <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_part: <http://purl.obolibrary.org/obo/BFO_0000051>
+    PREFIX nfdicore_creator_role: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001032>
+    PREFIX nfdicore_institution_list: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001033>
+    PREFIX has_url: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    PREFIX cmso: <http://purls.helmholtz-metadaten.de/cmso/>
+    PREFIX asmo: <http://purls.helmholtz-metadaten.de/asmo/>
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+
+    SELECT DISTINCT ?dataset ?creatorLabel ?affiliation ?E_seg
+    WHERE {
+
+      # --- MatWerk KG ---
+      ?dataset denoted_by: ?linkNode .
+      ?linkNode has_url: ?link .
+
+      OPTIONAL {
+        ?dataset has_part: ?creator .
+        ?creator a nfdicore_creator_role: ;
+                 rdfs:label ?creatorLabel .
+      }
+
+      OPTIONAL {
+        ?dataset has_part: ?aff .
+        ?aff a nfdicore_institution_list: ;
+             rdfs:label ?affiliation .
+      }
+
+      # --- AtomRDF ---
+      SERVICE <https://atomkg.pyscal.org/sparql> {
+
+        # 🔗 JOIN
+        ?sample dcterms:isPartOf ?ds .
+        ?ds dcterms:isReferencedBy ?pub .
+        ?pub dcterms:identifier ?doi .
+
+        ?sample asmo:hasCalculatedProperty ?prop .
+        ?prop a asmo:SegregationEnergy ;
+              asmo:hasValue ?E_seg .
+      }
+      FILTER(STR(?link) = STR(?doi))
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/atomrdf/#who-created-datasets-that-are-linked-to-atomistic-segregation-energy-calculations
+  title: Who created datasets that are linked to atomistic segregation energy calculations?
+  description: ''
+- name: Which chemical elements are studied in datasets linked to AtomRDF simulations?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: which-chemical-elements-are-studied-in-datasets-linked-to-atomrdf-simulations--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset: <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX denoted_by: <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_url: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+
+    PREFIX cmso: <http://purls.helmholtz-metadaten.de/cmso/>
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+
+    SELECT DISTINCT ?dataset ?element
+    WHERE {
+
+      # --- MatWerk KG ---
+      ?dataset denoted_by: ?linkNode .
+      ?linkNode has_url: ?link .
+
+      # --- AtomRDF ---
+      SERVICE <https://atomkg.pyscal.org/sparql> {
+
+        # 🔗 JOIN
+        ?sample dcterms:isPartOf ?ds .
+        ?ds dcterms:isReferencedBy ?pub .
+        ?pub dcterms:identifier ?doi .
+
+        # Elements
+        ?sample cmso:hasSpecies ?sp .
+        ?sp cmso:hasElement ?el .
+        ?el cmso:hasChemicalSymbol ?element .
+      }
+      FILTER(STR(?link) = STR(?doi))
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/atomrdf/#which-chemical-elements-are-studied-in-datasets-linked-to-atomrdf-simulations
+  title: Which chemical elements are studied in datasets linked to AtomRDF simulations?
+  description: ''
+- name: Locate it in the MatWerk KG 2
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: locate-it-in-the-matwerk-kg-2--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset:         <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX nfdicore_sparql_endpoint: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001095>
+    PREFIX textual_entity:           <http://purl.obolibrary.org/obo/IAO_0000300>
+    PREFIX denoted_by:               <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_url:                  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX has_license:              <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000142>
+    PREFIX has_part:                 <http://purl.obolibrary.org/obo/BFO_0000051>
+    PREFIX rdfs:                     <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT
+      (SAMPLE(?label) AS ?kgLabel)
+      (SAMPLE(?url)   AS ?sparqlEndpoint)
+      (SAMPLE(?lic)   AS ?licence)
+      (GROUP_CONCAT(DISTINCT ?part; SEPARATOR=" · ") AS ?creditedParts)
+      (SAMPLE(?desc)  AS ?shortDescription)
+    WHERE {
+      BIND(<https://nfdi.fiz-karlsruhe.de/matwerk/msekg/17858428366781> AS ?kg)
+
+      ?kg a nfdicore_dataset: ;
+          rdfs:label ?label .
+
+      OPTIONAL { ?kg denoted_by:  ?e . ?e a nfdicore_sparql_endpoint: ; has_url: ?url }
+      OPTIONAL { ?kg denoted_by:  ?d . ?d a textual_entity: ; rdfs:label ?desc }
+      OPTIONAL { ?kg has_license: ?l . ?l rdfs:label ?lic }
+      OPTIONAL { ?kg has_part:    ?p . ?p rdfs:label ?part }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/creeplitkg/#locate-it-in-the-matwerk-kg
+  title: Locate it in the MatWerk KG 2
+  description: ''
+- name: Locate it in the MatWerk KG 3
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: locate-it-in-the-matwerk-kg-3--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset:         <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX nfdicore_sparql_endpoint: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001095>
+    PREFIX textual_entity:           <http://purl.obolibrary.org/obo/IAO_0000300>
+    PREFIX denoted_by:               <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_url:                  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX has_license:              <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000142>
+    PREFIX has_part:                 <http://purl.obolibrary.org/obo/BFO_0000051>
+    PREFIX rdfs:                     <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT
+      (SAMPLE(?label) AS ?kgLabel)
+      (SAMPLE(?url)   AS ?sparqlEndpoint)
+      (SAMPLE(?lic)   AS ?licence)
+      (GROUP_CONCAT(DISTINCT ?part; SEPARATOR=" · ") AS ?creditedParts)
+      (SAMPLE(?desc)  AS ?shortDescription)
+    WHERE {
+      BIND(<https://nfdi.fiz-karlsruhe.de/matwerk/msekg/17902496761671> AS ?kg)
+
+      ?kg a nfdicore_dataset: ;
+          rdfs:label ?label .
+
+      OPTIONAL { ?kg denoted_by:  ?e . ?e a nfdicore_sparql_endpoint: ; has_url: ?url }
+      OPTIONAL { ?kg denoted_by:  ?d . ?d a textual_entity: ; rdfs:label ?desc }
+      OPTIONAL { ?kg has_license: ?l . ?l rdfs:label ?lic }
+      OPTIONAL { ?kg has_part:    ?p . ?p rdfs:label ?part }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/iuc02/#locate-it-in-the-matwerk-kg
+  title: Locate it in the MatWerk KG 3
+  description: ''
+- name: Locate it in the MatWerk KG 4
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: locate-it-in-the-matwerk-kg-4--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_dataset:         <http://purl.obolibrary.org/obo/IAO_0001000>
+    PREFIX nfdicore_sparql_endpoint: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001095>
+    PREFIX textual_entity:           <http://purl.obolibrary.org/obo/IAO_0000300>
+    PREFIX denoted_by:               <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX has_url:                  <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+    PREFIX has_license:              <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000142>
+    PREFIX has_part:                 <http://purl.obolibrary.org/obo/BFO_0000051>
+    PREFIX rdfs:                     <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT
+      (SAMPLE(?label) AS ?kgLabel)
+      (SAMPLE(?url)   AS ?sparqlEndpoint)
+      (SAMPLE(?lic)   AS ?licence)
+      (GROUP_CONCAT(DISTINCT ?part; SEPARATOR=" · ") AS ?creditedParts)
+      (SAMPLE(?desc)  AS ?shortDescription)
+    WHERE {
+      BIND(<https://nfdi.fiz-karlsruhe.de/matwerk/msekg/17902496761672> AS ?kg)
+
+      ?kg a nfdicore_dataset: ;
+          rdfs:label ?label .
+
+      OPTIONAL { ?kg denoted_by:  ?e . ?e a nfdicore_sparql_endpoint: ; has_url: ?url }
+      OPTIONAL { ?kg denoted_by:  ?d . ?d a textual_entity: ; rdfs:label ?desc }
+      OPTIONAL { ?kg has_license: ?l . ?l rdfs:label ?lic }
+      OPTIONAL { ?kg has_part:    ?p . ?p rdfs:label ?part }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/federated_queries/iuc07/#locate-it-in-the-matwerk-kg
+  title: Locate it in the MatWerk KG 4
+  description: ''
+- name: What are the entity types (concepts) present in the MatWerk KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-entity-types-concepts-present-in-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT DISTINCT ?Concept ?label
+    WHERE {
+      [] a ?Concept .
+      OPTIONAL { ?Concept rdfs:label ?label . }
+    }
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#what-are-the-entity-types-concepts-present-in-the-matwerk-kg
+  title: What are the entity types (concepts) present in the MatWerk KG?
+  description: ''
+- name: How many entities exist for each concept in the MatWerk KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-entities-exist-for-each-concept-in-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: "SELECT ?Concept ?label (COUNT(?entity) AS ?count)\nWHERE {\n  ?entity a\
+    \ ?Concept .\n  optional {\n    ?Concept rdfs:label ?label .    \n  }\n}\nGROUP\
+    \ BY ?Concept ?label\nORDER BY DESC(?count)\nLIMIT 999"
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-entities-exist-for-each-concept-in-the-matwerk-kg
+  title: How many entities exist for each concept in the MatWerk KG?
+  description: ''
+- name: How many entities (distinct subjects) are in the KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-entities-distinct-subjects-are-in-the-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(DISTINCT ?s) AS ?entityCount)
+    WHERE {
+      ?s ?p ?o .
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-entities-distinct-subjects-are-in-the-kg
+  title: How many entities (distinct subjects) are in the KG?
+  description: ''
+- name: How many triples are stored in the KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-triples-are-stored-in-the-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(*) AS ?tripleCount)
+    WHERE {
+      ?s ?p ?o .
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-triples-are-stored-in-the-kg
+  title: How many triples are stored in the KG?
+  description: ''
+- name: How many distinct classes (types) are used?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-distinct-classes-types-are-used--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(DISTINCT ?type) AS ?classCount)
+    WHERE {
+      ?s a ?type .
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-distinct-classes-types-are-used
+  title: How many distinct classes (types) are used?
+  description: ''
+- name: How many distinct properties are used?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-distinct-properties-are-used--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(DISTINCT ?p) AS ?propertyCount)
+    WHERE {
+      ?s ?p ?o .
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-distinct-properties-are-used
+  title: How many distinct properties are used?
+  description: ''
+- name: What are the top 10 most frequently used properties?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-top-10-most-frequently-used-properties--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT ?p ?plabel (COUNT(*) AS ?usageCount)
+    WHERE {
+      ?s ?p ?o .
+      OPTIONAL { ?p rdfs:label ?plabel . }
+    }
+    GROUP BY ?p ?plabel
+    ORDER BY DESC(?usageCount)
+    LIMIT 10
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#what-are-the-top-10-most-frequently-used-properties
+  title: What are the top 10 most frequently used properties?
+  description: ''
+- name: What is the average number of triples per entity?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-is-the-average-number-of-triples-per-entity--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (AVG(?triplesPerEntity) AS ?avgTriplesPerEntity)
+    WHERE {
+      {
+        SELECT ?s (COUNT(*) AS ?triplesPerEntity)
+        WHERE {
+          ?s ?p ?o .
+        }
+        GROUP BY ?s
+      }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#what-is-the-average-number-of-triples-per-entity
+  title: What is the average number of triples per entity?
+  description: ''
+- name: How many literal values (e.g., strings, numbers) are used as objects?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-literal-values-e-g-strings-numbers-are-used-as-objects--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(?o) AS ?literalCount)
+    WHERE {
+      ?s ?p ?o .
+      FILTER(isLiteral(?o))
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-literal-values-eg-strings-numbers-are-used-as-objects
+  title: How many literal values (e.g., strings, numbers) are used as objects?
+  description: ''
+- name: What are the most connected entities (by outgoing triples)?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-most-connected-entities-by-outgoing-triples--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT ?s (COUNT(?p) AS ?outDegree)
+    WHERE {
+      ?s ?p ?o .
+    }
+    GROUP BY ?s
+    ORDER BY DESC(?outDegree)
+    LIMIT 10
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#what-are-the-most-connected-entities-by-outgoing-triples
+  title: What are the most connected entities (by outgoing triples)?
+  description: ''
+- name: How many entities have no rdf:type?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-entities-have-no-rdf-type--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(DISTINCT ?s) AS ?noTypeCount)
+    WHERE {
+      ?s ?p ?o .
+      FILTER NOT EXISTS { ?s a ?type }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-entities-have-no-rdftype
+  title: How many entities have no rdf:type?
+  description: ''
+- name: How many triples contain blank nodes?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-triples-contain-blank-nodes--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(*) AS ?blankNodeTripleCount)
+    WHERE {
+      ?s ?p ?o .
+      FILTER(isBlank(?s) || isBlank(?o))
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-triples-contain-blank-nodes
+  title: How many triples contain blank nodes?
+  description: ''
+- name: What is the distribution of language tags in literals?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-is-the-distribution-of-language-tags-in-literals--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT ?lang (COUNT(*) AS ?count)
+    WHERE {
+      ?s ?p ?o .
+      FILTER(isLiteral(?o) && lang(?o) != "")
+      BIND(lang(?o) AS ?lang)
+    }
+    GROUP BY ?lang
+    ORDER BY DESC(?count)
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#what-is-the-distribution-of-language-tags-in-literals
+  title: What is the distribution of language tags in literals?
+  description: ''
+- name: What datatypes are used in literals and how often?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-datatypes-are-used-in-literals-and-how-often--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT ?datatype (COUNT(*) AS ?count)
+    WHERE {
+      ?s ?p ?o .
+      FILTER(isLiteral(?o))
+      BIND(datatype(?o) AS ?datatype)
+    }
+    GROUP BY ?datatype
+    ORDER BY DESC(?count)
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#what-datatypes-are-used-in-literals-and-how-often
+  title: What datatypes are used in literals and how often?
+  description: ''
+- name: Which classes are defined but never used (no instances)?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: which-classes-are-defined-but-never-used-no-instances--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT ?class ?label
+    WHERE {
+      ?class a owl:Class .
+      FILTER NOT EXISTS { ?instance a ?class . }
+      OPTIONAL { ?class rdfs:label ?label . }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#which-classes-are-defined-but-never-used-no-instances
+  title: Which classes are defined but never used (no instances)?
+  description: ''
+- name: How many entities have no rdfs:label?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-entities-have-no-rdfs-label--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(DISTINCT ?s) AS ?noLabelCount)
+    WHERE {
+      ?s ?p ?o .
+      FILTER NOT EXISTS { ?s rdfs:label ?label }
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#how-many-entities-have-no-rdfslabel
+  title: How many entities have no rdfs:label?
+  description: ''
+- name: Entities linked to external vocabularies
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: entities-linked-to-external-vocabularies--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(DISTINCT ?o) AS ?externalLinks)
+    WHERE {
+      ?s ?p ?o .
+      FILTER(
+        isIRI(?o) &&
+        STRSTARTS(STR(?o), "http") &&
+        !STRSTARTS(STR(?o), "https://nfdi.fiz-karlsruhe.de/")
+      )
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#entities-linked-to-external-vocabularies
+  title: Entities linked to external vocabularies
+  description: ''
+- name: Number of owl:sameAs links
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: number-of-owl-sameas-links--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT (COUNT(*) AS ?sameAsCount)
+    WHERE {
+      ?s owl:sameAs ?o .
+    }
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/statistics/#number-of-owlsameas-links
+  title: Number of owl:sameAs links
+  description: ''
+- name: List all named graphs
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: list-all-named-graphs--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT DISTINCT ?g
+    WHERE {
+      GRAPH ?g { ?s ?p ?o }
+    }
+    ORDER BY ?g
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#list-all-named-graphs
+  title: List all named graphs
+  description: ''
+- name: Number of triples per named graph
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: number-of-triples-per-named-graph--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT ?g (COUNT(*) AS ?tripleCount)
+    WHERE {
+      GRAPH ?g { ?s ?p ?o }
+    }
+    GROUP BY ?g
+    ORDER BY DESC(?tripleCount)
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#number-of-triples-per-named-graph
+  title: Number of triples per named graph
+  description: ''
+- name: Number of subjects / predicates / objects per named graph
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: number-of-subjects-predicates-objects-per-named-graph--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    SELECT ?g
+           (COUNT(DISTINCT ?s) AS ?subjects)
+           (COUNT(DISTINCT ?p) AS ?predicates)
+           (COUNT(DISTINCT ?o) AS ?objects)
+    WHERE {
+      GRAPH ?g { ?s ?p ?o }
+    }
+    GROUP BY ?g
+    ORDER BY DESC(?subjects)
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#number-of-subjects-predicates-objects-per-named-graph
+  title: Number of subjects / predicates / objects per named graph
+  description: ''
+- name: Get the provenance description text per Named graph
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: get-the-provenance-description-text-per-named-graph--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX obo:      <http://purl.obolibrary.org/obo/>
+    PREFIX nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+
+    SELECT DISTINCT ?graph ?descriptionText
+    WHERE {
+      GRAPH ?provGraph {
+        ?graph a obo:IAO_0001000 ;
+               obo:IAO_0000235 ?descNode .
+
+        ?descNode a nfdicore:NFDI_0001018 ;
+                  nfdicore:NFDI_0001007 ?descriptionText .
+      }
+    }
+    ORDER BY ?graph
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#get-the-provenance-description-text-per-named-graph
+  title: Get the provenance description text per Named graph
+  description: ''
+- name: List the begin/end timestamps per Named Graph
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: list-the-begin-end-timestamps-per-named-graph--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX obo:      <http://purl.obolibrary.org/obo/>
+    PREFIX nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>
+    PREFIX time:     <http://www.w3.org/2006/time#>
+
+    SELECT DISTINCT ?graph ?beginTS ?endTS
+    WHERE {
+      GRAPH ?provGraph {
+        ?graph a obo:IAO_0001000 ;
+               obo:RO_0002353 ?process .
+
+        ?process obo:BFO_0000199 ?temporalRegion .
+        ?temporalRegion obo:BFO_0000222 ?beginNode ;
+                        obo:BFO_0000224 ?endNode .
+
+        ?beginNode time:inXSDDateTimeStamp ?beginTS .
+        ?endNode   time:inXSDDateTimeStamp ?endTS .
+      }
+    }
+    ORDER BY DESC(?beginTS)
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#list-the-beginend-timestamps-per-named-graph
+  title: List the begin/end timestamps per Named Graph
+  description: ''
+- name: What are the Zenodo file graphs imported into the MatWerk KG?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-are-the-zenodo-file-graphs-imported-into-the-matwerk-kg--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_file: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000027>
+    PREFIX part_of:       <http://purl.obolibrary.org/obo/BFO_0000050>
+    PREFIX rdfs:          <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?record ?fileGraph ?fileGraphLabel_
+    WHERE {
+      GRAPH ?provGraph {
+        ?fileGraph a nfdicore_file: ;
+                   part_of: ?record .
+        OPTIONAL { ?fileGraph rdfs:label ?fileGraphLabel_ . }
+      }
+    }
+    ORDER BY ?record ?fileGraph
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#what-are-the-zenodo-file-graphs-imported-into-the-matwerk-kg
+  title: What are the Zenodo file graphs imported into the MatWerk KG?
+  description: ''
+- name: How many triples does each Zenodo file graph carry?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: how-many-triples-does-each-zenodo-file-graph-carry--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_file: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000027>
+    PREFIX part_of:       <http://purl.obolibrary.org/obo/BFO_0000050>
+    PREFIX rdfs:          <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?fileGraph ?fileGraphLabel_ (COUNT(*) AS ?triples)
+    WHERE {
+      {
+        SELECT DISTINCT ?fileGraph ?fileGraphLabel_
+        WHERE {
+          GRAPH ?provGraph {
+            ?fileGraph a nfdicore_file: ;
+                       part_of: ?record ;
+                       rdfs:label ?fileGraphLabel_ .
+          }
+        }
+      }
+
+      GRAPH ?fileGraph { ?s ?p ?o }
+    }
+    GROUP BY ?fileGraph ?fileGraphLabel_
+    ORDER BY DESC(?triples)
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#how-many-triples-does-each-zenodo-file-graph-carry
+  title: How many triples does each Zenodo file graph carry?
+  description: ''
+- name: Which Zenodo records contributed RDF, and how many files each?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: which-zenodo-records-contributed-rdf-and-how-many-files-each--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_file: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000027>
+    PREFIX part_of:       <http://purl.obolibrary.org/obo/BFO_0000050>
+
+    SELECT ?record (COUNT(DISTINCT ?fileGraph) AS ?fileCount)
+    WHERE {
+      GRAPH ?provGraph {
+        ?fileGraph a nfdicore_file: ;
+                   part_of: ?record .
+      }
+    }
+    GROUP BY ?record
+    ORDER BY DESC(?fileCount)
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#which-zenodo-records-contributed-rdf-and-how-many-files-each
+  title: Which Zenodo records contributed RDF, and how many files each?
+  description: ''
+- name: What is the download URL of each Zenodo file graph?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-is-the-download-url-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_file: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000027>
+    PREFIX part_of:       <http://purl.obolibrary.org/obo/BFO_0000050>
+    PREFIX has_url:       <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001008>
+
+    SELECT DISTINCT ?record ?fileGraph ?downloadURL
+    WHERE {
+      GRAPH ?provGraph {
+        ?fileGraph a nfdicore_file: ;
+                   part_of: ?record ;
+                   has_url: ?downloadURL .
+      }
+    }
+    ORDER BY ?record ?fileGraph
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#what-is-the-download-url-of-each-zenodo-file-graph
+  title: What is the download URL of each Zenodo file graph?
+  description: ''
+- name: Which files per Zenodo record were imported (with description text)?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: which-files-per-zenodo-record-were-imported-with-description-text--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_file:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000027>
+    PREFIX nfdicore_description: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001018>
+    PREFIX has_value:            <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001007>
+    PREFIX part_of:              <http://purl.obolibrary.org/obo/BFO_0000050>
+    PREFIX denoted_by:           <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX rdfs:                 <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?record ?fileGraph ?fileGraphLabel_ ?descriptionText
+    WHERE {
+      GRAPH ?provGraph {
+        ?fileGraph a nfdicore_file: ;
+                   part_of: ?record ;
+                   denoted_by: ?descNode .
+
+        ?descNode a nfdicore_description: ;
+                  rdfs:label "description" ;
+                  has_value: ?descriptionText .
+
+        OPTIONAL { ?fileGraph rdfs:label ?fileGraphLabel_ . }
+      }
+    }
+    ORDER BY ?record ?fileGraph
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#which-files-per-zenodo-record-were-imported-with-description-text
+  title: Which files per Zenodo record were imported (with description text)?
+  description: ''
+- name: What is the reasoner validation status of each Zenodo file graph?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: what-is-the-reasoner-validation-status-of-each-zenodo-file-graph--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_file:        <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000027>
+    PREFIX nfdicore_description: <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001018>
+    PREFIX has_value:            <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0001007>
+    PREFIX denoted_by:           <http://purl.obolibrary.org/obo/IAO_0000235>
+    PREFIX rdfs:                 <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?fileGraph ?fileGraphLabel_ ?validationText
+    WHERE {
+      GRAPH ?provGraph {
+        ?fileGraph a nfdicore_file: ;
+                   denoted_by: ?valNode .
+
+        ?valNode a nfdicore_description: ;
+                 rdfs:label "validation" ;
+                 has_value: ?validationText .
+
+        OPTIONAL { ?fileGraph rdfs:label ?fileGraphLabel_ . }
+      }
+    }
+    ORDER BY ?fileGraph
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#what-is-the-reasoner-validation-status-of-each-zenodo-file-graph
+  title: What is the reasoner validation status of each Zenodo file graph?
+  description: ''
+- name: When was each Zenodo file graph harvested?
+  namespace: matwerk
+  domain: nfdi.fiz-karlsruhe.de
+  query_id: when-was-each-zenodo-file-graph-harvested--matwerk@nfdi.fiz-karlsruhe.de
+  sparql: |-
+    PREFIX nfdicore_file:    <https://nfdi.fiz-karlsruhe.de/ontology/NFDI_0000027>
+    PREFIX output_of:        <http://purl.obolibrary.org/obo/RO_0002353>
+    PREFIX occupies_temporal_region: <http://purl.obolibrary.org/obo/BFO_0000199>
+    PREFIX has_first_instant: <http://purl.obolibrary.org/obo/BFO_0000222>
+    PREFIX time:             <http://www.w3.org/2006/time#>
+    PREFIX rdfs:             <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT DISTINCT ?fileGraph ?fileGraphLabel_ ?harvestedAt
+    WHERE {
+      GRAPH ?provGraph {
+        ?fileGraph a nfdicore_file: ;
+                   output_of: ?process .
+
+        ?process occupies_temporal_region: ?temporalRegion .
+        ?temporalRegion has_first_instant: ?instant .
+        ?instant time:inXSDDateTimeStamp ?harvestedAt .
+
+        OPTIONAL { ?fileGraph rdfs:label ?fileGraphLabel_ . }
+      }
+    }
+    ORDER BY DESC(?harvestedAt)
+    LIMIT 999
+  url: https://nfdi.fiz-karlsruhe.de/matwerk/namedgraphsstatistics/#when-was-each-zenodo-file-graph-harvested
+  title: When was each Zenodo file graph harvested?
+  description: ''
