@@ -1,0 +1,328 @@
+domain: dblp.org
+namespace: examples
+target_graph_name: dblp
+queries:
+- name: Publications 1
+  namespace: examples
+  domain: dblp.org
+  query_id: publications-1--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?publ ?pred ?object\
+    \  WHERE {\n  ?publ dblp:doi <https://doi.org/10.1007/978-3-540-76298-0_52> .\n\
+    \  ?publ ?pred ?object .  \n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Publications 1
+  description: ''
+- name: Publications 2
+  namespace: examples
+  domain: dblp.org
+  query_id: publications-2--examples@dblp.org
+  sparql: "SELECT ?publ ?pred ?object  WHERE {\n  BIND( <https://dblp.org/rec/conf/semweb/AuerBKLCI07>\
+    \ as ?publ )\n  ?publ ?pred ?object .  \n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Publications 2
+  description: ''
+- name: Publications 3
+  namespace: examples
+  domain: dblp.org
+  query_id: publications-3--examples@dblp.org
+  sparql: |-
+    PREFIX dblp: <https://dblp.org/rdf/schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    SELECT ?type (COUNT(?type) AS ?count) WHERE {
+      ?subject rdf:type dblp:Publication .
+      ?subject rdf:type ?type .
+      FILTER( ?type != dblp:Publication )
+    }
+    GROUP BY ?type
+    ORDER BY DESC(?count)
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Publications 3
+  description: ''
+- name: Creators 1
+  namespace: examples
+  domain: dblp.org
+  query_id: creators-1--examples@dblp.org
+  sparql: |-
+    PREFIX dblp: <https://dblp.org/rdf/schema#>
+    SELECT ?pers ?pred ?object WHERE {
+      ?pers dblp:orcid <https://orcid.org/0000-0003-2367-0237> .
+      ?pers ?pred ?object .
+    }
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Creators 1
+  description: ''
+- name: Creators 2
+  namespace: examples
+  domain: dblp.org
+  query_id: creators-2--examples@dblp.org
+  sparql: |-
+    SELECT ?pers ?pred ?object WHERE {
+      BIND( <https://dblp.org/pid/b/ChristianBizer> as ?pers )
+      ?pers ?pred ?object .
+    }
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Creators 2
+  description: ''
+- name: Creators 3
+  namespace: examples
+  domain: dblp.org
+  query_id: creators-3--examples@dblp.org
+  sparql: |-
+    PREFIX dblp: <https://dblp.org/rdf/schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    SELECT ?type (COUNT(?type) AS ?count) WHERE {
+      ?subject rdf:type dblp:Creator .
+      ?subject rdf:type ?type .
+      FILTER( ?type != dblp:Creator )
+    }
+    GROUP BY ?type
+    ORDER BY DESC(?count)
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Creators 3
+  description: ''
+- name: Authorship relations 1
+  namespace: examples
+  domain: dblp.org
+  query_id: authorship-relations-1--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    SELECT ?author ?name WHERE {\n  ?publ dblp:doi <https://doi.org/10.1007/978-3-540-76298-0_52>\
+    \ .\n  ?publ dblp:createdBy ?author .  \n  ?author rdfs:label ?name .  \n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Authorship relations 1
+  description: ''
+- name: Authorship relations 2
+  namespace: examples
+  domain: dblp.org
+  query_id: authorship-relations-2--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?publ ?title ?year\
+    \ WHERE {\n  ?pers dblp:orcid <https://orcid.org/0000-0003-2367-0237> .\n  ?publ\
+    \ dblp:createdBy ?pers .  \n  ?publ dblp:title ?title .  \n  ?publ dblp:yearOfPublication\
+    \ ?year .  \n}\nORDER BY DESC(?year)"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Authorship relations 2
+  description: ''
+- name: Authorship relations 3
+  namespace: examples
+  domain: dblp.org
+  query_id: authorship-relations-3--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?publ ?rel ?pers WHERE\
+    \ {\n  ?pers dblp:orcid <https://orcid.org/0000-0003-2367-0237> .\n  VALUES ?rel\
+    \ { dblp:createdBy dblp:authoredBy dblp:editedBy }\n  ?publ ?rel ?pers .  \n}\n\
+    ORDER BY ?publ ?rel"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Authorship relations 3
+  description: ''
+- name: Signatures 1
+  namespace: examples
+  domain: dblp.org
+  query_id: signatures-1--examples@dblp.org
+  sparql: "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX dblp:\
+    \ <https://dblp.org/rdf/schema#>\nSELECT ?publ ?pers ?type WHERE {\n  ?pers dblp:orcid\
+    \ <https://orcid.org/0000-0003-2367-0237> .\n  ?sig dblp:signatureCreator ?pers\
+    \ .\n  ?sig dblp:signaturePublication ?publ .\n  ?sig rdf:type ?type . \n}\nORDER\
+    \ BY ?publ ?type"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Signatures 1
+  description: ''
+- name: Signatures 2
+  namespace: examples
+  domain: dblp.org
+  query_id: signatures-2--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?nr ?name ?orcid WHERE\
+    \ {\n  ?publ dblp:doi <https://doi.org/10.1007/978-3-540-76298-0_52> .\n  ?publ\
+    \ dblp:hasSignature ?sig .\n  ?sig dblp:signatureOrdinal ?nr .\n  ?sig dblp:signatureDblpName\
+    \ ?name .\n  OPTIONAL { ?sig dblp:signatureOrcid ?orcid . }  \n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Signatures 2
+  description: ''
+- name: Citations 1
+  namespace: examples
+  domain: dblp.org
+  query_id: citations-1--examples@dblp.org
+  sparql: "PREFIX cito: <http://purl.org/spar/cito/>\nSELECT ?citation ?citing_omid\
+    \ ?cited_omid ?citation_date ?citation_timespan WHERE {\n  BIND(<https://w3id.org/oc/index/ci/06503267503-06703780559>\
+    \ as ?citation)\n  ?citation cito:hasCitingEntity ?citing_omid .\n  ?citation\
+    \ cito:hasCitedEntity ?cited_omid .\n  OPTIONAL { ?citation cito:hasCitationCreationDate\
+    \ ?citation_date . }\n  OPTIONAL { ?citation cito:hasCitationTimeSpan ?citation_timespan\
+    \ . } \n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Citations 1
+  description: ''
+- name: Citations 2
+  namespace: examples
+  domain: dblp.org
+  query_id: citations-2--examples@dblp.org
+  sparql: |-
+    PREFIX dblp: <https://dblp.org/rdf/schema#>
+    PREFIX schema: <https://schema.org/>
+    SELECT ?dblp ?omid ?url WHERE {
+      ?dblp dblp:omid ?omid .
+      OPTIONAL { ?omid schema:url ?url . }
+    }
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Citations 2
+  description: ''
+- name: Citations 3
+  namespace: examples
+  domain: dblp.org
+  query_id: citations-3--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nPREFIX cito: <http://purl.org/spar/cito/>\n\
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX schema: <https://schema.org/>\n\
+    SELECT ?citing_omid ?citing_publ ?citing_label ?citing_url WHERE {\n  ?this_publ\
+    \ dblp:doi <https://doi.org/10.1007/978-3-540-76298-0_52> .\n  ?this_publ dblp:omid\
+    \ ?this_omid .\n  ?cite cito:hasCitedEntity ?this_omid .\n  ?cite cito:hasCitingEntity\
+    \ ?citing_omid .  \n  OPTIONAL {\n    ?citing_publ dblp:omid ?citing_omid .\n\
+    \    ?citing_publ rdfs:label ?citing_label .\n  }\n  OPTIONAL { ?citing_omid schema:url\
+    \ ?citing_url . }\n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Citations 3
+  description: ''
+- name: Streams 1
+  namespace: examples
+  domain: dblp.org
+  query_id: streams-1--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?stream ?pred ?object\
+    \ WHERE {\n  ?stream dblp:wikidata <http://www.wikidata.org/entity/Q6053150> .\n\
+    \  ?stream ?pred ?object .  \n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Streams 1
+  description: ''
+- name: Streams 2
+  namespace: examples
+  domain: dblp.org
+  query_id: streams-2--examples@dblp.org
+  sparql: |-
+    PREFIX dblp: <https://dblp.org/rdf/schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    SELECT ?type (COUNT(?type) AS ?count) WHERE {
+      ?subject rdf:type dblp:Stream .
+      ?subject rdf:type ?type .
+      FILTER( ?type != dblp:Stream )
+    }
+    GROUP BY ?type
+    ORDER BY DESC(?count)
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Streams 2
+  description: ''
+- name: Streams 3
+  namespace: examples
+  domain: dblp.org
+  query_id: streams-3--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?publ ?stream  WHERE\
+    \ {\n  ?publ dblp:doi <https://doi.org/10.1007/978-3-540-76298-0_52> .\n  ?publ\
+    \ dblp:publishedInStream ?stream .  \n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Streams 3
+  description: ''
+- name: Stream relations 1
+  namespace: examples
+  domain: dblp.org
+  query_id: stream-relations-1--examples@dblp.org
+  sparql: "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?stream ?other_stream\
+    \ WHERE {\n  ?stream dblp:wikidata <http://www.wikidata.org/entity/Q6053150> .\n\
+    \  ?stream dblp:relatedStream ?other_stream .  \n}"
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Stream relations 1
+  description: ''
+- name: Stream relations 2
+  namespace: examples
+  domain: dblp.org
+  query_id: stream-relations-2--examples@dblp.org
+  sparql: |-
+    PREFIX dblp: <https://dblp.org/rdf/schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    SELECT ?relation (COUNT(?relation) AS ?count) WHERE {
+      VALUES ?relation { dblp:subStream dblp:superStream dblp:predeccessorStream dblp:successorStream } .
+      ?subject rdf:type dblp:Stream .
+      ?subject ?relation ?object .
+    }
+    GROUP BY ?relation
+    ORDER BY DESC(?count)
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Stream relations 2
+  description: ''
+- name: Identifiers 1
+  namespace: examples
+  domain: dblp.org
+  query_id: identifiers-1--examples@dblp.org
+  sparql: |-
+    PREFIX datacite: <http://purl.org/spar/datacite/>
+    SELECT ?scheme (COUNT(DISTINCT ?id) as ?count) WHERE {
+      ?item datacite:hasIdentifier ?id .
+      ?id datacite:usesIdentifierScheme ?scheme .
+      FILTER (?scheme != datacite:dblp-record && ?scheme != datacite:dblp)
+    }
+    GROUP BY ?scheme
+    ORDER BY DESC(?count)
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Identifiers 1
+  description: ''
+- name: Identifiers 2
+  namespace: examples
+  domain: dblp.org
+  query_id: identifiers-2--examples@dblp.org
+  sparql: |-
+    PREFIX dblp: <https://dblp.org/rdf/schema#>
+    PREFIX datacite: <http://purl.org/spar/datacite/>
+    PREFIX litre: <http://purl.org/spar/literal/>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    SELECT ?id_type ?id_scheme ?id_value  WHERE {
+      ?pers dblp:orcid <https://orcid.org/0000-0003-2367-0237> .
+      ?pers datacite:hasIdentifier ?id .
+      ?id rdf:type ?id_type .
+      ?id datacite:usesIdentifierScheme ?id_scheme .
+      ?id litre:hasLiteralValue ?id_value .
+    }
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: Identifiers 2
+  description: ''
+- name: 'Example: Wikidata 1'
+  namespace: examples
+  domain: dblp.org
+  query_id: example-wikidata-1--examples@dblp.org
+  sparql: |-
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    PREFIX dblp: <https://dblp.org/rdf/schema#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT ?pers ?name ?country_of_birth ?birth_year WHERE {
+      ?pers dblp:orcid <https://orcid.org/0000-0003-2367-0237> .
+      ?pers rdfs:label ?name .
+      ?pers dblp:wikidata ?wikidata_iri .
+      SERVICE <https://qlever.dev/api/wikidata> {
+        ?wikidata_iri wdt:P19/wdt:P17 ?country_iri .
+        ?country_iri rdfs:label ?country_of_birth .
+        FILTER (LANG(?country_of_birth) = "en")
+        ?wikidata_iri wdt:P569 ?birth_date .
+        BIND (YEAR(?birth_date) AS ?birth_year)
+      }
+    }
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: 'Example: Wikidata 1'
+  description: ''
+- name: 'Example: Wikidata 2'
+  namespace: examples
+  domain: dblp.org
+  query_id: example-wikidata-2--examples@dblp.org
+  sparql: |-
+    PREFIX datacite: <http://purl.org/spar/datacite/>
+    PREFIX litre: <http://purl.org/spar/literal/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+    SELECT ?country_of_birth (COUNT(DISTINCT ?pers) AS ?count) WHERE {
+      ?pers datacite:hasIdentifier ?id .
+      ?id datacite:usesIdentifierScheme datacite:dblp .
+      ?id litre:hasLiteralValue ?pid .
+      SERVICE <https://qlever.dev/api/wikidata> {
+        ?pers_q wdt:P2456 ?pid .
+        ?pers_q wdt:P19/wdt:P17/rdfs:label ?country_of_birth .
+        FILTER (LANG(?country_of_birth) = "en") .
+      }
+    }
+    GROUP BY ?country_of_birth
+    ORDER BY DESC(?count)
+    LIMIT 10
+  url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+  title: 'Example: Wikidata 2'
+  description: ''
