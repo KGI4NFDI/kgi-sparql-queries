@@ -1,0 +1,1870 @@
+domain: database.factgrid.de
+namespace: examples
+target_graph_name: factgrid
+queries:
+- name: 'Map: all documents of a certain research interest, where from?'
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: map-all-documents-of-a-certain-research-interest-where-from--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map
+    SELECT ?item ?itemLabel ?Ort ?OrtLabel ?Geokoordinaten WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P2 wd:Q10671.
+      ?item wdt:P95 ?Ort.
+      ?Ort wdt:P48 ?Geokoordinaten.
+      ?item wdt:P97 wd:Q10677.
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: 'Map: all documents of a certain research interest, where from?'
+  description: ''
+- name: Search all people of the same family name, sort by given names, state everyone
+    with information about life dates and family details. Table
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: search-all-people-of-the-same-family-name-sort-by-given-names-state-everyone-with-information-about-life-dates-and-family-details-table--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Mensch ?MenschLabel ?MenschDescription ?von_ca ?Adresse ?AdresseLabel ?Vater ?VaterLabel ?Mutter ?MutterLabel ?verheiratet_mit ?verheiratet_mitLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Mensch wdt:P2 wd:Q7.
+      ?Mensch wdt:P247 wd:Q25777.
+      OPTIONAL { ?Mensch wdt:P141 ?Vater. }
+      OPTIONAL { ?Mensch wdt:P142 ?Mutter. }
+      OPTIONAL { ?Mensch wdt:P84 ?verheiratet_mit. }
+      OPTIONAL { ?Mensch wdt:P208 ?Adresse. }
+      OPTIONAL { ?Mensch wdt:P290 ?von_ca. }
+    }
+    ORDER BY ?MenschLabel
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_people
+  title: Search all people of the same family name, sort by given names, state everyone
+    with information about life dates and family details. Table
+  description: ''
+- name: Name of people who ever were residents of a given place with basic personal
+    information. Table
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: name-of-people-who-ever-were-residents-of-a-given-place-with-basic-personal-information-table--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Mensch ?Familienname ?FamiliennameLabel ?MenschLabel ?MenschDescription ?von_ca ?Adresse ?AdresseLabel ?Vater ?VaterLabel ?Mutter ?MutterLabel ?verheiratet_mit ?verheiratet_mitLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Mensch wdt:P2 wd:Q7.
+      ?Mensch wdt:P83 wd:Q10279.
+      OPTIONAL { ?Mensch wdt:P290 ?von_ca. }
+      OPTIONAL { ?Mensch wdt:P141 ?Vater. }
+      OPTIONAL { ?Mensch wdt:P142 ?Mutter. }
+      OPTIONAL { ?Mensch wdt:P84 ?verheiratet_mit. }
+      OPTIONAL { ?Mensch wdt:P208 ?Adresse. }
+      OPTIONAL { ?Mensch wdt:P247 ?Familienname. }
+    }
+    ORDER BY ?FamiliennameLabel
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_people
+  title: Name of people who ever were residents of a given place with basic personal
+    information. Table
+  description: ''
+- name: Two Persons, when and where did they meet timeline
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: two-persons-when-and-where-did-they-meet-timeline--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Timeline
+    SELECT ?Ereignis ?Endzeitpunkt ?EreignisLabel ?Standort ?StandortLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Ereignis wdt:P2/wdt:P3* wd:Q9;
+        wdt:P106 ?Endzeitpunkt;
+        wdt:P133 wd:Q100000, wd:Q101971.
+      OPTIONAL { ?Ereignis wdt:P47 ?Standort. }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_people
+  title: Two Persons, when and where did they meet timeline
+  description: ''
+- name: All people with a FactGrid account by gender
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-people-with-a-factgrid-account-by-gender--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?itemDescription ?GeschlechtLabel ?FactGrid_Benutzerseite WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      OPTIONAL { ?item wdt:P163 ?FactGrid_Benutzerseite. }
+      OPTIONAL { ?item wdt:P154 ?Geschlecht. }
+    }
+    ORDER BY ?Geschlecht
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_people
+  title: All people with a FactGrid account by gender
+  description: ''
+- name: search all people of a research project, Labels and Aliases
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: search-all-people-of-a-research-project-labels-and-aliases--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?itemAltLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P131 wd:Q459500.
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_people
+  title: search all people of a research project, Labels and Aliases
+  description: ''
+- name: Have two persons ever met - and where?
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: have-two-persons-ever-met-and-where--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Timeline
+    SELECT ?Event ?EventLabel ?Date ?Begin_date ?Localisation ?LocalisationLabel ?geo WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Event (wdt:P2/(wdt:P3*)) wd:Q9;
+        wdt:P133 wd:Q1308, wd:Q133.
+      OPTIONAL { ?Event wdt:P106 ?Date. }
+      OPTIONAL { ?Event wdt:P49 ?Begin_date. }
+      OPTIONAL { ?Event wdt:P47 ?Localisation.
+            ?Localisation wdt:P48 ?geo.   }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_people
+  title: Have two persons ever met - and where?
+  description: ''
+- name: People who visited Gotha, arrival and departure
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: people-who-visited-gotha-arrival-and-departure--examples@database.factgrid.de
+  sparql: |-
+    SELECT DISTINCT ?item ?itemLabel ?itemDescription ?arrival ?departure WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P2 wd:Q7;
+            wdt:P296 wd:Q10279;
+        p:P296 ?statement.
+      ?statement ps:P296 wd:Q10279.
+      OPTIONAL { ?statement pq:P49 ?arrival . }
+      OPTIONAL { ?statement pq:P50 ?departure . }
+      OPTIONAL { ?statement wdt:P106 ?arrival . }
+    }
+    ORDER BY ?arrival
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_people
+  title: People who visited Gotha, arrival and departure
+  description: ''
+- name: Everything authored or written to N.N.
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: everything-authored-or-written-to-n-n--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Author ?AuthorLabel ?Recipient ?RecipientLabel ?item ?itemLabel ?itemDescription ?Date WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item (wdt:P21|wdt:P28) wd:Q969.
+      OPTIONAL { ?item wdt:P106 ?Date. }
+      OPTIONAL { ?item wdt:P21 ?Author. }
+      OPTIONAL { ?item wdt:P28 ?Recipient. }
+    }
+    ORDER BY (?Date)
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_documents
+  title: Everything authored or written to N.N.
+  description: ''
+- name: The correspondence of N.N. with him/her as sender (right) and recipient (left)
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-correspondence-of-n-n-with-him-her-as-sender-right-and-recipient-left--examples@database.factgrid.de
+  sparql: "SELECT ?item1 ?item1Label ?Recipient1 ?Recipient1Label ?Author2 ?Author2Label\
+    \ ?item2 ?item2Label ?Date \nWHERE\n{\n  SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". }\n  { ?item1 wdt:P21 wd:Q969.\n \
+    \ OPTIONAL { ?item1 wdt:P28 ?Recipient1. }\n  OPTIONAL { ?item1 wdt:P106 ?Date.\
+    \ } }\n  UNION\n  { ?item2  wdt:P28 wd:Q969.\n   OPTIONAL { ?item2 wdt:P21 ?Author2.\
+    \ }\n   OPTIONAL { ?item2 wdt:P106 ?Date. } }\n}\nORDER BY ?Date"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_documents
+  title: The correspondence of N.N. with him/her as sender (right) and recipient (left)
+  description: ''
+- name: All documents written by N.N. with corresponding documents. Table
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-documents-written-by-n-n-with-corresponding-documents-table--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Antwort_auf ?Antwort_aufLabel ?A_ ?A_Label ?A_Description ?Absendeort ?AbsendeortLabel ?Datum ?FactGrid_Transkript ?Antwort ?AntwortLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?A_ wdt:P21 wd:Q969.
+      OPTIONAL { ?A_ wdt:P95 ?Absendeort. }
+      OPTIONAL { ?A_ wdt:P106 ?Datum. }
+      OPTIONAL { ?A_ wdt:P251 ?FactGrid_Transkript. }
+      OPTIONAL { ?A_ wdt:P65 ?Antwort_auf. }
+      OPTIONAL { ?A_ wdt:P205 ?Antwort. }
+    }
+    ORDER BY ?Datum
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_documents
+  title: All documents written by N.N. with corresponding documents. Table
+  description: ''
+- name: All documents sent to N.N. with corresponding documents. Table
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-documents-sent-to-n-n-with-corresponding-documents-table--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?A_ ?A_Label ?A_Description ?Autor ?AutorLabel ?Datum ?Absendeort ?AbsendeortLabel ?FactGrid_Transkript WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?A_ wdt:P28 wd:Q1308.
+      OPTIONAL { ?A_ wdt:P21 ?Autor. }
+      OPTIONAL { ?A_ wdt:P95 ?Absendeort. }
+      OPTIONAL { ?A_ wdt:P106 ?Datum. }
+      OPTIONAL { ?A_ wdt:P251 ?FactGrid_Transkript. }
+    }
+    ORDER BY ?Datum
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_documents
+  title: All documents sent to N.N. with corresponding documents. Table
+  description: ''
+- name: All documents mentioning N.N. with corresponding documents. Table
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-documents-mentioning-n-n-with-corresponding-documents-table--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?A_ ?A_Label ?A_Description ?Autor ?AutorLabel ?Absendeort ?AbsendeortLabel ?Datum ?FactGrid_Transkript WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?A_ wdt:P33 wd:Q595.
+      OPTIONAL { ?A_ wdt:P21 ?Autor. }
+      OPTIONAL { ?A_ wdt:P95 ?Absendeort. }
+      OPTIONAL { ?A_ wdt:P106 ?Datum. }
+      OPTIONAL { ?A_ wdt:P251 ?FactGrid_Transkript. }
+    }
+    ORDER BY ?Datum
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_documents
+  title: All documents mentioning N.N. with corresponding documents. Table
+  description: ''
+- name: All documents of a file listed in sequence. Table
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-documents-of-a-file-listed-in-sequence-table--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?A_ ?A_Label ?A_Description ?Autor ?AutorLabel ?Absendeort ?AbsendeortLabel ?Datum ?Empf_nger ?Empf_ngerLabel ?FactGrid_Transkript ?Position__in_Abfolge_ WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?A_ wdt:P8 wd:Q2040.
+      OPTIONAL { ?A_ wdt:P21 ?Autor. }
+      OPTIONAL { ?A_ wdt:P95 ?Absendeort. }
+      OPTIONAL { ?A_ wdt:P106 ?Datum. }
+      OPTIONAL { ?A_ wdt:P251 ?FactGrid_Transkript. }
+      OPTIONAL { ?A_ wdt:P101 ?Position__in_Abfolge_. }
+      OPTIONAL { ?A_ wdt:P28 ?Empf_nger. }
+    }
+    ORDER BY ?Position__in_Abfolge_
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_documents
+  title: All documents of a file listed in sequence. Table
+  description: ''
+- name: All documents sent from (place) by date. Table
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-documents-sent-from-place-by-date-table--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Gotha ?GothaLabel ?GothaDescription ?Rezipient ?RezipientLabel ?Datum ?FactGrid_Transkript WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Gotha wdt:P95 wd:Q10279.
+      OPTIONAL { ?Gotha wdt:P28 ?Rezipient. }
+      OPTIONAL { ?Gotha wdt:P106 ?Datum. }
+      OPTIONAL { ?Gotha wdt:P251 ?FactGrid_Transkript. }
+    }
+    ORDER BY (?Datum)
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_documents
+  title: All documents sent from (place) by date. Table
+  description: ''
+- name: All documents of a specific archive and research interest by date. Table
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-documents-of-a-specific-archive-and-research-interest-by-date-table--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Dokument ?Autor ?AutorLabel ?DokumentLabel ?Absendeort ?AbsendeortLabel ?Datum WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Dokument wdt:P2 wd:Q10671.
+      ?Dokument wdt:P47 wd:Q10658.
+      ?Dokument wdt:P97 wd:Q10677.
+      OPTIONAL { ?Dokument wdt:P21 ?Autor. }
+      OPTIONAL { ?Dokument wdt:P95 ?Absendeort. }
+      OPTIONAL { ?Dokument wdt:P106 ?Datum. }
+    }
+    ORDER BY ?Datum
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_documents
+  title: All documents of a specific archive and research interest by date. Table
+  description: ''
+- name: All the members of the "Fruchtbringende Gesellschaft" with dates of birth
+    and statement of exactness
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-the-members-of-the-fruchtbringende-gesellschaft-with-dates-of-birth-and-statement-of-exactness--examples@database.factgrid.de
+  sparql: "SELECT ?Fruitbearing_Society ?Fruitbearing_SocietyLabel ?date_of_birth\
+    \ ?precision WHERE {\n  SERVICE wikibase:label { bd:serviceParam wikibase:language\
+    \ \"[AUTO_LANGUAGE],en\". }\n  ?Fruitbearing_Society wdt:P91 wd:Q436419.\n  OPTIONAL\
+    \ { ?Fruitbearing_Society p:P77/psv:P77 [ wikibase:timeValue ?date_of_birth; wikibase:timePrecision\
+    \ ?precision ]    }          \n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Looking_for_dates
+  title: All the members of the "Fruchtbringende Gesellschaft" with dates of birth
+    and statement of exactness
+  description: ''
+- name: Second mission of the French Prophets, 1 June 1712-1714
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: second-mission-of-the-french-prophets-1-june-1712-1714--examples@database.factgrid.de
+  sparql: "#defaultView:Map{\"hide\":[\"?point\", \"?line\", \"?rgb\"]}\nSELECT \n\
+    \    ?begin ?stay ?stayLabel ?point ?line ?visualisation ?rgb\nWITH {\n  SELECT\
+    \ ?journey ?stay ?begin ?date ?point ?point_str WHERE {\n    VALUES ?journey {\
+    \ \n      wd:Q257130\n    } .  \n   ?journey p:P296 [ps:P296 ?stay ; (pq:P49 |\
+    \ pq:P50 | pq:P106) ?begin] .   \n   ?stay p:P48 [ ps:P48 ?point ; psv:P48 / wikibase:geoLatitude\
+    \ ?lat ; psv:P48 / wikibase:geoLongitude ?long ] .\n    BIND(CONCAT(STR(?long),\
+    \ ' ', STR(?lat)) AS ?point_str)\n  }\n  ORDER BY (?begin)\n} AS %points\n\nWITH\
+    \ {\n  SELECT ?journey (STRDT( CONCAT('LINESTRING (', GROUP_CONCAT(?point_str;\
+    \ separator=','), ')'), geo:wktLiteral) AS ?line) ?rgb WHERE {\n    INCLUDE %points\n\
+    \   OPTIONAL { ?journey p:P693 [pq:P697 ?color] .\n    ?color wdt:P696 ?rgb. }\n\
+    \  } GROUP BY ?journey ?rgb\n} AS %line\n\nWHERE {\n  INCLUDE %points\n  INCLUDE\
+    \ %line\n  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Maps
+  title: Second mission of the French Prophets, 1 June 1712-1714
+  description: ''
+- name: The Illuminati correspondence on a map
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-illuminati-correspondence-on-a-map--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map{"hide":["?line"]}
+    SELECT * WHERE {
+      ?item wdt:P2 wd:Q10671 .
+      ?item wdt:P97 wd:Q10677 .
+      ?item wdt:P106 ?date .
+      ?item wdt:P95 ?origin .
+      ?origin wdt:P48 ?coordO .
+      ?origin p:P48/psv:P48 ?valuenode1 .
+      ?valuenode1 wikibase:geoLatitude ?lat1 .
+      ?valuenode1 wikibase:geoLongitude ?lon1 .
+      ?item p:P28/pq:P29 ?dest .
+      ?dest wdt:P48 ?coordD .
+      ?dest p:P48/psv:P48 ?valuenode2 .
+      ?valuenode2 wikibase:geoLatitude ?lat2 .
+      ?valuenode2 wikibase:geoLongitude ?lon2 .
+      BIND(YEAR(?date) AS ?year) .
+      BIND(
+        IF(?year < 1779, "before 1779",
+          IF(?year < 1783, "1779-1782",
+            IF(?year < 1786, "1783-1785", "after 1786")
+          )
+        ) AS ?layer
+      ) .
+      BIND(CONCAT("LINESTRING (", STR(?lon1), " ", STR(?lat1), ",", STR(?lon2), " ", STR(?lat2), ")") AS ?str) .
+      BIND(STRDT(?str, geo:wktLiteral) AS ?line) .
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Maps
+  title: The Illuminati correspondence on a map
+  description: ''
+- name: Heinrich Heine's Parisian addresses
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: heinrich-heine-s-parisian-addresses--examples@database.factgrid.de
+  sparql: "#defaultView:Map{\"hide\":[\"?point\", \"?line\"]}\nSELECT DISTINCT\n?viewer\
+    \ ?subject ?subjectLabel ?period ?location ?locationLabel ?point ?line \nWITH\
+    \ {\n  SELECT ?viewer ?subject ?location ?time ?period ?point ?point_str WHERE\
+    \ {\n    VALUES ?subject { wd:Q365979 } .\n    ?subject p:P208 ?location_statement\
+    \ .\n    ?location_statement ps:P208 ?location ; pq:P49 ?bt ; pq:P50 ?et . \n\
+    \ #   ?location wdt:P47 wd:Q10441 .\n    ?location p:P48 / ps:P48 ?point .\n \
+    \   ?location p:P48 / psv:P48 / wikibase:geoLatitude ?latitude .\n    ?location\
+    \ p:P48 / psv:P48 / wikibase:geoLongitude ?longitude .\n    BIND(STR(YEAR(?bt))\
+    \ AS ?begin_time) \n    BIND(STR(YEAR(?et)) AS ?end_time)\n    BIND(CONCAT(?begin_time,\
+    \ '-',?end_time)AS ?period)\n    BIND(CONCAT(STR(?longitude), ' ', STR(?latitude))\
+    \ AS ?point_str)\n    BIND(STRAFTER(STR(?subject), STR(wd:)) AS ?itemId)\n   \
+    \ BIND(IRI(CONCAT(\"https://database.factgrid.de/viewer/item/\", ?itemId)) AS\
+    \ ?viewer)\n  }\n  ORDER BY (?bt)\n} AS %points\n\nWITH {\n  SELECT ?subject (STRDT(\
+    \ CONCAT('LINESTRING (', GROUP_CONCAT(?point_str; separator=','), ')'), geo:wktLiteral)\
+    \ AS ?line) WHERE {\n    INCLUDE %points\n  } GROUP BY ?subject\n} AS %line\n\n\
+    WHERE {\n  INCLUDE %points\n  INCLUDE %line\n  SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Maps
+  title: Heinrich Heine's Parisian addresses
+  description: ''
+- name: Kitchen types in layers on map
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: kitchen-types-in-layers-on-map--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map{"layer":"?typeLabel"}
+    SELECT ?item ?itemLabel ?geo ?type ?typeLabel (SAMPLE(?_image) AS ?image) WHERE {
+      ?type wdt:P3* wd:Q648943 .
+      ?item wdt:P575 ?type ;
+            wdt:P48 ?geo .
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+        OPTIONAL { ?item (p:P575/pq:P189) ?_image. }
+    }
+    GROUP BY ?item ?itemLabel ?geo ?type ?typeLabel
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Maps
+  title: Kitchen types in layers on map
+  description: ''
+- name: All the ancestors of a person, where were they born?
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-the-ancestors-of-a-person-where-were-they-born--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map
+    SELECT DISTINCT ?item ?itemLabel ?Place_of_birth ?Place_of_birthLabel ?coordinates WHERE {
+      wd:Q11298 ((wdt:P141|wdt:P142)*) ?item.
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      OPTIONAL { ?item wdt:P82 ?Place_of_birth.
+               ?Place_of_birth wdt:P48 ?coordinates
+               }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Dots
+  title: All the ancestors of a person, where were they born?
+  description: ''
+- name: All persons of a certain profession in a town (here merchants)
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-persons-of-a-certain-profession-in-a-town-here-merchants--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map
+    #poets
+    SELECT ?poet ?poetLabel ?addressLabel ?coord WHERE {
+      ?poet wdt:P2 wd:Q7;
+        (wdt:P165/(wdt:P3*)) wd:Q36715;
+        wdt:P208 ?address.
+      ?address wdt:P47 wd:Q10279;
+        wdt:P48 ?coord.
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Dots
+  title: All persons of a certain profession in a town (here merchants)
+  description: ''
+- name: Poets in Paris
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: poets-in-paris--examples@database.factgrid.de
+  sparql: "#defaultView:Map\n#poets\nSELECT ?poet ?poetLabel ?addressLabel ?coord\n\
+    WHERE \n{\n  ?poet wdt:P2 wd:Q7;\n        wdt:P165/wdt:P3* wd:Q38831;\n      \
+    \  wdt:P208 ?address.\n  ?address wdt:P47 wd:Q10441;\n           wdt:P48 ?coord.\n\
+    \  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . } # le label viendra de préférence dans votre langue, et autrement en anglais\n\
+    }"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Dots
+  title: Poets in Paris
+  description: ''
+- name: Authors in Paris in 1834
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: authors-in-paris-in-1834--examples@database.factgrid.de
+  sparql: "#all the authors active in Paris in 1834 on the map\n#defaultView:Map \
+    \ #to display the data on a map\nSELECT DISTINCT ?person ?personLabel ?adresseLabel\
+    \ ?portrait ?coord \nWHERE {\n?person wdt:P165 wd:Q23190; #?person is an author\
+    \ \n        p:P208 [ps:P208 ?address; pq:P106 ?date]. #?address is the address\
+    \ of ?person on the date ?date (which is a qualifier)   \n?address wdt:P47 wd:Q10441;\
+    \ #the address is in Paris\n         wdt:P48 ?coord. #?coord is the geographical\
+    \ coordinates of the address\nOPTIONAL { ?person wdt:P189 ?portrait } #?portrait\
+    \ is a picture of the person (if it exists: OPTIONAL)\nFILTER (YEAR(?date) = 1834)\
+    \ # the date is year 1834 #?date is put in format YEAR and filtered by FILTER\n\
+    SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . } #service wikibase to automatically get the labels and descriptions in your\
+    \ language\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Dots
+  title: Authors in Paris in 1834
+  description: ''
+- name: Authors in Paris in 1834 with direct links to the viewer
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: authors-in-paris-in-1834-with-direct-links-to-the-viewer--examples@database.factgrid.de
+  sparql: "#all the authors active in Paris in 1834 on the map\n#defaultView:Map \
+    \ #to display the data on a map\nSELECT DISTINCT ?viewerPerson ?personLabel ?adresseLabel\
+    \ ?portrait ?coord \nWHERE {\n?person wdt:P165 wd:Q23190; #?person is an author\
+    \ \n        p:P208 [ps:P208 ?address; pq:P106 ?date]. #?address is the address\
+    \ of ?person on the date ?date (which is a qualifier)   \n?address wdt:P47 wd:Q10441;\
+    \ #the address is in Paris\n         wdt:P48 ?coord. #?coord is the geographical\
+    \ coordinates of the address\nOPTIONAL { ?person wdt:P189 ?portrait } #?portrait\
+    \ is a picture of the person (if it exists: OPTIONAL)\nFILTER (YEAR(?date) = 1834)\
+    \ # the date is year 1834 #?date is put in format YEAR and filtered by FILTER\n\
+    SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . } #service wikibase to automatically get the labels and descriptions in your\
+    \ language\nBIND(STRAFTER(STR(?person), STR(wd:)) AS ?personId) #the two last\
+    \ lines create a direct link ?viewerPerson to the viewer for ?person\nBIND(IRI(CONCAT(\"\
+    https://database.factgrid.de/viewer/item/\", ?personId)) AS ?viewerPerson)\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Dots
+  title: Authors in Paris in 1834 with direct links to the viewer
+  description: ''
+- name: Scholars and playwrights in Paris in 1834, map with two layers
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: scholars-and-playwrights-in-paris-in-1834-map-with-two-layers--examples@database.factgrid.de
+  sparql: "#defaultView:Map\nSELECT DISTINCT ?personViewer ?personLabel ?adresseLabel\
+    \ ?portrait ?number ?coord  ?layerLabel\nWHERE {\nVALUES ?layer { wd:Q390206 wd:Q390212\
+    \ } # the clause VALUES defines the special variable ?layer (used for defining\
+    \ map layers)\n?person p:P165 [pq:P122 ?layer] . # persons with genres theater\
+    \ and erudition\n?person p:P208 [ps:P208 ?adresse; pq:P106 ?date]. \n?adresse\
+    \ wdt:P47 wd:Q10441 ; \n         wdt:P48 ?coord. \nOPTIONAL { ?person wdt:P189\
+    \ ?portrait }\nFILTER (YEAR(?date) = 1834) \nBIND(STRAFTER(STR(?person), STR(wd:))\
+    \ AS ?personId)\nBIND(IRI(CONCAT(\"https://database.factgrid.de/viewer/item/\"\
+    , ?personId)) AS ?personViewer)  \nSERVICE wikibase:label { bd:serviceParam wikibase:language\
+    \ \"[AUTO_LANGUAGE],en\". }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Dots
+  title: Scholars and playwrights in Paris in 1834, map with two layers
+  description: ''
+- name: Masonic lodges by systems and obediences, where are they located?
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: masonic-lodges-by-systems-and-obediences-where-are-they-located--examples@database.factgrid.de
+  sparql: "#masonic lodges\n#defaultView:Map\nSELECT DISTINCT ?lodge ?lodgeLabel ?layerLabel\
+    \ ?coord\nWHERE  {\n VALUES ?system { wd:Q99758 wd:Q141414 wd:Q11283}\n  ?layer\
+    \ wdt:P2/wdt:P3*  ?system .\n  ?lodge wdt:P2 wd:Q11211 ;\n         wdt:P83 ?place.\n\
+    \ ?lodge wdt:P430 | wdt:P521 | wdt:P319 | wdt:P336   ?layer . \n  ?place wdt:P48\
+    \ ?coord .\n  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . } # le label viendra de préférence dans votre langue, et autrement en anglais\n\
+    }"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Dots
+  title: Masonic lodges by systems and obediences, where are they located?
+  description: ''
+- name: Parisian miniaturists in 1834 (with clusters)
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: parisian-miniaturists-in-1834-with-clusters--examples@database.factgrid.de
+  sparql: "#defaultView:Map{\"markercluster\":{}}\nSELECT DISTINCT ?personViewer ?personLabel\
+    \ ?addressLabel ?genreLabel ?portrait ?coord \nWHERE {\nVALUES ?miniaturist {\
+    \ wd:Q165475 }\n?genre wdt:P3* ?miniaturist .\n?person          wdt:P165 wd:Q36783;\n\
+    \          p:P165 [pq:P122 ?genre];\n          p:P208 [ps:P208 ?address; pq:P106\
+    \ ?date]. \n?address wdt:P47 wd:Q10441 ; \n         wdt:P48 ?coord. \nOPTIONAL\
+    \ { ?person wdt:P189 ?portrait }\nFILTER (YEAR(?date) = 1834) \nBIND(STRAFTER(STR(?person),\
+    \ STR(wd:)) AS ?personId)\nBIND(IRI(CONCAT(\"https://database.factgrid.de/viewer/item/\"\
+    , ?personId)) AS ?personViewer)  \nSERVICE wikibase:label { bd:serviceParam wikibase:language\
+    \ \"[AUTO_LANGUAGE],en\". }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Dots
+  title: Parisian miniaturists in 1834 (with clusters)
+  description: ''
+- name: The second missionary journey of the French Prophets 1712-1714
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-second-missionary-journey-of-the-french-prophets-1712-1714--examples@database.factgrid.de
+  sparql: "#defaultView:Map\n#defaultView:Map{\"hide\":[\"?point\", \"?line\"]}\n\
+    SELECT \n  ?time ?begin_time ?locationLabel ?point ?line \nWITH {\n  SELECT ?subject\
+    \ ?location ?time ?begin_time ?point ?point_str WHERE {\n    VALUES ?subject {\
+    \ wd:Q257130 } .\n    ?subject p:P296 ?work_location_statement .\n    ?work_location_statement\
+    \ ps:P296 ?location . \n    ?location p:P48 / ps:P48 ?point .\n    ?location p:P48\
+    \ / psv:P48 / wikibase:geoLatitude ?latitude .\n    ?location p:P48 / psv:P48\
+    \ / wikibase:geoLongitude ?longitude .\n    ?work_location_statement pq:P106 ?time\
+    \ . \n    OPTIONAL { ?work_location_statement pq:P49 ?begin_time } .\n    BIND(CONCAT(STR(?longitude),\
+    \ ' ', STR(?latitude)) AS ?point_str)\n  }\n  ORDER BY (?time)\n} AS %points\n\
+    \nWITH {\n  SELECT ?subject (STRDT( CONCAT('LINESTRING (', GROUP_CONCAT(?point_str;\
+    \ separator=','), ')'), geo:wktLiteral) AS ?line) WHERE {\n    INCLUDE %points\n\
+    \  } GROUP BY ?subject\n} AS %line\n\nWHERE {\n  INCLUDE %points\n  INCLUDE %line\n\
+    \  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Lines
+  title: The second missionary journey of the French Prophets 1712-1714
+  description: ''
+- name: The Illuminati correspondence, who wrote whom, from where, whereto
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-illuminati-correspondence-who-wrote-whom-from-where-whereto--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map{"hide":["?line"]}
+    SELECT * WHERE {
+      ?q wdt:P2 wd:Q10671 .
+      ?q wdt:P97 wd:Q10677 .
+      ?q wdt:P95 ?origin .
+      ?origin wdt:P48 ?coordO .
+      ?origin p:P48/psv:P48 ?valuenode1. ?valuenode1 wikibase:geoLatitude ?lat1 . ?valuenode1 wikibase:geoLongitude ?lon1.
+      ?q p:P28/pq:P29 ?dest .
+      ?dest wdt:P48 ?coordD .
+      ?dest p:P48/psv:P48 ?valuenode2. ?valuenode2 wikibase:geoLatitude ?lat2 . ?valuenode2 wikibase:geoLongitude ?lon2.
+      BIND(geof:distance(?coordO, ?coordD) AS ?dist).
+      BIND(floor(?dist/100) AS ?layer).
+      BIND(CONCAT('LINESTRING (', STR(?lon1), ' ', STR(?lat1), ',', STR(?lon2), ' ', STR(?lat2), ')') AS ?str) .
+      BIND(STRDT(?str, geo:wktLiteral) AS ?line)
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Lines
+  title: The Illuminati correspondence, who wrote whom, from where, whereto
+  description: ''
+- name: Arthur Schopenhauer, Places of residence
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: arthur-schopenhauer-places-of-residence--examples@database.factgrid.de
+  sparql: "#defaultView:Map\n# Workplaces of society portrait painter Philip de Laszlo\n\
+    #defaultView:Map{\"hide\":[\"?point\", \"?line\"]}\nSELECT \n  ?time ?end_time\
+    \ ?locationLabel ?point ?line \nWITH {\n  SELECT ?subject ?location ?time ?end_time\
+    \ ?point ?point_str WHERE {\n    VALUES ?subject { wd:Q172808 } .\n    ?subject\
+    \ p:P83 ?work_location_statement .\n    ?work_location_statement ps:P83 ?location\
+    \ . \n    ?location p:P48 / ps:P48 ?point .\n    ?location p:P48 / psv:P48 / wikibase:geoLatitude\
+    \ ?latitude .\n    ?location p:P48 / psv:P48 / wikibase:geoLongitude ?longitude\
+    \ .\n    ?work_location_statement pq:P49 ?time . \n    OPTIONAL { ?work_location_statement\
+    \ pq:P50 ?end_time } .\n    BIND(CONCAT(STR(?longitude), ' ', STR(?latitude))\
+    \ AS ?point_str)\n  }\n  ORDER BY (?time)\n} AS %points\n\nWITH {\n  SELECT ?subject\
+    \ (STRDT( CONCAT('LINESTRING (', GROUP_CONCAT(?point_str; separator=','), ')'),\
+    \ geo:wktLiteral) AS ?line) WHERE {\n    INCLUDE %points\n  } GROUP BY ?subject\n\
+    } AS %line\n\nWHERE {\n  INCLUDE %points\n  INCLUDE %line\n  SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\". }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Lines
+  title: Arthur Schopenhauer, Places of residence
+  description: ''
+- name: Liszt's homes in Paris
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: liszt-s-homes-in-paris--examples@database.factgrid.de
+  sparql: "#defaultView:Map{\"hide\":[\"?point\", \"?line\"]}\nSELECT \n?subject ?subjectLabel\
+    \ ?period ?locationLabel ?point ?line \nWITH {\n  SELECT ?subject ?location ?time\
+    \ ?period ?point ?point_str WHERE {\n    VALUES ?subject { wd:Q253589 } .\n  \
+    \  ?subject p:P208 ?location_statement .\n    ?location_statement ps:P208 ?location\
+    \ ; pq:P49 ?bt ; pq:P50 ?et . \n    ?location wdt:P47 wd:Q10441 .\n    ?location\
+    \ p:P48 / ps:P48 ?point .\n    ?location p:P48 / psv:P48 / wikibase:geoLatitude\
+    \ ?latitude .\n    ?location p:P48 / psv:P48 / wikibase:geoLongitude ?longitude\
+    \ .\n    BIND(STR(YEAR(?bt)) AS ?begin_time) \n    BIND(STR(YEAR(?et)) AS ?end_time)\n\
+    \    BIND(CONCAT(?begin_time, '-',?end_time)AS ?period)\n    BIND(CONCAT(STR(?longitude),\
+    \ ' ', STR(?latitude)) AS ?point_str)\n  }\n  ORDER BY (?bt)\n} AS %points\n\n\
+    WITH {\n  SELECT ?subject (STRDT( CONCAT('LINESTRING (', GROUP_CONCAT(?point_str;\
+    \ separator=','), ')'), geo:wktLiteral) AS ?line) WHERE {\n    INCLUDE %points\n\
+    \  } GROUP BY ?subject\n} AS %line\n\nWHERE {\n  INCLUDE %points\n  INCLUDE %line\n\
+    \  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Lines
+  title: Liszt's homes in Paris
+  description: ''
+- name: Comte's homes in Paris
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: comte-s-homes-in-paris--examples@database.factgrid.de
+  sparql: "#defaultView:Map{\"hide\":[\"?point\", \"?line\"]}\nSELECT DISTINCT\n?subject\
+    \ ?subjectLabel ?period ?location ?locationLabel ?point ?line \nWITH {\n  SELECT\
+    \ ?subject ?location ?time ?period ?point ?point_str WHERE {\n    VALUES ?subject\
+    \ { wd:Q220535 } .\n    ?subject p:P208 ?location_statement .\n    ?location_statement\
+    \ ps:P208 ?location ; pq:P49 ?bt ; pq:P50 ?et . \n    ?location wdt:P47 wd:Q10441\
+    \ .\n    ?location p:P48 / ps:P48 ?point .\n    ?location p:P48 / psv:P48 / wikibase:geoLatitude\
+    \ ?latitude .\n    ?location p:P48 / psv:P48 / wikibase:geoLongitude ?longitude\
+    \ .\n    BIND(STR(YEAR(?bt)) AS ?begin_time) \n    BIND(STR(YEAR(?et)) AS ?end_time)\n\
+    \    BIND(CONCAT(?begin_time, '-',?end_time)AS ?period)\n    BIND(CONCAT(STR(?longitude),\
+    \ ' ', STR(?latitude)) AS ?point_str)\n  }\n  ORDER BY (?bt)\n} AS %points\n\n\
+    WITH {\n  SELECT ?subject (STRDT( CONCAT('LINESTRING (', GROUP_CONCAT(?point_str;\
+    \ separator=','), ')'), geo:wktLiteral) AS ?line) WHERE {\n    INCLUDE %points\n\
+    \  } GROUP BY ?subject\n} AS %line\n\nWHERE {\n  INCLUDE %points\n  INCLUDE %line\n\
+    \  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Lines
+  title: Comte's homes in Paris
+  description: ''
+- name: Chopin's homes in Paris
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: chopin-s-homes-in-paris--examples@database.factgrid.de
+  sparql: "#defaultView:Map{\"hide\":[\"?point\", \"?line\"]}\nSELECT DISTINCT\n?viewer\
+    \ ?subject ?subjectLabel ?period ?location ?locationLabel ?point ?line \nWITH\
+    \ {\n  SELECT ?viewer ?subject ?location ?time ?period ?point ?point_str WHERE\
+    \ {\n    VALUES ?subject { wd:Q380472 } .\n    ?subject p:P208 ?location_statement\
+    \ .\n    ?location_statement ps:P208 ?location ; pq:P49 ?bt ; pq:P50 ?et . \n\
+    \    ?location wdt:P47 wd:Q10441 .\n    ?location p:P48 / ps:P48 ?point .\n  \
+    \  ?location p:P48 / psv:P48 / wikibase:geoLatitude ?latitude .\n    ?location\
+    \ p:P48 / psv:P48 / wikibase:geoLongitude ?longitude .\n    BIND(STR(YEAR(?bt))\
+    \ AS ?begin_time) \n    BIND(STR(YEAR(?et)) AS ?end_time)\n    BIND(CONCAT(?begin_time,\
+    \ '-',?end_time)AS ?period)\n    BIND(CONCAT(STR(?longitude), ' ', STR(?latitude))\
+    \ AS ?point_str)\n    BIND(STRAFTER(STR(?subject), STR(wd:)) AS ?itemId)\n   \
+    \ BIND(IRI(CONCAT(\"https://database.factgrid.de/viewer/item/\", ?itemId)) AS\
+    \ ?viewer)\n  }\n  ORDER BY (?bt)\n} AS %points\n\nWITH {\n  SELECT ?subject (STRDT(\
+    \ CONCAT('LINESTRING (', GROUP_CONCAT(?point_str; separator=','), ')'), geo:wktLiteral)\
+    \ AS ?line) WHERE {\n    INCLUDE %points\n  } GROUP BY ?subject\n} AS %line\n\n\
+    WHERE {\n  INCLUDE %points\n  INCLUDE %line\n  SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Lines
+  title: Chopin's homes in Paris
+  description: ''
+- name: The German Historikertag and how it moved
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-german-historikertag-and-how-it-moved--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map{"hide":["?lat1","?lon1","?lat2","?lon2"]}
+    SELECT ?event1 ?event1Label ?begin1 ?event2 ?event2Label ?begin2 ?line ?layer WHERE {
+      VALUES ?series { wd:Q1743834 }   # Historikertag series
+
+      # first congress
+      ?series p:P47 ?st1 .
+      ?st1 ps:P47 ?event1 ; pq:P106 ?begin1 .
+      ?event1 p:P48/psv:P48 ?node1 .
+      ?node1 wikibase:geoLatitude ?lat1 ;
+             wikibase:geoLongitude ?lon1 .
+
+      # second congress
+      ?series p:P47 ?st2 .
+      ?st2 ps:P47 ?event2 ; pq:P106 ?begin2 .
+      ?event2 p:P48/psv:P48 ?node2 .
+      ?node2 wikibase:geoLatitude ?lat2 ;
+             wikibase:geoLongitude ?lon2 .
+
+      # ensure event2 is the next one after event1
+      FILTER(?begin2 > ?begin1)
+      FILTER NOT EXISTS {
+        ?series p:P47 ?st3 .
+        ?st3 pq:P106 ?midBegin .
+        FILTER(?midBegin > ?begin1 && ?midBegin < ?begin2)
+      }
+
+      # build the line
+      BIND(CONCAT("LINESTRING(", STR(?lon1), " ", STR(?lat1), ",", STR(?lon2), " ", STR(?lat2), ")") AS ?str)
+      BIND(STRDT(?str, geo:wktLiteral) AS ?line)
+
+      # year & layer (for map coloring)
+      BIND(YEAR(?begin1) AS ?year)
+      BIND(
+        IF(?year <= 1914, "blue 1892–1914",
+          IF(?year <= 1945, "orange 1915–1945",
+            IF(?year <= 1989, "greem 1946–1989", "red 1990+")
+          )
+        ) AS ?layer
+      )
+
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+    }
+    ORDER BY ?begin1
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Lines
+  title: The German Historikertag and how it moved
+  description: ''
+- name: Was a member of the Illuminati
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: was-a-member-of-the-illuminati--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?member ?nameLabel ?memberLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?member wdt:P91 wd:Q10677.
+      OPTIONAL { ?member wdt:P247 ?name. }
+    }
+    ORDER BY ?nameLabel
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Tables
+  title: Was a member of the Illuminati
+  description: ''
+- name: All guided compositions, where written? when? plus links to FactGrid transcripts.
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-guided-compositions-where-written-when-plus-links-to-factgrid-transcripts--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Aufsatz ?AufsatzLabel ?Absendeort ?AbsendeortLabel ?Datum ?FactGrid_Transkript WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Aufsatz wdt:P121 wd:Q10512.
+      ?Aufsatz wdt:P97 wd:Q10677.
+      OPTIONAL { ?Aufsatz wdt:P95 ?Absendeort. }
+      OPTIONAL { ?Aufsatz wdt:P106 ?Datum. }
+      OPTIONAL { ?Aufsatz wdt:P251 ?FactGrid_Transkript. }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Tables
+  title: All guided compositions, where written? when? plus links to FactGrid transcripts.
+  description: ''
+- name: no functional query yet, but a first attempt is here, modelled after the "academic
+    tree" graph in Scholia's author aspect
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: no-functional-query-yet-but-a-first-attempt-is-here-modelled-after-the-academic-tree-graph-in-scholia-s-author-aspect--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Graph
+    # Doctoral student/advisor network with a source from a spectific researcher
+    PREFIX gas: <http://www.bigdata.com/rdf/gas#>
+
+    SELECT DISTINCT ?student1 ?student1Label ?supervisor1 ?supervisor1Label
+    WHERE {
+      {
+        SELECT ?student1 ?supervisor1 (MIN(?depth1) as ?depth)
+        WHERE {
+          SERVICE gas:service {
+            gas:program gas:gasClass "com.bigdata.rdf.graph.analytics.BFS" ;
+                    gas:in wd:Q8673 ;
+                    gas:traversalDirection "Forward" ;
+                    gas:out ?student1 ;
+                    gas:out1 ?depth1 ;
+                    gas:out2 ?supervisor1 ;
+                    gas:linkType wdt:P95 ;
+          }
+        }
+        GROUP BY ?student1 ?supervisor1
+      }
+      UNION
+      {
+        SELECT ?student1 ?supervisor1 (MIN(?depth1) as ?depth)
+        WHERE {
+          service gas:service {
+            gas:program gas:gasClass "com.bigdata.rdf.graph.analytics.BFS" ;
+                    gas:in wd:Q8673 ;
+                    gas:traversalDirection "Forward" ;
+                    gas:out ?supervisor1 ;
+                    gas:out1 ?depth1 ;
+                    gas:out2 ?student1 ;
+                    gas:linkType pq:P29 ;
+          }
+        }
+        GROUP BY ?student1 ?supervisor1
+      }
+      UNION
+      {
+        SELECT ?student1 ?supervisor1 (MIN(?depth1) as ?depth)
+        WHERE {
+          SERVICE gas:service {
+            gas:program gas:gasClass "com.bigdata.rdf.graph.analytics.BFS" ;
+                    gas:in wd:Q8673 ;
+                    gas:traversalDirection "Reverse" ;
+                    gas:out ?student1 ;
+                    gas:out1 ?depth1 ;
+                    gas:out2 ?supervisor1 ;
+                    gas:linkType pq:P29 ;
+          }
+        }
+        GROUP BY ?student1 ?supervisor1
+      }
+      UNION
+      {
+        SELECT ?student1 ?supervisor1 (MIN(?depth1) as ?depth)
+        WHERE {
+          SERVICE gas:service {
+            gas:program gas:gasClass "com.bigdata.rdf.graph.analytics.BFS" ;
+                    gas:in wd:Q8673 ;
+                    gas:traversalDirection "Reverse" ;
+                    gas:out ?supervisor1 ;
+                    gas:out1 ?depth1 ;
+                    gas:out2 ?student1 ;
+                    gas:linkType wdt:P95 ;
+          }
+        }
+        GROUP BY ?student1 ?supervisor1
+      }
+
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en,da,sv,jp,zh,ru,fr,de" .  }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Tables
+  title: no functional query yet, but a first attempt is here, modelled after the
+    "academic tree" graph in Scholia's author aspect
+  description: ''
+- name: all 18th-century addresses in Gotha (which have already received geo-coordinates)
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-18th-century-addresses-in-gotha-which-have-already-received-geo-coordinates--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map
+    SELECT ?item ?itemLabel ?Geokoordinaten WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P2 wd:Q16200.
+      ?item wdt:P48 ?Geokoordinaten.
+      ?item wdt:P47 wd:Q10279.
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Tables
+  title: all 18th-century addresses in Gotha (which have already received geo-coordinates)
+  description: ''
+- name: when was the Gregorian calendar introduced?
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: when-was-the-gregorian-calendar-introduced--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?territorium ?territoriumLabel ?ab WHERE
+    {
+         wd:Q220486 p:P360 ?statement.
+         ?statement ps:P360 ?territorium.
+         ?statement pq:P49 ?ab.
+         SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+    }
+    ORDER BY ?ab
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Tables
+  title: when was the Gregorian calendar introduced?
+  description: ''
+- name: Lodges and their rites, how to get the qualifiers
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: lodges-and-their-rites-how-to-get-the-qualifiers--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?System ?SystemLabel ?Begin ?End ?Cause ?Note WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      OPTIONAL { ?item wdt:P521 ?System;
+          p:P521 ?statement.
+      ?statement ps:P521 ?System.
+      OPTIONAL { ?statement pq:P49 ?Begin. }
+      OPTIONAL { ?statement pq:P50 ?End. }
+                }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Tables
+  title: Lodges and their rites, how to get the qualifiers
+  description: ''
+- name: People and organisations
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: people-and-organisations--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Graph
+    SELECT ?Person ?PersonLabel ?Organisation WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Person wdt:P2 wd:Q7.
+      ?Person wdt:P91 ?Organisation.
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Graphs
+  title: People and organisations
+  description: ''
+- name: member of the Theocratie du verbe incarnée and connected information
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: member-of-the-theocratie-du-verbe-incarnée-and-connected-information--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Graph
+    SELECT ?Person ?Organisation ?dokumentiert ?dokumentiertLabel ?Dokumente_ihrer_seiner_Hand ?Dokumente_ihrer_seiner_HandLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Person wdt:P91 wd:Q23165.
+      ?Person wdt:P91 ?Organisation.
+      OPTIONAL { ?Person wdt:P51 ?dokumentiert. }
+      OPTIONAL {  }
+      OPTIONAL { ?Person wdt:P185 ?Dokumente_ihrer_seiner_Hand. }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Graphs
+  title: member of the Theocratie du verbe incarnée and connected information
+  description: ''
+- name: All the popes, from when until when did they hold their offices, how many
+    days did their offices last?
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-the-popes-from-when-until-when-did-they-hold-their-offices-how-many-days-did-their-offices-last--examples@database.factgrid.de
+  sparql: |-
+    SELECT DISTINCT ?item ?itemLabel ?begin ?end (?end - ?begin AS ?duration) WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+
+      ?item wdt:P2 wd:Q7;
+            wdt:P165 wd:Q385344;
+            p:P165 ?statement.
+      ?statement ps:P165 wd:Q385344.
+
+      OPTIONAL { ?statement pq:P49 ?begin. }
+      OPTIONAL { ?statement pq:P50 ?end. }
+
+      FILTER(BOUND(?begin) && BOUND(?end))
+    }
+    ORDER BY (?end)
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Calculate
+  title: All the popes, from when until when did they hold their offices, how many
+    days did their offices last?
+  description: ''
+- name: All Illuminati events by date
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-illuminati-events-by-date--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Timeline
+    SELECT ?Ereignis ?EreignisLabel ?Endzeitpunkt WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Ereignis wdt:P2 wd:Q9.
+      ?Ereignis wdt:P106 ?Endzeitpunkt.
+      ?Ereignis wdt:P97 wd:Q10677.
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Timelines
+  title: All Illuminati events by date
+  description: ''
+- name: known membership entry points of Illuminati
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: known-membership-entry-points-of-illuminati--examples@database.factgrid.de
+  sparql: "#defaultView:Timeline\nSELECT ?person ?personLabel ?Datum ?gnd_id WHERE\
+    \ { \n  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . } \n  ?person wdt:P91 wd:Q10677 . \n  ?person p:P91 ?statement . \n  ?statement\
+    \ ps:P91 wd:Q10677 . \n  ?statement pq:P49 ?Datum .    \n  OPTIONAL {?person wdt:P76\
+    \ ?gnd_id .}\n} \nORDER BY ?Datum"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Timelines
+  title: known membership entry points of Illuminati
+  description: ''
+- name: Adherents of the French Prophets and their religious affiliations
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: adherents-of-the-french-prophets-and-their-religious-affiliations--examples@database.factgrid.de
+  sparql: "#defaultView:BubbleChart\nSELECT ?ReligionLabel (count(distinct(?item))\
+    \ as ?count) WHERE {\n  \n  SELECT ?item ?itemLabel ?itemDescription ?family_nameLabel\
+    \ ?Entry ?BnF_ID ?Date_of_birth ?Religion ?ReligionLabel WHERE {\n    SERVICE\
+    \ wikibase:label { bd:serviceParam wikibase:language \"en\". }\n    ?item wdt:P300\
+    \ wd:Q255080.\n    OPTIONAL { ?item (p:P300/pq:P49) ?Entry. }\n    OPTIONAL {\
+    \ ?item wdt:P247 ?family_name. }\n    ?item wdt:P172 ?Religion. \n}\n  \n  } group\
+    \ by ?ReligionLabel"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Adherents of the French Prophets and their religious affiliations
+  description: ''
+- name: Age at death of all Human beings (Q7) noted on FactGrid, statistical distribution
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: age-at-death-of-all-human-beings-q7-noted-on-factgrid-statistical-distribution--examples@database.factgrid.de
+  sparql: "# Query to find all humans on FactGrid \n# calculate their age (full years)\
+    \ at death\n# count how many of them died at each age\n#defaultView:LineChart\n\
+    SELECT ?age  (COUNT (DISTINCT ?a) AS ?count) \nWHERE {\n        ?a wdt:P2 wd:Q7.\
+    \                   #instance of human\n        ?a p:P77/psv:P77 ?birth_date_node.\
+    \ \n        ?a p:P38/psv:P38 ?death_date_node.\n        ?birth_date_node wikibase:timeValue\
+    \ ?birth_date.\n        ?death_date_node wikibase:timeValue ?death_date.\n   \
+    \     BIND( YEAR(?death_date) - YEAR(?birth_date) - \n              IF(MONTH(?death_date)<MONTH(?birth_date)\
+    \ || \n                 (MONTH(?death_date)=MONTH(?birth_date) && DAY(?death_date)<DAY(?birth_date)),1,0)\
+    \ AS ?age )\n        # calculate the age, precisely to the day (times and timezones\
+    \ ignored)\n        FILTER(?age > 0 && ?age < 100).    #ignore outlyers, several\
+    \ of which are probably errors\n}\nGROUP BY ?age"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Age at death of all Human beings (Q7) noted on FactGrid, statistical distribution
+  description: ''
+- name: Bar chart of books on Mesmerism Country
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: bar-chart-of-books-on-mesmerism-country--examples@database.factgrid.de
+  sparql: "#defaultView:BarChart\nSELECT ?item ?country ?decade  (COUNT(?item) as\
+    \ ?production) ?countryLabel\nWITH\n{\n    SELECT ?item ?decade ?place\n    WHERE\n\
+    \    {\n          ?item wdt:P2 wd:Q394362;\n                wdt:P243 wd:Q172203;\n\
+    \                wdt:P222 ?date;\n                wdt:P241 ?place .          \
+    \  \n          BIND(YEAR(?date) AS ?year)\n          BIND(STR(xsd:integer(?year/10)*10)\
+    \ as ?decade)\n    }\n         GROUP BY  ?item ?decade ?place\n} AS %results\n\
+    WHERE\n{\n    INCLUDE %results.\n     ?place wdt:P297 ?country .\n     ?country\
+    \ wdt:P2 wd:Q21925 .\n          \n    SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". }\n}\nGROUP BY ?decade ?country ?countryLabel\
+    \ ?item"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Bar chart of books on Mesmerism Country
+  description: ''
+- name: Area chart of a books on Mesmerism by language
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: area-chart-of-a-books-on-mesmerism-by-language--examples@database.factgrid.de
+  sparql: "#defaultView:AreaChart\nSELECT ?item ?country ?decade  (COUNT(?item) as\
+    \ ?production) ?countryLabel\nWITH\n{\n    SELECT ?item ?decade ?place\n    WHERE\n\
+    \    {\n          ?item wdt:P2 wd:Q394362;\n                wdt:P243 wd:Q172203;\n\
+    \                wdt:P222 ?date;\n                wdt:P241 ?place .          \
+    \  \n          BIND(YEAR(?date) AS ?year)\n          BIND(STR(ROUND(?year/10)*10)\
+    \ as ?decade)\n    }\n         GROUP BY  ?item ?decade ?place\n} AS %results\n\
+    WHERE\n{\n    INCLUDE %results.\n     ?place wdt:P297 ?country .\n     ?country\
+    \ wdt:P2 wd:Q21925 .\n          \n    SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". }\n}\nGROUP BY ?decade ?country ?countryLabel\
+    \ ?item"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Area chart of a books on Mesmerism by language
+  description: ''
+- name: The members of Frankfurt's Union-Lodge, branches of occupation, bubble chart
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-members-of-frankfurt-s-union-lodge-branches-of-occupation-bubble-chart--examples@database.factgrid.de
+  sparql: "#defaultView:BubbleChart\nSELECT ?SectorLabel (count(distinct(?A)) as ?count)\
+    \ WHERE {\n  \n  SELECT ?A ?ALabel ?ADescription ?family_nameLabel ?Entry ?BnF_ID\
+    \ ?Date_of_birth ?Sector ?SectorLabel WHERE {\n    SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"en\". }\n    ?A wdt:P91 wd:Q11161.\n    ?A wdt:P165 ?Occupation.\
+    \ \n    ?Occupation wdt:P626 ?Sector.\n}\n  \n  } group by ?SectorLabel"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: The members of Frankfurt's Union-Lodge, branches of occupation, bubble chart
+  description: ''
+- name: Followers of the "French Prophets", gender ratio, bar chart
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: followers-of-the-french-prophets-gender-ratio-bar-chart--examples@database.factgrid.de
+  sparql: "#defaultView:BarChart\nSELECT ?GenderLabel (count(distinct(?A)) as ?count)\
+    \ WHERE {\n  \n  SELECT ?A ?ALabel ?ADescription ?family_nameLabel ?Entry ?BnF_ID\
+    \ ?Date_of_birth ?Gender ?GenderLabel WHERE {\n    SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"en\". }\n    ?A wdt:P300 wd:Q255080.\n    ?A wdt:P154 ?Gender.\
+    \ \n}\n  \n  } group by ?GenderLabel"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Followers of the "French Prophets", gender ratio, bar chart
+  description: ''
+- name: Adherents of the French Prophets and their religious affiliation
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: adherents-of-the-french-prophets-and-their-religious-affiliation--examples@database.factgrid.de
+  sparql: "#defaultView:BubbleChart\nSELECT ?ReligionLabel (count(distinct(?A)) as\
+    \ ?count) WHERE {\n  \n  SELECT ?A ?ALabel ?ADescription ?family_nameLabel ?Entry\
+    \ ?BnF_ID ?Date_of_birth ?Religion ?ReligionLabel WHERE {\n    SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"en\". }\n    ?A wdt:P300 wd:Q255080.\n\
+    \    OPTIONAL { ?A (p:P300/pq:P49) ?Entry. }\n    OPTIONAL { ?A wdt:P247 ?family_name.\
+    \ }\n    ?A wdt:P172 ?Religion. \n}\n  \n  } group by ?ReligionLabel"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Adherents of the French Prophets and their religious affiliation
+  description: ''
+- name: Those with a FactGrid account - first languages
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: those-with-a-factgrid-account-first-languages--examples@database.factgrid.de
+  sparql: "#defaultView:BubbleChart\nSELECT ?SpracheLabel (count(distinct(?item))\
+    \ as ?count) WHERE {\n\nSELECT ?item ?itemLabel ?FamiliennameLabel ?itemDescription\
+    \ ?GeschlechtLabel ?SpracheLabel ?FactGrid_Benutzerseite ?Date WHERE {\n  SERVICE\
+    \ wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\". }\n\
+    \  OPTIONAL { ?item wdt:P163 ?FactGrid_Benutzerseite. }\n  OPTIONAL { ?item (p:P163/pq:P49)\
+    \ ?Date. }\n  OPTIONAL { ?item wdt:P154 ?Geschlecht. }\n  OPTIONAL { ?item wdt:P247\
+    \ ?Familienname. }\n  OPTIONAL { ?item wdt:P460 ?Sprache. }\n}\nORDER BY (?FamiliennameLabel)\n\
+    \  \n    } group by ?SpracheLabel"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Those with a FactGrid account - first languages
+  description: ''
+- name: The Illuminati membership statements The intricate thing is that this search
+    excludes the two 100% bubbles of Illuminati and Freemasons that are of course
+    given with every Illuminati membership.
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-illuminati-membership-statements-the-intricate-thing-is-that-this-search-excludes-the-two-100-bubbles-of-illuminati-and-freemasons-that-are-of-course-given-with-every-illuminati-membership--examples@database.factgrid.de
+  sparql: "#defaultView:BubbleChart\nSELECT ?MembershipLabel (count(distinct(?A))\
+    \ as ?count) WHERE {\n  \n  SELECT ?A ?ALabel ?ADescription ?family_nameLabel\
+    \ ?Entry ?BnF_ID ?Date_of_birth ?Membership ?MembershipLabel WHERE {\n    SERVICE\
+    \ wikibase:label { bd:serviceParam wikibase:language \"en\". }\n    ?A wdt:P91\
+    \ wd:Q10677.\n    OPTIONAL { ?A (p:P91/pq:P49) ?Entry. }\n    OPTIONAL { ?A wdt:P247\
+    \ ?family_name. }\n    ?A wdt:P91 ?Membership. \n    minus {\n      values ?Membership\
+    \ {\n        wd:Q10678 \n        wd:Q10677    \n                         }\n \
+    \   }\n}\n  \n  } group by ?MembershipLabel"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: The Illuminati membership statements The intricate thing is that this search
+    excludes the two 100% bubbles of Illuminati and Freemasons that are of course
+    given with every Illuminati membership.
+  description: ''
+- name: Age profile for the Strict Observance
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: age-profile-for-the-strict-observance--examples@database.factgrid.de
+  sparql: "#defaultView:LineChart\nSELECT ?age (COUNT(?people) AS ?count) #count the\
+    \ number of members for each age\nWHERE \n{ VALUES ?year { \"1780-00-00\"^^xsd:dateTime\
+    \ }\n  ?people wdt:P2 wd:Q7;\n        wdt:P91 wd:Q10679;\n        wdt:P77 ?dob;\n\
+    \        wdt:P38 ?dod .\n BIND(FLOOR((?year - ?dob)/365.2425) AS ?age) #divide\
+    \ the number of days between ?dob and ?year by the mean number of days in one\
+    \ year and round down the result\n\n  SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". } # le label viendra de préférence\
+    \ dans votre langue, et autrement en anglais\n}\nGROUP BY ?age"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Age profile for the Strict Observance
+  description: ''
+- name: Age profile for the Illuminati
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: age-profile-for-the-illuminati--examples@database.factgrid.de
+  sparql: "#defaultView:LineChart\nSELECT ?age (COUNT(?people) AS ?count) #count the\
+    \ number of members for each age\nWHERE \n{ VALUES ?year { \"1780-00-00\"^^xsd:dateTime\
+    \ }\n  ?people wdt:P2 wd:Q7;\n        wdt:P91 wd:Q10677;\n        wdt:P77 ?dob;\n\
+    \        wdt:P38 ?dod .\n BIND(FLOOR((?year - ?dob)/365.2425) AS ?age) #divide\
+    \ the number of days between ?dob and ?year by the mean number of days in one\
+    \ year and round down the result\n\n  SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". } # le label viendra de préférence\
+    \ dans votre langue, et autrement en anglais\n}\nGROUP BY ?age"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Age profile for the Illuminati
+  description: ''
+- name: How old was the person when he became a member of the Illuminati?
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: how-old-was-the-person-when-he-became-a-member-of-the-illuminati--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Person ?PersonLabel ?Datum ?GebDat ?age WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "de". }
+      ?Person wdt:P91 wd:Q10677;
+        wdt:P91 wd:Q10677;
+        p:P91 ?statement.
+      ?statement ps:P91 wd:Q10677.
+      OPTIONAL { ?statement pq:P49 ?Datum. }
+      OPTIONAL { ?Person wdt:P77 ?GebDat. }
+            BIND( year(?Datum) - year(?GebDat) - if(month(?Datum)<month(?GebDat) || (month(?Datum)=month(?GebDat) && day(?Datum)<day(?GebDat)),1,0) as ?age )
+            # calculate the age, precisely to the day (times and timezones ignored)
+    }
+    ORDER BY (?Datum)
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: How old was the person when he became a member of the Illuminati?
+  description: ''
+- name: J.J.C. Bode's Library (1793), profile by date of publication of the copies
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: j-j-c-bode-s-library-1793-profile-by-date-of-publication-of-the-copies--examples@database.factgrid.de
+  sparql: "#defaultView:LineChart\nSELECT ?date  (COUNT (DISTINCT ?a) AS ?count) \n\
+    WHERE {\n          ?a wdt:P2 wd:Q20;\n           wdt:P136 wd:Q400628;\n      \
+    \     wdt:P222 ?date .\n           FILTER ( YEAR(?date) > 1700 )\n}\n GROUP BY\
+    \ \n?date"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: J.J.C. Bode's Library (1793), profile by date of publication of the copies
+  description: ''
+- name: Bar chart of a historical book production by decade, script by Bruno Belhoste,
+    books on Mesmerism by language
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: bar-chart-of-a-historical-book-production-by-decade-script-by-bruno-belhoste-books-on-mesmerism-by-language--examples@database.factgrid.de
+  sparql: "#defaultView:BarChart\nSELECT ?item ?country ?decade  (COUNT(?item) as\
+    \ ?production) ?countryLabel\nWITH\n{\n    SELECT ?item ?decade ?place\n    WHERE\n\
+    \    {\n          ?item wdt:P2 wd:Q394362;\n                wdt:P243 wd:Q172203;\n\
+    \                wdt:P222 ?date;\n                wdt:P241 ?place .          \
+    \  \n          BIND(YEAR(?date) AS ?year)\n          BIND(STR(ROUND(?year/10)*10)\
+    \ as ?decade)\n    }\n         GROUP BY  ?item ?decade ?place\n} AS %results\n\
+    WHERE\n{\n    INCLUDE %results.\n     ?place wdt:P297 ?country .\n     ?country\
+    \ wdt:P2 wd:Q21925 .\n          \n    SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". }\n}\nGROUP BY ?decade ?country ?countryLabel\
+    \ ?item"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Bar chart of a historical book production by decade, script by Bruno Belhoste,
+    books on Mesmerism by language
+  description: ''
+- name: Bubble chart of books on animal magnetism in 1784-1785, pro, contra and indifferent;
+    indifferent replacing empty value
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: bubble-chart-of-books-on-animal-magnetism-in-1784-1785-pro-contra-and-indifferent-indifferent-replacing-empty-value--examples@database.factgrid.de
+  sparql: "#defaultView:BubbleChart\nSELECT ?positionLabel (COUNT(?item) AS ?count)\
+    \ \nWHERE \n{ ?item wdt:P2 wd:Q20;\n        wdt:P243 wd:Q172203;\n        wdt:P222\
+    \ ?date .\n OPTIONAL { ?item   p:P243[pq:P823 ?position] } .\n BIND(COALESCE(?positionLabel,\
+    \ \"Indifferent\") AS ?positionLabel)\n BIND(YEAR(?date) AS ?year) \n FILTER (?year\
+    \ >=1784 && ?year <= 1785 ) #les bornes temporelles (ici 1784 et 1785) peuvent\
+    \ être modifiées\n SERVICE wikibase:label { bd:serviceParam wikibase:language\
+    \ \"[AUTO_LANGUAGE],en\". } }\n GROUP BY ?positionLabel"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statistics
+  title: Bubble chart of books on animal magnetism in 1784-1785, pro, contra and indifferent;
+    indifferent replacing empty value
+  description: ''
+- name: List of publishers
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: list-of-publishers--examples@database.factgrid.de
+  sparql: |-
+    SELECT DISTINCT ?Verlag ?VerlagLabel ?Ortsans_ssig_inLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Verlag (wdt:P2/(wdt:P3*)) wd:Q21907;
+        wdt:P1098 wd:Q876306.
+      OPTIONAL { ?Verlag wdt:P83 ?Ortsans_ssig_in. }
+    }
+    ORDER BY (?Ortsans_ssig_inLabel)
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Prevent_double_listings
+  title: List of publishers
+  description: ''
+- name: all Members of "Theodor zum guten Rat" with their respective Wikidata numbers
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-members-of-theodor-zum-guten-rat-with-their-respective-wikidata-numbers--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?wikidata WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P91 wd:Q22423.
+      OPTIONAL { ?wikidata schema:about ?item ; schema:isPartOf <https://www.wikidata.org/> . }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Wikimedia_sources
+  title: all Members of "Theodor zum guten Rat" with their respective Wikidata numbers
+  description: ''
+- name: All places that have an article on the Ukrainian Wikipedia; link with the
+    respective uk.wp lemma
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-places-that-have-an-article-on-the-ukrainian-wikipedia-link-with-the-respective-uk-wp-lemma--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?place ?placeLabel ?link ?name WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?place wdt:P2 wd:Q8.
+      ?link schema:about ?place ; schema:isPartOf <https://uk.wikipedia.org/>;
+            schema:name ?name .
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Wikimedia_sources
+  title: All places that have an article on the Ukrainian Wikipedia; link with the
+    respective uk.wp lemma
+  description: ''
+- name: All items with a Wikidata equivalent, without humans and localities
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-items-with-a-wikidata-equivalent-without-humans-and-localities--examples@database.factgrid.de
+  sparql: "SELECT ?item ?itemLabel ?link ?is ?isLabel WHERE {\n  SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\". }\n  ?link schema:about\
+    \ ?item;\n    schema:isPartOf <https://www.wikidata.org/>.\n  OPTIONAL { ?item\
+    \ wdt:P2 ?is. }\n      minus {\n      values ?is {\n        wd:Q7 \n        wd:Q8\
+    \    \n                         } }\n  \n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Wikimedia_sources
+  title: All items with a Wikidata equivalent, without humans and localities
+  description: ''
+- name: Member of the Illuminati, state the primary document reference that we have
+    for this statement
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: member-of-the-illuminati-state-the-primary-document-reference-that-we-have-for-this-statement--examples@database.factgrid.de
+  sparql: |-
+    #Content of a reference for a specific statement
+    # See also the SPARQL manual
+    # https://en.wikibooks.org/wiki/SPARQL/WIKIDATA_Qualifiers,_References_and_Ranks
+    # In this example we look for statements which assign a specific value (Q38779)
+    # to the property P91 and then look for references of that property, specifically
+    # the string associated to P51 for the reference. May actually bring up references
+    # for other P1343 statements; uses the shortened expression syntax with brackets.
+    SELECT ?item ?itemLabel ?reference ?referenceLabel WHERE {
+      ?item p:P91 ?pNode.
+      ?pNode ps:P91 wd:Q10677;
+        prov:wasDerivedFrom ?references.
+      ?references pr:P51 ?reference.
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statements_with_sources
+  title: Member of the Illuminati, state the primary document reference that we have
+    for this statement
+  description: ''
+- name: inherited sums of money, Lübeck late Middle Ages
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: inherited-sums-of-money-lübeck-late-middle-ages--examples@database.factgrid.de
+  sparql: "#Alle Testamente der Lübecker Bürger mit den jeweiligen Erbnehmern\nSELECT\
+    \ ?item ?itemLabel ?receiver ?receiverLabel ?monetaryvalue ?unitLabel\nWHERE \n\
+    {\n  ?item wdt:P131  wd:Q452393.\n  ?item wdt:P417 ?receiver\nOPTIONAL { ?receiver\
+    \ pq:P73 ?Erbe_Notiz. }\nOPTIONAL { ?item p:P417 [ ps:P417 ?receiver; pq:P545\
+    \ ?monetaryvalue ;  pqv:P545 ?monetaryunit ] . ?monetaryunit wikibase:quantityUnit\
+    \ ?unit }\n\n  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],de\"\
+    . } \n}\n\nORDER BY ?erbnehmerLabel\nLIMIT 30"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statements_with_unit_information
+  title: inherited sums of money, Lübeck late Middle Ages
+  description: ''
+- name: get the silver-equivalent for a computation in Reichsthaler
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: get-the-silver-equivalent-for-a-computation-in-reichsthaler--examples@database.factgrid.de
+  sparql: "SELECT ?Mensch ?MenschLabel ?Adresse ?AdresseLabel ?Geokoordinaten ?Miete\
+    \ ?unitLabel ?Gramm_Silber ?Gramm_SilberGegenwert WHERE {\n  SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE], en\". }\n  \n  ?Mensch\
+    \ wdt:P2 wd:Q7;\n    wdt:P83 wd:Q10408;\n    wdt:P165 wd:Q38388.\n  \n  OPTIONAL\
+    \ { ?Mensch wdt:P208 ?Adresse. }\n  OPTIONAL { ?Adresse wdt:P48 ?Geokoordinaten.\
+    \ }\n  \n  OPTIONAL { \n    ?Mensch p:P208 [ ps:P208 ?Adresse; pq:P943 ?Miete\
+    \ ;  pqv:P943 ?monetaryunit ] . \n    ?monetaryunit wikibase:quantityUnit ?unit.\
+    \ \n    ?unit wdt:P680 ?Gramm_Silber. \n    BIND (?Miete * ?Gramm_Silber AS ?Gramm_SilberGegenwert)\n\
+    \  }\n\n  ?Mensch wdt:P131 wd:Q469500.\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statements_with_unit_information
+  title: get the silver-equivalent for a computation in Reichsthaler
+  description: ''
+- name: Zahl der in einem bestimmten Vokabular integrierten Objekte samt Einheiten
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: zahl-der-in-einem-bestimmten-vokabular-integrierten-objekte-samt-einheiten--examples@database.factgrid.de
+  sparql: "SELECT ?temperature ?unitLabel WHERE {\n  wd:Q1190518 p:P613 ?statement\
+    \ . \n  ?statement psv:P613 ?valuenode.\n  ?valuenode wikibase:quantityAmount\
+    \ ?temperature.\n  ?valuenode wikibase:quantityUnit ?unit.\n  SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"en\". }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statements_with_unit_information
+  title: Zahl der in einem bestimmten Vokabular integrierten Objekte samt Einheiten
+  description: ''
+- name: Germany's election results with categorical information
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: germany-s-election-results-with-categorical-information--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Party ?PartyLabel ?Result ?unit ?unitLabel WHERE {
+      wd:Q1194835 wdt:P1304 ?Party;
+                  p:P1304 ?statement.
+      ?statement ps:P1304 ?Party.
+      OPTIONAL {
+        ?statement pqv:P108 [
+          wikibase:quantityAmount ?Result;
+          wikibase:quantityUnit ?unit
+        ].
+      }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Statements_with_unit_information
+  title: Germany's election results with categorical information
+  description: ''
+- name: 'The graduates of Gotha''s Gymnasium Illustre/Ernestinum: their fathers with
+    career information, their mothers and the fathers of the mothers (i.e. maternal
+    grandfathers) with the respective career information — the search is intricate
+    as it goes into related database objects and brings information located there
+    into the table.'
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-graduates-of-gotha-s-gymnasium-illustre-ernestinum-their-fathers-with-career-information-their-mothers-and-the-fathers-of-the-mothers-i-e-maternal-grandfathers-with-the-respective-career-information-the-search-is-intricate-as-it-goes-into-related-database-objects-and-brings-information-located-there-into-the-table--examples@database.factgrid.de
+  sparql: "SELECT ?item ?itemLabel ?itemDescription ?Vater ?VaterLabel ?Bildung_Vater\
+    \ ?Bildung_VaterLabel ?Beruf_Vater ?Beruf_VaterLabel ?Mutter ?MutterLabel ?Mutters_Vater\
+    \ ?Mutters_VaterLabel ?Bildung_Mutters_Vater ?Bildung_Mutters_VaterLabel ?Beruf_Mutters_Vater\
+    \ ?Beruf_Mutters_VaterLabel WHERE {\n  SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"de\". }\n  ?item wdt:P160 wd:Q23295;\n    wdt:P141 ?Vater.\n\
+    \  ?Vater wdt:P160 ?Bildung_Vater;\n    wdt:P165 ?Beruf_Vater.\n  OPTIONAL { ?item\
+    \ wdt:P142 ?Mutter.\n           ?Mutter wdt:P141 ?Mutters_Vater.\n           \
+    \       ?Mutters_Vater wdt:P160 ?Bildung_Mutters_Vater;\n                  wdt:P165\
+    \ ?Beruf_Mutters_Vater.\n                  \n           }\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Get_information_from_connected_items
+  title: 'The graduates of Gotha''s Gymnasium Illustre/Ernestinum: their fathers with
+    career information, their mothers and the fathers of the mothers (i.e. maternal
+    grandfathers) with the respective career information — the search is intricate
+    as it goes into related database objects and brings information located there
+    into the table.'
+  description: ''
+- name: All documents authored by J.C.C. Bode, locations and shelf-marks
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-documents-authored-by-j-c-c-bode-locations-and-shelf-marks--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?itemDescription ?date ?holdingLabel ?shelf_mark WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "de". }
+      ?item wdt:P2 wd:Q10671;
+            wdt:P21 wd:Q133.
+      ?item wdt:P329 ?holding.
+      OPTIONAL { ?item wdt:P106 ?date. }
+      OPTIONAL { ?item wdt:P30 ?old_shelf_mark. }
+      OPTIONAL { ?item (p:P329/pq:P10) ?shelf_mark. }
+      OPTIONAL { ?item (p:P329/pq:P30) ?old_shelf_mark. }
+    }
+    ORDER BY (?date)
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_specific_Qualifiers_on_a_Statement
+  title: All documents authored by J.C.C. Bode, locations and shelf-marks
+  description: ''
+- name: All Teachers with begin/ end/ date information
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-teachers-with-begin-end-date-information--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?itemDescription ?Teacher ?TeacherLabel ?begin ?end ?date WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P161 ?Teacher;
+        p:P161 ?statement.
+      ?statement ps:P161 ?Teacher.
+      OPTIONAL { ?statement pq:P49 ?begin . }
+      OPTIONAL { ?statement pq:P50 ?end . }
+      OPTIONAL { ?statement wdt:P106 ?date . }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_specific_Qualifiers_on_a_Statement
+  title: All Teachers with begin/ end/ date information
+  description: ''
+- name: Authors writing all kind of satires
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: authors-writing-all-kind-of-satires--examples@database.factgrid.de
+  sparql: "#author of satires\nSELECT DISTINCT ?item ?itemLabel ?satire ?satireLabel\n\
+    WHERE \n{ VALUES ?satire { wd:Q388481 }\n  ?item p:P165 [\n       pq:P122 ?satire\n\
+    \       ]\n  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . } \n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_specific_Qualifiers_on_a_Statement
+  title: Authors writing all kind of satires
+  description: ''
+- name: Authors writing satire and all its subclasses (you just add /wdt:P3* to pq:P122)
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: authors-writing-satire-and-all-its-subclasses-you-just-add-wdt-p3-to-pq-p122--examples@database.factgrid.de
+  sparql: "#all kind of satires\nSELECT DISTINCT ?item ?itemLabel ?satire ?satireLabel\n\
+    WHERE \n{ VALUES ?satire { wd:Q388481 }\n  ?item p:P165 [\n       ps:P165 wd:Q23190;\n\
+    \       pq:P122/wdt:P3* ?satire\n       ]\n  SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"[AUTO_LANGUAGE],en\". } \n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_specific_Qualifiers_on_a_Statement
+  title: Authors writing satire and all its subclasses (you just add /wdt:P3* to pq:P122)
+  description: ''
+- name: 'The people writing all kind of satires (not necessarily authors) (very simple:
+    remove ps:P165 wd:Q23190)'
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: the-people-writing-all-kind-of-satires-not-necessarily-authors-very-simple-remove-ps-p165-wd-q23190--examples@database.factgrid.de
+  sparql: "#all kind of satires (?item is any kind of people)\nSELECT DISTINCT ?item\
+    \ ?itemLabel ?satire ?satireLabel\nWHERE \n{ VALUES ?satire { wd:Q388481 }\n \
+    \ ?item ?p [\n       pq:P122/wdt:P3* ?satire\n       ]\n  SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\". } \n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_specific_Qualifiers_on_a_Statement
+  title: 'The people writing all kind of satires (not necessarily authors) (very simple:
+    remove ps:P165 wd:Q23190)'
+  description: ''
+- name: all the qualifiers for the people holding position at the pastorates of the
+    Duchy of Gotha-Anstalt useful when you want to delete a specific qualifier in
+    a batch of items (here the pastorates of the Duchy), because it is not possible
+    to simply delete qualifiers with Quickstatements. You need to delete the statement
+    with all its qualifiers and reinstall it without the qualifier you want to delete.
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-the-qualifiers-for-the-people-holding-position-at-the-pastorates-of-the-duchy-of-gotha-anstalt-useful-when-you-want-to-delete-a-specific-qualifier-in-a-batch-of-items-here-the-pastorates-of-the-duchy-because-it-is-not-possible-to-simply-delete-qualifiers-with-quickstatements-you-need-to-delete-the-statement-with-all-its-qualifiers-and-reinstall-it-without-the-qualifier-you-want-to-delete--examples@database.factgrid.de
+  sparql: "# query to get all the qualifiers for some items (here pastorates of the\
+    \ Duchy of Gotha -Saxony-Altenburg)\nSELECT ?pastorate ?pastorateLabel ?human\
+    \ ?humanLabel  ?property_qal ?property_qalLabel ?qal ?qalLabel \nWHERE \n{\n \
+    \ ?pastorate wdt:P2 wd:Q43362;   # ?item is a pastorate\n        wdt:P297 wd:Q40154;\
+    \     # territorial affiliation: Duchy of Gotha -Saxony-Altenburg\n        p:P299\
+    \ [ ps:P299    ?human;    ?p ?qal ] . # to get  the vlues for all the qualifiers\
+    \ of the statement ?item wdt:P208 ?address .\n        ?property_qal wikibase:qualifier\
+    \ ?p.  #to get all the qualifiers of the statement ?item wdt:P208 ?address  \n\
+    \  SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\"\
+    . } \n}\nORDER BY ?itemLabel"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_all_the_Qualifiers_on_Statements_with_the_same_property
+  title: all the qualifiers for the people holding position at the pastorates of the
+    Duchy of Gotha-Anstalt useful when you want to delete a specific qualifier in
+    a batch of items (here the pastorates of the Duchy), because it is not possible
+    to simply delete qualifiers with Quickstatements. You need to delete the statement
+    with all its qualifiers and reinstall it without the qualifier you want to delete.
+  description: ''
+- name: how to rewrite a statement - query on all qualifiers and references 1
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: how-to-rewrite-a-statement-query-on-all-qualifiers-and-references-1--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?itemDescription ?Position ?PostionLabel ?property ?object WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P164 ?Position;
+        p:P164 ?statement.
+      ?statement ps:P164 ?Position.
+      OPTIONAL { ?statement ?property ?object . }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_all_the_Qualifiers_on_Statements_with_the_same_property
+  title: how to rewrite a statement - query on all qualifiers and references 1
+  description: ''
+- name: how to rewrite a statement - query on all qualifiers and references 2
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: how-to-rewrite-a-statement-query-on-all-qualifiers-and-references-2--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?itemDescription ?Position ?PostionLabel ?property ?object ?refNode ?refProperty ?refValue WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P164 ?Position;
+        p:P164 ?statement.
+      ?statement ps:P164 ?Position.
+      OPTIONAL { ?statement ?property ?object . }
+       OPTIONAL {
+        ?statement prov:wasDerivedFrom ?refNode .
+        ?refNode ?refProperty ?refValue .
+        FILTER(STRSTARTS(STR(?refProperty), STR(pr:)))  # keep only reference properties
+      }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_all_the_Qualifiers_on_Statements_with_the_same_property
+  title: how to rewrite a statement - query on all qualifiers and references 2
+  description: ''
+- name: All qualifiers (and how often used) on the P173 property
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-qualifiers-and-how-often-used-on-the-p173-property--examples@database.factgrid.de
+  sparql: "SELECT ?qualifier ?qualifierLabel (COUNT(DISTINCT ?statement) AS ?times)\
+    \ WHERE {\n  ?item p:P173 ?statement .          # con P173\n  ?statement ?pq ?value\
+    \ .            \n  ?qualifier wikibase:qualifier ?pq . # qualifiers\n  SERVICE\
+    \ wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\". }\n\
+    }\nGROUP BY ?qualifier ?qualifierLabel\nORDER BY DESC(?timess)"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Search_for_all_the_Qualifiers_on_Statements_with_the_same_property
+  title: All qualifiers (and how often used) on the P173 property
+  description: ''
+- name: All Properties, Statements and their Qualifier-Properties and Qualifier-Statements/Values
+    for Heinrich August Ottocar Reichard. Can also be displayed as network-graph.
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-properties-statements-and-their-qualifier-properties-and-qualifier-statements-values-for-heinrich-august-ottocar-reichard-can-also-be-displayed-as-network-graph--examples@database.factgrid.de
+  sparql: "SELECT ?wd ?wdLabel ?ps_ ?ps_Label ?wdpq ?wdpqLabel ?pq_ ?pq_Label {\n\
+    \  VALUES (?person) {(wd:Q914)}\n  \n  ?person ?p ?statement .\n  ?statement ?ps\
+    \ ?ps_ .\n  \n  ?wd wikibase:claim ?p.\n  ?wd wikibase:statementProperty ?ps.\n\
+    \  \n  OPTIONAL {\n  ?statement ?pq ?pq_ .\n  ?wdpq wikibase:qualifier ?pq .\n\
+    \  }\n  \n  SERVICE wikibase:label { bd:serviceParam wikibase:language \"en\"\
+    \ }\n} ORDER BY ?wd ?statement ?ps_"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#List_all_Properties.2C_Statements_and_their_Qualifier-Properties_and_Qualifier-Statements.2FValues
+  title: All Properties, Statements and their Qualifier-Properties and Qualifier-Statements/Values
+    for Heinrich August Ottocar Reichard. Can also be displayed as network-graph.
+  description: ''
+- name: all the lodges of Saint Domingue/Haiti the intricate part is, that the lodges
+    only have information on places, the places have information on the territorial
+    affiliation - we ask for Q176240 (Haiti) as the must have value. The bracket can
+    also have more countries.
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-the-lodges-of-saint-domingue-haiti-the-intricate-part-is-that-the-lodges-only-have-information-on-places-the-places-have-information-on-the-territorial-affiliation-we-ask-for-q176240-haiti-as-the-must-have-value-the-bracket-can-also-have-more-countries--examples@database.factgrid.de
+  sparql: |-
+    SELECT DISTINCT ?lodge ?lodgeLabel ?begin ?end ?geo
+    WHERE
+    {
+        VALUES ?territory {wd:Q176240}
+        ?lodge (wdt:P2/(wdt:P3*)) wd:Q272273 .
+        ?lodge wdt:P83 ?place .
+        ?place wdt:P297 ?territory .
+        Optional { ?lodge wdt:P49 ?begin }.
+        Optional { ?lodge wdt:P50 ?end }.
+        ?place wdt:P48 ?geo.
+        FILTER("1730-01-01"^^xsd:dateTime <= ?begin && ?begin < "1830-01-01"^^xsd:dateTime).
+        SERVICE wikibase:label { bd:serviceParam wikibase:language "en" }
+    }
+    ORDER BY ?begin
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#You_already_know_one_related_value
+  title: all the lodges of Saint Domingue/Haiti the intricate part is, that the lodges
+    only have information on places, the places have information on the territorial
+    affiliation - we ask for Q176240 (Haiti) as the must have value. The bracket can
+    also have more countries.
+  description: ''
+- name: All NFDI knowledge graphs with digests in German and English side by side
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-nfdi-knowledge-graphs-with-digests-in-german-and-english-side-by-side--examples@database.factgrid.de
+  sparql: "SELECT ?item ?itemLabel ?Organisational_contextLabel ?SoftwareLabel ?German\
+    \ ?English ?URL WHERE {\n  SERVICE wikibase:label { bd:serviceParam wikibase:language\
+    \ \"[AUTO_LANGUAGE],en\". }\n  ?item wdt:P2 wd:Q550371;\n    (wdt:P267/(wdt:P2*))\
+    \ wd:Q458503.\n  OPTIONAL { ?item wdt:P819 ?Software. }\n  OPTIONAL { ?item wdt:P267\
+    \ ?Organisational_context. }\n  OPTIONAL { ?item wdt:P887 ?URL. }\n  OPTIONAL\
+    \ { ?item wdt:P724 ?English.\n           FILTER(LANG(?English) = \"en\")\n   \
+    \        }\n  OPTIONAL { ?item wdt:P724 ?German.\n           FILTER(LANG(?German)\
+    \ = \"de\")\n           }\n  \n  \n  }\nORDER BY (?Organisational_contextLabel)"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Monolingual_text
+  title: All NFDI knowledge graphs with digests in German and English side by side
+  description: ''
+- name: family ties, using subproperties of P703
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: family-ties-using-subproperties-of-p703--examples@database.factgrid.de
+  sparql: "SELECT DISTINCT ?item ?itemLabel ?wiag ?value ?valueLabel ?propertyLabel\
+    \ ?kinship ?kinshipLabel ?property \nWHERE\n{\n ?property wdt:P450* wd:P703 .\n\
+    \  ?item wdt:P601 ?wiag.\n  ?item ?predicate ?stat . \n  ?stat ?predicate2 ?value\
+    \ .\n  ?property wikibase:claim ?predicate .\n  ?property wikibase:statementProperty\
+    \ ?predicate2 .\n  OPTIONAL {?stat pq:P820 ?kinship.}\n  SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\". } \n} order by ?item\
+    \ ?value"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Subproperties
+  title: family ties, using subproperties of P703
+  description: ''
+- name: All the items that lack a P2 (instance of) statement (2732 on 26 April 2023)
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-the-items-that-lack-a-p2-instance-of-statement-2732-on-26-april-2023--examples@database.factgrid.de
+  sparql: "SELECT DISTINCT ?item ?itemLabel\nWHERE { \n  ?item rdfs:label ?itemLabel;\
+    \       \n \n FILTER NOT EXISTS { ?item wdt:P2 [] }.\n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Missing_Statements
+  title: All the items that lack a P2 (instance of) statement (2732 on 26 April 2023)
+  description: ''
+- name: All the titles of a specific project, that lack a P66 statement
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-the-titles-of-a-specific-project-that-lack-a-p66-statement--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?item wdt:P131 wd:Q465031.
+      FILTER NOT EXISTS { ?item wdt:P66 ?val }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Missing_Statements
+  title: All the titles of a specific project, that lack a P66 statement
+  description: ''
+- name: All people who do not have a GND number but who receive mail from a person
+    with such a number
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-people-who-do-not-have-a-gnd-number-but-who-receive-mail-from-a-person-with-such-a-number--examples@database.factgrid.de
+  sparql: "SELECT ?Document ?DocumentLabel ?Author ?AuthorLabel ?GND ?GND2 ?Recipient\
+    \ ?RecipientLabel WHERE {\n  SERVICE wikibase:label { bd:serviceParam wikibase:language\
+    \ \"[AUTO_LANGUAGE],en\". }\n  ?Document wdt:P2 wd:Q10671.\n  ?Document wdt:P21\
+    \ ?Author.\n          ?Author wdt:P76 ?GND. \n    ?Document wdt:P28 ?Recipient.\n\
+    \      FILTER NOT EXISTS { ?Recipient wdt:P76 ?val }\n               \n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Missing_Statements
+  title: All people who do not have a GND number but who receive mail from a person
+    with such a number
+  description: ''
+- name: all types of non-literary genres that were not listed in Eckard Rolf's book
+    of 1993, with their present position in Rolf's systematisation
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-types-of-non-literary-genres-that-were-not-listed-in-eckard-rolf-s-book-of-1993-with-their-present-position-in-rolf-s-systematisation--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?itemDescription ?Rolf_class ?Rolf_classLabel ?next_levelLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "de". }
+      ?item (wdt:P2/(wdt:P3*)) wd:Q515351.
+      FILTER(NOT EXISTS { ?item wdt:P124 wd:Q514322. })
+      OPTIONAL { ?item wdt:P894 ?Rolf_class.
+               ?Rolf_class wdt:P894 ?next_level }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Missing_Statements
+  title: all types of non-literary genres that were not listed in Eckard Rolf's book
+    of 1993, with their present position in Rolf's systematisation
+  description: ''
+- name: all family names that are not used (with Wikidata references)
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-family-names-that-are-not-used-with-wikidata-references--examples@database.factgrid.de
+  sparql: "#Family name with no linked pages\nSELECT ?item ?itemLabel ?link WHERE\
+    \ {\n  ?item wdt:P2 wd:Q24499.\n   FILTER ( NOT EXISTS {   ?item ^wdt:P247 ?u\
+    \ . ?u wdt:P2 wd:Q7 . })\n   FILTER ( NOT EXISTS {   ?item ^wdt:P247 ?u . ?u wdt:P2\
+    \ wd:Q8811 . })\n   FILTER ( NOT EXISTS { ?item ^wdt:P3 ?u } )\n  SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en\". } \n   OPTIONAL\
+    \ { ?link schema:about ?item ; schema:isPartOf <https://www.wikidata.org/> . }\n\
+    \n}\nORDER BY ?link"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Missing_connections
+  title: all family names that are not used (with Wikidata references)
+  description: ''
+- name: all people linked to the French city of Renne
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-people-linked-to-the-french-city-of-renne--examples@database.factgrid.de
+  sparql: |-
+    #title: Personnes liées à Rennes
+    SELECT DISTINCT ?personne ?personneLabel ?page WHERE {
+      ?personne ?prop wd:Q129672 ;
+            wdt:P2 wd:Q7 .
+      OPTIONAL { ?page schema:about ?personne ;
+                       schema:isPartOf <https://www.wikidata.org/> }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Wildcards
+  title: all people linked to the French city of Renne
+  description: ''
+- name: State all statements that are made on an item - the respective value has to
+    be set in line 3.
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: state-all-statements-that-are-made-on-an-item-the-respective-value-has-to-be-set-in-line-3--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?item ?itemLabel ?wdLabel ?ps_Label ?wdpq ?wdpqLabel ?pq_Label {
+      # Ausgangsitem festlegen
+      VALUES (?item) {(wd:Q95)}
+
+      # alle statement nodes abgreifen, siehe: https://en.wikibooks.org/wiki/SPARQL/WIKIDATA_Qualifiers,_References_and_Ranks
+      ?item ?p ?statement .
+      # object within statement node with ps, siehe: https://en.wikibooks.org/wiki/SPARQL/WIKIDATA_Qualifiers,_References_and_Ranks
+      ?statement ?ps ?ps_ .
+
+      # Property labels
+      ?wd wikibase:claim ?p.
+      ?wd wikibase:statementProperty ?ps.
+
+      # qualifiers mitnehmen
+      OPTIONAL {
+      ?statement ?pq ?pq_ .
+      ?wdpq wikibase:qualifier ?pq .
+      }
+
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en" }
+    } ORDER BY ?wd ?statement ?ps_
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#State_all_statements_that_are_made_on_an_item
+  title: State all statements that are made on an item - the respective value has
+    to be set in line 3.
+  description: ''
+- name: all FactGrid people born between 1700 and 1710 A Filter that selects a time
+    frame
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-factgrid-people-born-between-1700-and-1710-a-filter-that-selects-a-time-frame--examples@database.factgrid.de
+  sparql: "SELECT ?person ?personLabel ?dob\nWHERE\n{\n  ?person wdt:P2 wd:Q7;\n \
+    \         wdt:P77 ?dob.\n  FILTER(\"1700-01-01\"^^xsd:dateTime <= ?dob && ?dob\
+    \ < \"1710-01-01\"^^xsd:dateTime).\n  SERVICE wikibase:label { bd:serviceParam\
+    \ wikibase:language \"en\". } \n}"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Filters
+  title: all FactGrid people born between 1700 and 1710 A Filter that selects a time
+    frame
+  description: ''
+- name: All members of the strict Observance in Frankfurt's Prefecture A Filter that
+    selects an Item in a qualifying statement
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: all-members-of-the-strict-observance-in-frankfurt-s-prefecture-a-filter-that-selects-an-item-in-a-qualifying-statement--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Pers ?PersLabel ?Prefecture ?PrefectureLabel WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      ?Pers wdt:P91 wd:Q10679.
+        OPTIONAL { ?Pers (p:P91/pq:P419) ?Prefecture. }
+        FILTER(?Prefecture IN(wd:Q251652) ).
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Filters
+  title: All members of the strict Observance in Frankfurt's Prefecture A Filter that
+    selects an Item in a qualifying statement
+  description: ''
+- name: Get all item with "CSD" in its labels within the Remove NA Project
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: get-all-item-with-csd-in-its-labels-within-the-remove-na-project--examples@database.factgrid.de
+  sparql: |-
+    # Find all items containing "CSD" in the German label
+    SELECT DISTINCT ?item ?label WHERE {
+      ?item wdt:P131 wd:Q400012;
+        rdfs:label ?label.
+      FILTER((LANG(?label)) = "[AUTO_LANGUAGE]")
+      FILTER(CONTAINS(?label, "CSD"))
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Filter_based_on_strings
+  title: Get all item with "CSD" in its labels within the Remove NA Project
+  description: ''
+- name: create a map of all German localities that are called Naundorf
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: create-a-map-of-all-german-localities-that-are-called-naundorf--examples@database.factgrid.de
+  sparql: |-
+    #defaultView:Map
+    SELECT DISTINCT ?item ?label ?Coordinate_location WHERE {
+      ?item wdt:P2 wd:Q8;
+        wdt:P297 wd:Q140530;
+        rdfs:label ?label.
+      FILTER((LANG(?label)) = "[AUTO_LANGUAGE]")
+      FILTER(CONTAINS(?label, "Naundorf"))
+      OPTIONAL { ?item wdt:P48 ?Coordinate_location. }
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Filter_based_on_strings
+  title: create a map of all German localities that are called Naundorf
+  description: ''
+- name: Table with names of persons mentioned collected in the last cells
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: table-with-names-of-persons-mentioned-collected-in-the-last-cells--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?Nr ?Signatur ?item ?itemLabel ?Inhalt (YEAR(?von1) AS ?von) (YEAR(?bis1) AS ?bis) (GROUP_CONCAT(?PersonLabel; SEPARATOR = " • ") AS ?PersonLabels) WHERE {
+      ?item wdt:P329 wd:Q35000;
+            wdt:P2 wd:Q10672.
+       OPTIONAL { ?item wdt:P49 ?von1. }
+      OPTIONAL { ?item wdt:P50 ?bis1. }
+      OPTIONAL { ?item (p:P329/pq:P10) ?Signatur. }
+      OPTIONAL { ?item wdt:P499 ?Nr. }
+      OPTIONAL { ?item wdt:P724 ?Inhalt. }
+      OPTIONAL { ?item wdt:P33 ?Person. }
+      SERVICE wikibase:label {
+        bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en".
+        ?Person rdfs:label ?PersonLabel.
+        ?item rdfs:label ?itemLabel.
+      }
+    }
+    GROUP BY ?item ?itemLabel ?Nr ?Signatur ?Inhalt ?von1 ?bis1
+    ORDER BY ?Nr
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#GROUP_CONCAT_Bring_several_values_in_one_cell_.28to_avoid_the_repetition_of_lines.29
+  title: Table with names of persons mentioned collected in the last cells
+  description: ''
+- name: GROUP_CONCAT Bring several values in one cell (to avoid the repetition of
+    lines)
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: group-concat-bring-several-values-in-one-cell-to-avoid-the-repetition-of-lines--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?FactGrid_ToolLabel ?FactGrid_Tool ?FactGrid_ToolDescription ?URL ?Online_information ?DeveloperLabel ?Mail ?Digest ?Docker_Hub_repository ?MB_RAM (GROUP_CONCAT(?ProgLangLabel; SEPARATOR = " • ") AS ?ProgLangLabels) WHERE {
+      SERVICE wikibase:label {
+        bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en".
+        ?ProgLang rdfs:label ?ProgLangLabel.
+        ?FactGrid_Tool rdfs:label ?FactGrid_ToolLabel.
+        ?FactGrid_Tool schema:description ?FactGrid_ToolDescription.
+        ?Developer rdfs:label ?DeveloperLabel.
+      }
+
+      ?FactGrid_Tool wdt:P2 wd:Q1264570;
+        wdt:P560 wd:Q1264580.
+      OPTIONAL {
+        ?FactGrid_Tool wdt:P618 ?Developer.
+        ?Developer wdt:P722 ?Mail.
+      }
+      OPTIONAL { ?FactGrid_Tool wdt:P1319 ?ProgLang. }
+      OPTIONAL { ?FactGrid_Tool wdt:P724 ?Digest. }
+      OPTIONAL { ?FactGrid_Tool wdt:P156 ?URL. }
+      OPTIONAL { ?FactGrid_Tool wdt:P1320 ?Docker_Hub_repository. }
+      OPTIONAL { ?FactGrid_Tool wdt:P1322 ?MB_RAM. }
+      OPTIONAL { ?FactGrid_Tool wdt:P146 ?Online_information. }
+
+    }
+    GROUP BY ?FactGrid_Tool ?FactGrid_ToolLabel ?FactGrid_ToolDescription ?URL ?Developer ?DeveloperLabel ?Digest ?MB_RAM ?Docker_Hub_repository ?Mail ?Online_information
+    ORDER BY (?FactGrid_ToolLabel)
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#GROUP_CONCAT_Bring_several_values_in_one_cell_.28to_avoid_the_repetition_of_lines.29
+  title: GROUP_CONCAT Bring several values in one cell (to avoid the repetition of
+    lines)
+  description: ''
+- name: Get Factgrid IDs that don't have a Wikidata QID, but can be found in Wikidata
+    via its Factgrid ID
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: get-factgrid-ids-that-don-t-have-a-wikidata-qid-but-can-be-found-in-wikidata-via-its-factgrid-id--examples@database.factgrid.de
+  sparql: "#defaultView:Table\n\n  # Prefixes\n  PREFIX fg: <https://database.factgrid.de/entity/>\n\
+    \  PREFIX fgt: <https://database.factgrid.de/prop/direct/>\n  PREFIX wdt: <http://www.wikidata.org/prop/direct/>\n\
+    \  PREFIX wd: <http://www.wikidata.org/entity/>\n  PREFIX wikibase: <http://wikiba.se/ontology#>\n\
+    \  PREFIX bd: <http://www.bigdata.com/rdf#>\n  PREFIX schema: <http://schema.org/>\n\
+    \n  SELECT DISTINCT ?fg_item ?fg_itemLabel ?fg_item_as_string ?wd_item where {\n\
+    \n    # labels from Factgrid\n    SERVICE wikibase:label { bd:serviceParam wikibase:language\
+    \ \"[AUTO_LANGUAGE],en\". } \n    # maybe filter to prevent timeout\n    #?fg_item\
+    \ fgt:P131 fg:Q400012.\n    # get those Factgrid IDs that don't have a Wikidata\
+    \ QID\n    FILTER NOT EXISTS {\n      ?link schema:about ?fg_item .\n      ?link\
+    \ schema:isPartOf <https://www.wikidata.org/> . #Targeting Wikipedia language\
+    \ where subjects has no article.\n    }\n    # Convert Factgrid ID from IRI to\
+    \ string\n    BIND(REPLACE(STR(?fg_item), \"https://database.factgrid.de/entity/\"\
+    , \"\") as ?fg_item_as_string) \n    # get those Items from Wikidata that have\
+    \ that corresponding Factgrid ID\n    SERVICE <https://query.wikidata.org/sparql>\
+    \ {\n      ?wd_item wdt:P8168 ?fg_item_as_string\n    }\n  }"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries#Get_Factgrid_IDs_that_don.27t_have_a_Wikidata_QID.2C_but_can_be_found_in_Wikidata_via_its_Factgrid_ID
+  title: Get Factgrid IDs that don't have a Wikidata QID, but can be found in Wikidata
+    via its Factgrid ID
+  description: ''
+- name: Looking for a statement - give it with all the qualifying statements
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: looking-for-a-statement-give-it-with-all-the-qualifying-statements--examples@database.factgrid.de
+  sparql: |-
+    SELECT * WHERE {
+      ?s wdt:P2 wd:Q7.
+      ?s p:P266 ?st. # ?st is the the statement node
+      ?st ps:P266 ?o. # that simulates the predicate
+      ?st ?qualifier ?value. # this is an attribute (a qualifier)
+    }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: Looking for a statement - give it with all the qualifying statements
+  description: ''
+- name: Get all properties of an item
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: get-all-properties-of-an-item--examples@database.factgrid.de
+  sparql: |-
+    SELECT ?p ?o WHERE {
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+      wd:Q406029 ?p ?o
+     }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: Get all properties of an item
+  description: ''
+- name: count statements per item within a certain project
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: count-statements-per-item-within-a-certain-project--examples@database.factgrid.de
+  sparql: |-
+    SELECT DISTINCT ?item ?itemLabel ?statementcount WHERE {
+       SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+       # change property item relation
+       ?item wdt:P131 wd:Q400012 .
+       ?item wikibase:statements ?statementcount.
+     }
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: count statements per item within a certain project
+  description: ''
+- name: Get popular items
+  namespace: examples
+  domain: database.factgrid.de
+  query_id: get-popular-items--examples@database.factgrid.de
+  sparql: "SELECT ?item ?itemLabel ?outcoming ?sitelinks ?incoming {\n     ?item wdt:P2\
+    \ wd:Q11211.\n     ?item wikibase:statements ?outcoming .\n     ?item wikibase:sitelinks\
+    \ ?sitelinks .\n        {\n        SELECT (count(?s) AS ?incoming) ?item WHERE\
+    \ {\n            ?item wdt:P2 wd:Q11211.\n            ?s ?p ?item .\n        \
+    \    [] wikibase:directClaim ?p \n        } GROUP BY ?item\n  }\n   SERVICE wikibase:label\
+    \ { bd:serviceParam wikibase:language \"en\" . }.  \n } ORDER BY DESC (?incoming)"
+  url: https://database.factgrid.de/wiki/FactGrid:Sample_queries
+  title: Get popular items
+  description: ''

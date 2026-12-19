@@ -2,16 +2,17 @@
 Harvest the example queries of the sources in data/sources.yaml with snapquery
 """
 
+import json
 import logging
 import re
 from collections import Counter
 from functools import partial
-from typing import Callable, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Union
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
 import requests
 import yaml
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from snapquery.snapquery_core import NamedQuery, NamedQuerySet
 from snapquery.wd_page_query_extractor import WikidataQueryExtractor
 
@@ -26,6 +27,13 @@ SECTION_HEADINGS = HEADINGS[1:]
 LINK_ITEMS = ["li", "dd", "td", "figcaption", "p"]
 URL = re.compile(r"https?://\S+")
 MAX_REDIRECTS = 5
+
+
+class HarvestError(Exception):
+    """
+    a source that could not be harvested completely: the harvest writes
+    nothing for it and ends with exit code 1
+    """
 
 
 def load_sources(path: str = "data/sources.yaml") -> List[dict]:
@@ -58,32 +66,108 @@ def fetch(url: str) -> str:
     return response.text
 
 
-def harvest_html(source: dict, html: Optional[str] = None) -> NamedQuerySet:
+def source_pages(source: dict) -> List[dict]:
     """
-    extract the example queries of an HTML page: every pre or textarea
-    element holding a SPARQL query, named by the heading above it and
-    numbered where several queries share a heading
+    get the pages of a source: the entries of its pages list, each a URL or
+    a record with url and sections, or else its url alone
+
+    A br element in a block is a line break, as a browser shows it
+    (Docusaurus ends each code line with one). Zero-width spaces in a
+    heading, such as the text of a Docusaurus anchor link, are dropped.
 
     Args:
         source: the source record
-        html: the page content, fetched from the source url when None
+
+    Returns:
+        the page records, each with a url and optionally sections
+    """
+    pages = source.get("pages", [source["url"]])
+    page_records = [page if isinstance(page, dict) else {"url": page} for page in pages]
+    return page_records
+
+
+def in_sections(block: Tag, sections: List[str]) -> bool:
+    """
+    check whether a block lies in one of the given sections of its page:
+    below a heading with one of the given ids, directly or under one of its
+    subheadings
+
+    Args:
+        block: the pre or textarea element
+        sections: the ids of the section headings
+
+    Returns:
+        True if the block lies in one of the sections
+    """
+    level = len(HEADINGS) + 1
+    heading = block.find_previous(HEADINGS)
+    while heading is not None:
+        heading_level = HEADINGS.index(heading.name) + 1
+        if heading_level < level:
+            if heading.get("id") in sections:
+                return True
+            level = heading_level
+        heading = heading.find_previous(HEADINGS)
+    return False
+
+
+def harvest_html(source: dict, html: Optional[Union[str, Dict[str, str]]] = None) -> NamedQuerySet:
+    """
+    extract the example queries of the HTML pages of a source: every pre or
+    textarea element holding a SPARQL query, only in the sections a page
+    lists where it lists any, named by the heading above it and numbered
+    where several queries of the set share a heading
+
+    A br element in a block is a line break, as a browser shows it
+    (Docusaurus ends each code line with one). Zero-width spaces in a
+    heading, such as the text of a Docusaurus anchor link, are dropped.
+
+    Args:
+        source: the source record
+        html: the content of the source url, or the content of each page by
+            its url; a page without content is fetched from its url
 
     Returns:
         the snapquery named query set
+
+    Raises:
+        ValueError: if a listed section id is not on its page, or a page yields no query
     """
-    if html is None:
-        html = fetch(source["url"])
-    soup = BeautifulSoup(html, "html.parser")
-    blocks = [block for block in soup.find_all(["pre", "textarea"]) if SPARQL.search(block.get_text())]
-    headings = [block.find_previous(HEADINGS) for block in blocks]
-    titles = [" ".join(heading.get_text().split()) if heading else source["name"] for heading in headings]
+    if isinstance(html, str):
+        html = {source["url"]: html}
+    found = []
+    problems = []
+    for page in source_pages(source):
+        content = (html or {}).get(page["url"])
+        if content is None:
+            response = requests.get(page["url"], headers={"User-Agent": USER_AGENT}, timeout=30)
+            response.raise_for_status()
+            content = response.text
+        soup = BeautifulSoup(content, "html.parser")
+        for line_break in soup.select("pre br, textarea br"):
+            line_break.replace_with("\n")
+        for section in page.get("sections", []):
+            if soup.find(HEADINGS, id=section) is None:
+                problems.append(f"no heading with id {section} on {page['url']}")
+        page_found = len(found)
+        for block in soup.find_all(["pre", "textarea"]):
+            if SPARQL.search(block.get_text()) and ("sections" not in page or in_sections(block, page["sections"])):
+                found.append((page["url"], block, block.find_previous(HEADINGS)))
+        if len(found) == page_found:
+            problems.append(f"no query on {page['url']}")
+    if problems:
+        raise ValueError(f"{source['id']} {source['name']}: " + "; ".join(problems))
+    titles = [
+        " ".join(heading.get_text().replace("\u200b", "").split()) if heading else source["name"]
+        for _url, _block, heading in found
+    ]
     total = Counter(titles)
     seen = Counter()
     query_set = NamedQuerySet(domain=source["domain"], namespace=source["namespace"], target_graph_name=source["graph"])
-    for block, heading, title in zip(blocks, headings, titles):
+    for (page_url, block, heading), title in zip(found, titles):
         seen[title] += 1
         name = f"{title} {seen[title]}" if total[title] > 1 else title
-        url = source["url"]
+        url = page_url
         if heading is not None and heading.get("id"):
             url = f"{url}#{heading['id']}"
         query = NamedQuery(
@@ -102,19 +186,23 @@ def harvest_html(source: dict, html: Optional[str] = None) -> NamedQuerySet:
 def follow_short_link(url: str, hosts: List[str]) -> str:
     """
     follow the redirects of a short link while they stay on a short-link host,
-    without requesting the address they end at
+    without requesting the address they end at; asks for HTML, since some
+    persistent identifiers, such as nfdi4culture.de/go/, redirect only then
 
     Args:
         url: the short link
-        hosts: the short-link hosts, as listed in the source
+        hosts: the short_links entries of the source: a host, or a host and
+            path such as nfdi4culture.de/go/, which an address starts with
 
     Returns:
         the address the short link redirects to
     """
     for _ in range(MAX_REDIRECTS):
-        if urlsplit(url).netloc not in hosts:
+        parts = urlsplit(url)
+        if not (parts.netloc + parts.path).startswith(tuple(hosts)):
             break
-        response = requests.get(url, headers={"User-Agent": USER_AGENT}, allow_redirects=False, timeout=30)
+        headers = {"User-Agent": USER_AGENT, "Accept": "text/html"}
+        response = requests.get(url, headers=headers, allow_redirects=False, timeout=30)
         location = response.headers.get("Location")
         if not location:
             break
@@ -196,7 +284,8 @@ def harvest_links(
     found = []
     for link in soup.find_all("a", href=True):
         url = urljoin(source["url"], link["href"])
-        short = urlsplit(url).netloc in hosts
+        parts = urlsplit(url)
+        short = (parts.netloc + parts.path).startswith(tuple(hosts))
         if short:
             url = resolve(url)
         sparql = query_of_link(url)
@@ -266,13 +355,90 @@ def harvest_wikitext(source: dict, wikitext: Optional[str] = None) -> NamedQuery
     return query_set
 
 
-def harvest_source(source: dict, content: Optional[str] = None) -> NamedQuerySet:
+def json_value(record: Any, path: str) -> Any:
+    """
+    get a value of a JSON record by a dotted path
+
+    Args:
+        record: the parsed JSON
+        path: the keys separated by dots, e.g. attributes.title; empty for the record itself
+
+    Returns:
+        the value, None where a key is missing
+    """
+    value = record
+    for key in path.split(".") if path else []:
+        value = value.get(key) if isinstance(value, dict) else None
+    return value
+
+
+def harvest_json(source: dict, text: Optional[str] = None) -> NamedQuerySet:
+    """
+    extract the example queries of a JSON API, e.g. the one behind a
+    JavaScript page; the fields mapping of the source gives the dotted path of
+    the list of examples (items), of the number of examples the API has
+    (total, optional) and, within an example, of its title, description and
+    query text (sparql); like harvest_html, it skips a text that is no SPARQL
+    query, names an example without a title after the source and numbers
+    examples that share a title
+
+    Args:
+        source: the source record
+        text: the API response, fetched from the source url when None
+
+    Returns:
+        the snapquery named query set
+
+    Raises:
+        ValueError: if the response has no list of examples, or fewer than its total
+    """
+    if text is None:
+        response = requests.get(source["url"], headers={"User-Agent": USER_AGENT}, timeout=30)
+        response.raise_for_status()
+        text = response.text
+    fields = source["fields"]
+    document = json.loads(text)
+    items = json_value(document, fields.get("items", ""))
+    if not isinstance(items, list):
+        raise ValueError(f"{source['id']}: no list of examples at '{fields.get('items', '')}'")
+    if "total" in fields and json_value(document, fields["total"]) != len(items):
+        total = json_value(document, fields["total"])
+        raise ValueError(f"{source['id']}: {len(items)} of {total} examples in the response, ask for a larger page")
+    examples = []
+    for item in items:
+        sparql = json_value(item, fields["sparql"])
+        if not isinstance(sparql, str) or not SPARQL.search(sparql):
+            continue
+        title = json_value(item, fields["title"]) or source["name"]
+        description = json_value(item, fields["description"]) if "description" in fields else None
+        examples.append((title, description or "", sparql.strip()))
+    total = Counter(title for title, _, _ in examples)
+    seen = Counter()
+    query_set = NamedQuerySet(domain=source["domain"], namespace=source["namespace"], target_graph_name=source["graph"])
+    for title, description, sparql in examples:
+        seen[title] += 1
+        name = f"{title} {seen[title]}" if total[title] > 1 else title
+        query = NamedQuery(
+            domain=source["domain"],
+            namespace=source["namespace"],
+            name=name,
+            title=name,
+            description=description,
+            url=source.get("page", source["url"]),
+            sparql=sparql,
+        )
+        query_set.add(query)
+    return query_set
+
+
+def harvest_source(source: dict, content: Optional[Union[str, Dict[str, str]]] = None) -> NamedQuerySet:
     """
     extract the example queries of a source with the extractor for its format
 
     Args:
         source: the source record
-        content: the page content, fetched from the source url when None
+        content: the page content, or for an HTML source with several pages
+            the content of each page by its url; fetched when None
 
     Returns:
         the snapquery named query set
@@ -281,6 +447,13 @@ def harvest_source(source: dict, content: Optional[str] = None) -> NamedQuerySet
         query_set = harvest_wikitext(source, content)
     elif source.get("format") == "links":
         query_set = harvest_links(source, content)
+    elif source.get("format") == "json":
+        query_set = harvest_json(source, content)
+    elif source.get("format"):
+        # a source-specific function of custom.py (#14), which builds on this module
+        from kgi_example_queries import custom
+
+        query_set = getattr(custom, source["format"])(source, content)
     else:
         query_set = harvest_html(source, content)
     return query_set
@@ -298,7 +471,16 @@ def harvest() -> int:
         if source.get("format") == "pinned":
             print(f"{source['id']} {source['name']}: pinned, query set kept")
             continue
-        query_set = harvest_source(source)
+        try:
+            query_set = harvest_source(source)
+        except HarvestError as error:
+            print(f"{source['id']} {source['name']}: {error}, nothing written")
+            exit_code = 1
+            continue
+        except ValueError as error:
+            print(f"{error}, nothing written")
+            exit_code = 1
+            continue
         if len(query_set) == 0:
             print(f"{source['id']} {source['name']}: no queries found, nothing written")
             exit_code = 1
