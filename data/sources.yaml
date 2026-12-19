@@ -122,3 +122,4 @@ sources:
     graph: wikidata
     format: links
     url: https://raw.githubusercontent.com/foerstner-lab/InteractOA/main/templates/index.html
+    endpoint: https://query.wikidata.org/sparql
