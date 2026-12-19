@@ -24,3 +24,7 @@ no-endpoint:
     - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
     - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
     - federation--interop-monitor@kgi.services.base4nfdi.de
+full-export:
+  description: "exports a whole mapping on purpose, with no LIMIT: dblp answers with over 1 GB of JSON, which the check could not read (2026-12-19)"
+  queries:
+    - citations-2--examples@dblp.org
