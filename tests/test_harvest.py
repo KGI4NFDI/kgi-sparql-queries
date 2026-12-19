@@ -1,6 +1,7 @@
 import json
 import unittest
 from unittest import mock
+from urllib.parse import quote
 
 import yaml
 from snapquery.snapquery_core import NamedQuerySet
@@ -108,6 +109,17 @@ REDIRECTS = {
 
 LINK_SOURCE = dict(SOURCE, format="links", short_links=["short.example"])
 
+# the form of data.europa.eu's SPARQL page: each heading links to the query UI
+# with the query, a comment line in it, as the query parameter of the fragment,
+# and the same query follows as code in a table cell
+HEADING_QUERY = "SELECT ?d WHERE {\n?d a dcat:Dataset; #all datasets\ndct:title ?t }"
+HEADING_LINKS = f"""
+<h2>Sample SPARQL Queries</h2>
+<h3><a href="https://data.example.org/data/sparql?locale=en#query={quote(HEADING_QUERY, safe='')}&amp;endpoint=https%3A%2F%2Fdata.example.org%2Fsparql&amp;tabTitle=Query">Get all datasets with their titles</a></h3>
+<p>This query retrieves all datasets.</p>
+<table><tr><td><code>{HEADING_QUERY}</code></td></tr></table>
+"""
+
 
 class TestHarvest(unittest.TestCase):
     """
@@ -189,6 +201,16 @@ class TestHarvest(unittest.TestCase):
         self.assertEqual("https://example.org/doc", queries["Map of things"].url)
         self.assertEqual("https://example.org/doc#People", queries["Places by date"].url)
         self.assertEqual("places-by-date--example@example.org", queries["Places by date"].query_id)
+
+    def test_harvest_links_in_headings(self):
+        """
+        test that a query link in a heading is named by its text, that the
+        line break after a comment survives, and that the code block repeating
+        the query is not read
+        """
+        query_set = harvest_links(LINK_SOURCE, HEADING_LINKS)
+        self.assertEqual(["Get all datasets with their titles"], [query.name for query in query_set.queries])
+        self.assertEqual(HEADING_QUERY, query_set.queries[0].sparql)
 
     def test_harvest_links_format(self):
         """

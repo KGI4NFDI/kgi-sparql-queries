@@ -241,3 +241,11 @@ sources:
     graph: dblp
     url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
     endpoint: https://sparql.dblp.org/sparql
+  - id: KGR60
+    name: data.europa.eu
+    namespace: examples
+    domain: data.europa.eu
+    graph: data-europa-eu
+    format: links
+    url: https://data.europa.eu/en/about/sparql
+    endpoint: https://data.europa.eu/sparql
