@@ -35,6 +35,18 @@ form-prefix:
   description: "uses prefixes that the endpoint's query form adds and the endpoint itself rejects: B3Kat's dc and frbr"
   queries:
     - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
+whole-graph:
+  description: "asks for every triple; no endpoint answers it within the check's timeout"
+  queries:
+    - select-all-triples--examples@portal.mardi4nfdi.de
+class-mismatch:
+  description: "the published query asks for a class the data does not use: MaRDI's MathModDB types its values formula or quantity, not mathematical expression (Q6481152)"
+  queries:
+    - find-all-roles-of-expressions-sorted-by-usage-frequency--examples@portal.mardi4nfdi.de
+no-matching-data:
+  description: "the published query's filters match nothing in the current data: no UnHide event is a seminar by Helmholtz AI about neural networks"
+  queries:
+    - list-all-seminars-since-2020-organized-by-helmholtz-ai-about-neural-networks--examples@unhide.helmholtz-metadaten.de
 outdated-model:
   description: "the published query asks for a data model the graph no longer uses: the Culture Knowledge Graph's partners query asks for organizations that are schema:memberOf a role, and none is"
   queries:
