@@ -35,3 +35,12 @@ form-prefix:
   description: "uses prefixes that the endpoint's query form adds and the endpoint itself rejects: B3Kat's dc and frbr"
   queries:
     - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
+example-without-data:
+  description: "the example item MaRDI's inventory filled in has no data for this query; MaRDI's own runs also got 0 rows, on Blazegraph and on QLever"
+  queries:
+    - template-workflow-4--sparql-inventory@portal.mardi4nfdi.de
+    - template-workflow-8--sparql-inventory@portal.mardi4nfdi.de
+heavy-reverse-lookup:
+  description: "finds every statement that points at the example item, about 10,000 for Q1025939, and rewrites each IRI as a string; Blazegraph needs more than the check's 60 s"
+  queries:
+    - module-mathmoddbhelpermethods-5--sparql-inventory@portal.mardi4nfdi.de
