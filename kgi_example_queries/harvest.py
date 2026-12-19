@@ -40,6 +40,10 @@ def source_pages(source: dict) -> List[dict]:
     get the pages of a source: the entries of its pages list, each a URL or
     a record with url and sections, or else its url alone
 
+    A br element in a block is a line break, as a browser shows it
+    (Docusaurus ends each code line with one). Zero-width spaces in a
+    heading, such as the text of a Docusaurus anchor link, are dropped.
+
     Args:
         source: the source record
 
@@ -83,6 +87,10 @@ def harvest_html(source: dict, html: Optional[Union[str, Dict[str, str]]] = None
     lists where it lists any, named by the heading above it and numbered
     where several queries of the set share a heading
 
+    A br element in a block is a line break, as a browser shows it
+    (Docusaurus ends each code line with one). Zero-width spaces in a
+    heading, such as the text of a Docusaurus anchor link, are dropped.
+
     Args:
         source: the source record
         html: the content of the source url, or the content of each page by
@@ -105,6 +113,8 @@ def harvest_html(source: dict, html: Optional[Union[str, Dict[str, str]]] = None
             response.raise_for_status()
             content = response.text
         soup = BeautifulSoup(content, "html.parser")
+        for line_break in soup.select("pre br, textarea br"):
+            line_break.replace_with("\n")
         for section in page.get("sections", []):
             if soup.find(HEADINGS, id=section) is None:
                 problems.append(f"no heading with id {section} on {page['url']}")
@@ -116,7 +126,10 @@ def harvest_html(source: dict, html: Optional[Union[str, Dict[str, str]]] = None
             problems.append(f"no query on {page['url']}")
     if problems:
         raise ValueError(f"{source['id']} {source['name']}: " + "; ".join(problems))
-    titles = [" ".join(heading.get_text().split()) if heading else source["name"] for _url, _block, heading in found]
+    titles = [
+        " ".join(heading.get_text().replace("\u200b", "").split()) if heading else source["name"]
+        for _url, _block, heading in found
+    ]
     total = Counter(titles)
     seen = Counter()
     query_set = NamedQuerySet(domain=source["domain"], namespace=source["namespace"], target_graph_name=source["graph"])
