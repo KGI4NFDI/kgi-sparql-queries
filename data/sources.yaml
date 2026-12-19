@@ -103,3 +103,10 @@ sources:
     graph: various
     format: pinned
     url: https://github.com/KGI4NFDI/kgi-interop-monitor/blob/3048a1a238f950bad29782c946a62d47c8d6c475/src/kgi_interop_monitor/resources/queries/federation.rq
+  - id: KGR40
+    name: Nomisma
+    namespace: examples
+    domain: nomisma.org
+    graph: nomisma
+    url: https://nomisma.org/documentation/sparql/
+    endpoint: https://nomisma.org/query
