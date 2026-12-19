@@ -48,7 +48,7 @@ blazegraph-named-subquery:
     - the-100-most-translated-concepts-in-the-lexeme-namespace--examples@wikidata.org
     - who-discovered-the-most-asteroids--examples@wikidata.org
 endpoint-prefix:
-  description: "prefix the endpoint predefines: wdsubgraph, tib, tibt, MBI's own wdt, the frbr of B3Kat's query form"
+  description: "prefix the endpoint or its query form predefines: wdsubgraph, tib, tibt, MBI's own wdt, B3Kat's frbr"
   queries:
     - authors-of-scientific-articles-by-occupation--examples@wikidata.org
     - birthdays-of-authors-in-the-wikidata-the-making-of-article-using-hint-to-avoid-timeout--examples@wikidata.org
