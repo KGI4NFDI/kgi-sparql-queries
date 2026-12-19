@@ -119,3 +119,14 @@ whole-graph-scan:
     - all-qualifiers-and-how-often-used-on-the-p173-property--examples@database.factgrid.de
     - all-the-items-that-lack-a-p2-instance-of-statement-2732-on-26-april-2023--examples@database.factgrid.de
     - get-popular-items--examples@database.factgrid.de
+robots-disallowed:
+  description: "the endpoint host's robots.txt disallows the check's request, so the check does not send the query: data.europa.eu disallows /sparql* and /*?query=* (checked 2026-12-19)"
+  queries:
+    - get-a-list-of-all-catalogues-on-data-europa-eu--examples@data.europa.eu
+    - show-all-datasets-distributions-and-data-service-of-the-former-eu-open-data-portal--examples@data.europa.eu
+    - datasets-their-publisher-and-keywords-in-the-environment-thematic-category--examples@data.europa.eu
+    - retrieve-datasets-for-which-a-eurovoc-term-is-defined--examples@data.europa.eu
+    - retrieve-dates-related-to-a-specific-dataset--examples@data.europa.eu
+    - find-dataset-distributions-of-a-specific-file-type--examples@data.europa.eu
+    - see-the-status-of-distributions-of-a-selected-dataset--examples@data.europa.eu
+    - publishers-by-catalogue--examples@data.europa.eu
