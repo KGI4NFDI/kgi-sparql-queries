@@ -72,14 +72,16 @@ heavy-reverse-lookup:
   queries:
     - module-mathmoddbhelpermethods-5--sparql-inventory@portal.mardi4nfdi.de
 federated-rate-limit:
-  description: "sends its rows through SERVICE to another endpoint, which refuses the source endpoint's calls with HTTP 429 Too Many Requests: Wikidata's for the MSE KG (2026-12-19)"
+  description: "sends its rows through SERVICE to another endpoint, which refuses the source endpoint's calls with HTTP 429 Too Many Requests: Wikidata's for the MSE KG, DBpedia's for the Linked Stage Graph (2026-12-19)"
   queries:
     - which-organizations-in-the-matwerk-kg-can-be-linked-to-wikidata-via-their-ror-id-and-what-are-their-city-acronym-and-country--matwerk@nfdi.fiz-karlsruhe.de
     - which-people-in-the-matwerk-kg-are-linked-to-wikidata-through-orcid-and-what-are-their-employers-and-countries--matwerk@nfdi.fiz-karlsruhe.de
+    - example-query-3-federated-query-via-dbpedia--examples@slod.fiz-karlsruhe.de
 federated-timeout:
-  description: "sends its rows through SERVICE to another endpoint and gets no full answer within the check's 60 s: atomRDF's for the MSE KG, on two tries (2026-12-19)"
+  description: "sends its rows through SERVICE to another endpoint and gets no full answer within the check's 60 s: atomRDF's for the MSE KG, on two tries, and Wikidata's for the Linked Stage Graph, whose page warns of this when Wikidata is busy (2026-12-19)"
   queries:
     - which-chemical-elements-are-studied-in-datasets-linked-to-atomrdf-simulations--matwerk@nfdi.fiz-karlsruhe.de
+    - example-query-2-federated-query-via-wikidata--examples@slod.fiz-karlsruhe.de
 data-not-loaded:
   description: "asks for data the endpoint does not hold: the MSE KG's pages describe Zenodo file graphs, but none of its 15 named graphs is one (2026-12-19)"
   queries:
