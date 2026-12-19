@@ -1,0 +1,125 @@
+domain: orkg.org
+namespace: examples
+target_graph_name: orkg
+queries:
+- name: ORKG Comparisons
+  namespace: examples
+  domain: orkg.org
+  query_id: orkg-comparisons--examples@orkg.org
+  sparql: "# ORKG Comparisons\nPREFIX orkgp: <http://orkg.org/orkg/predicate/>\nPREFIX\
+    \ orkgc: <http://orkg.org/orkg/class/>\nPREFIX orkgr: <http://orkg.org/orkg/resource/>\n\
+    \nSELECT ?comparisons\n        WHERE {\n            ?comparisons rdf:type orkgc:Comparison\
+    \ .    \n        }\nLIMIT 5"
+  url: https://orkg.org/sparql/
+  title: ORKG Comparisons
+  description: Get the list of comparisons
+- name: ORKG papers of the research field "Computer Sciences"
+  namespace: examples
+  domain: orkg.org
+  query_id: orkg-papers-of-the-research-field-computer-sciences--examples@orkg.org
+  sparql: "# ORKG papers of the research field \"Computer Sciences\"\n# Replace \"\
+    orkgr:R132\" for another research field \n\nPREFIX orkgr: <http://orkg.org/orkg/resource/>\n\
+    PREFIX orkgc: <http://orkg.org/orkg/class/>\nPREFIX orkgp: <http://orkg.org/orkg/predicate/>\n\
+    \nSELECT ?paper ?paper_title ?doi\n  WHERE {\n    ?paper rdf:type orkgc:Paper\
+    \ ;\n           rdfs:label ?paper_title ;\n           orkgp:P30 orkgr:R132 \n\
+    \    OPTIONAL { ?paper orkgp:P26 ?doi } .\n}\n\nLIMIT 5"
+  url: https://orkg.org/sparql/
+  title: ORKG papers of the research field "Computer Sciences"
+  description: Get the list of papers by specific research field
+- name: Metadata of a specific or all ORKG paper(s)
+  namespace: examples
+  domain: orkg.org
+  query_id: metadata-of-a-specific-or-all-orkg-paper-s--examples@orkg.org
+  sparql: "### Metadata of a specific or all ORKG paper(s)\nPREFIX orkgr: <http://orkg.org/orkg/resource/>\n\
+    PREFIX orkgc: <http://orkg.org/orkg/class/>\nPREFIX orkgp: <http://orkg.org/orkg/predicate/>\n\
+    \    \nSELECT ?paper ?paper_title \n       ?url ?author\n       ?venue ?venue_label\n\
+    \       ?doi ?publication_month ?publication_year\n       ?research_field ?research_field_label\n\
+    \       ?contribution\nWHERE {\n    # comment out the BINDing line to get the\
+    \ metadata of all papers.\n    BIND(orkgr:R141003 AS ?paper)\n    \n    ?paper\
+    \ rdf:type orkgc:Paper;\n           rdfs:label ?paper_title ;\n           orkgp:hasAuthors\
+    \ ?authors ;\n           orkgp:P30 ?research_field .\n    \n    ?research_field\
+    \ rdfs:label ?research_field_label .\n    \n    ?authors ?seq_n ?author .\n  \
+    \  \n    OPTIONAL { ?paper orkgp:P26 ?doi } .\n    OPTIONAL { ?paper orkgp:url\
+    \ ?url } .\n    OPTIONAL { ?paper orkgp:P28 ?publication_month } .\n    OPTIONAL\
+    \ { ?paper orkgp:P29 ?publication_year } .\n    OPTIONAL { ?paper orkgp:HAS_VENUE\
+    \ ?venue .\n               ?venue rdfs:label ?venue_label } .\n    OPTIONAL {\
+    \ ?paper orkgp:P31 ?contribution } .\n    FILTER(REGEX(STR(?seq_n), CONCAT(STR(rdf:),\
+    \ \"_\\\\d+\")))\n}\n\nLIMIT 25"
+  url: https://orkg.org/sparql/
+  title: Metadata of a specific or all ORKG paper(s)
+  description: Get a list of metadata for a specific ORKG paper. Comment out one line
+    and you will get them for all ORKG papers.
+- name: ORKG templates information
+  namespace: examples
+  domain: orkg.org
+  query_id: orkg-templates-information--examples@orkg.org
+  sparql: |-
+    ### ORKG templates information
+    PREFIX orkgc: <http://orkg.org/orkg/class/>
+    PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+
+    SELECT ?template ?templateLabel ?propertyShape
+           ?propertyShapePath ?propertyShapePathLabel
+           ?propertyShapeMinCount ?propertyShapeMaxCount
+           ?targetClass ?targetClassLabel ?templateOfPredicate
+           ?templateOfPredicateLabel ?templateOfResearchField ?templateOfResearchFieldLabel
+           ?templateOfResearchProblem ?templateOfResearchProblemLabel
+           ?templateLabelFormat ?closed
+    WHERE {
+        ?template rdf:type orkgc:NodeShape ;
+                  rdfs:label ?templateLabel ;
+                  <http://orkg.org/orkg/predicate/sh:property> ?propertyShape .
+
+        ?propertyShape <http://orkg.org/orkg/predicate/sh:path> ?propertyShapePath .
+        ?propertyShapePath rdfs:label ?propertyShapePathLabel .
+
+         OPTIONAL { ?propertyShape <http://orkg.org/orkg/predicate/sh:minCount> ?propertyShapeMinCount } .
+         OPTIONAL { ?propertyShape <http://orkg.org/orkg/predicate/sh:maxCount> ?propertyShapeMaxCount } .
+
+         OPTIONAL { ?template <http://orkg.org/orkg/predicate/sh:targetClass> ?targetClass .
+                    ?targetClass rdfs:label ?targetClassLabel } .
+
+         OPTIONAL { ?template orkgp:TemplateOfPredicate ?templateOfPredicate .
+                    ?templateOfPredicate  rdfs:label ?templateOfPredicateLabel } .
+
+         OPTIONAL { ?template orkgp:TemplateOfResearchField ?templateOfResearchField .
+                    ?templateOfResearchField rdfs:label ?templateOfResearchFieldLabel } .
+
+         OPTIONAL { ?template orkgp:TemplateOfResearchProblem ?templateOfResearchProblem .
+                    ?templateOfResearchProblem rdfs:label ?templateOfResearchProblemLabel } .
+
+         OPTIONAL { ?template orkgp:TemplateLabelFormat ?templateLabelFormat } .
+         OPTIONAL { ?template <http://orkg.org/orkg/predicate/sh:closed> ?closed } .
+    }
+
+    LIMIT 5
+  url: https://orkg.org/sparql/
+  title: ORKG templates information
+  description: Get the list of ORKG templates and their information
+- name: Extract an RDF SHACL shape of a template using SPARQL CONSTRUCT
+  namespace: examples
+  domain: orkg.org
+  query_id: extract-an-rdf-shacl-shape-of-a-template-using-sparql-construct--examples@orkg.org
+  sparql: "### Extract SHACL shape of a template using SPARQL CONSTRUCT\n### The following\
+    \ query select the template of the class C1007\nPREFIX sh: <http://www.w3.org/ns/shacl#>\n\
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    \nCONSTRUCT {\n  ?template a sh:NodeShape ;\n    rdfs:label ?templateLabel ;\n\
+    \    sh:property [\n      sh:path ?propertyShapePath ;\n      sh:minCount ?propertyShapeMinCount\
+    \ ;\n      sh:maxCount ?propertyShapeMaxCount ;\n      sh:class ?propertyShapeClass\
+    \ ;\n      sh:datatype ?propertyShapeDatatype ;\n    ] ;\n    sh:targetClass ?targetClass\
+    \ ;\n    sh:closed ?closed .\n  ?propertyShapePath rdfs:label ?propertyShapePathLabel\
+    \ .\n} WHERE {\n  ?template <http://orkg.org/orkg/predicate/sh:targetClass> <http://orkg.org/orkg/class/C1007>\
+    \ .\n  ?template rdf:type <http://orkg.org/orkg/class/NodeShape> ;\n         \
+    \   rdfs:label ?templateLabel ;\n            <http://orkg.org/orkg/predicate/sh:property>\
+    \ ?propertyShape .\n\n  ?propertyShape <http://orkg.org/orkg/predicate/sh:path>\
+    \ ?propertyShapePath .\n  ?propertyShapePath rdfs:label ?propertyShapePathLabel\
+    \ .\n  \n  OPTIONAL {\n    ?propertyShape <http://orkg.org/orkg/predicate/sh:minCount>\
+    \ ?propertyShapeMinCount .\n  }\n\n  OPTIONAL {\n    ?propertyShape <http://orkg.org/orkg/predicate/sh:maxCount>\
+    \ ?propertyShapeMaxCount .\n  }\n  \n  OPTIONAL {\n    ?propertyShape <http://orkg.org/orkg/predicate/sh:class>\
+    \ ?propertyShapeClass .\n  }\n  \n  OPTIONAL {\n    ?propertyShape <http://orkg.org/orkg/predicate/sh:datatype>\
+    \ ?propertyShapeDatatype .\n  }\n\n\n  OPTIONAL {\n    ?template <http://orkg.org/orkg/predicate/sh:targetClass>\
+    \ ?targetClass .\n  }\n\n  OPTIONAL {\n    ?template <http://orkg.org/orkg/predicate/sh:closed>\
+    \ ?closed .\n  }\n}"
+  url: https://orkg.org/sparql/
+  title: Extract an RDF SHACL shape of a template using SPARQL CONSTRUCT
+  description: ''
