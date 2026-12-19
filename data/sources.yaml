@@ -120,6 +120,7 @@ sources:
     format: json
     url: https://orkg.org/strapi/api/sparql-examples/?pagination[pageSize]=100
     page: https://orkg.org/sparql/
+    endpoint: https://orkg.org/triplestore
     fields:
       items: data
       title: title
