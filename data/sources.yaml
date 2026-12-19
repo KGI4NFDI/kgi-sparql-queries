@@ -1,6 +1,9 @@
 # where each knowledge graph publishes its example queries
 # a source is an HTML page with the queries in pre or textarea elements,
 # with format: wikitext a wiki page with the queries in SPARQL templates,
+# with format: json a JSON API, e.g. behind a JavaScript page given as page, whose fields map
+# the dotted paths of the list of examples (items), of their number (total, optional)
+# and of each example's title, description and sparql,
 # or with format: pinned a query set written by a script in scripts/ and kept by the harvest;
 # endpoint is the SPARQL endpoint the source publishes its queries for, from the KGI registry
 # (kgi-interop-monitor's snapshot), with the SPARQL path where the registry names a query UI
@@ -117,3 +120,18 @@ sources:
     graph: b3kat
     url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
     endpoint: https://lod.b3kat.de/sparql
+  - id: KGR43
+    name: Open Research Knowledge Graph
+    namespace: examples
+    domain: orkg.org
+    graph: orkg
+    format: json
+    url: https://orkg.org/strapi/api/sparql-examples/?pagination[pageSize]=100
+    page: https://orkg.org/sparql/
+    endpoint: https://orkg.org/triplestore
+    fields:
+      items: data
+      total: meta.pagination.total
+      title: title
+      description: description
+      sparql: content
