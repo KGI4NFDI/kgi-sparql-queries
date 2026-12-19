@@ -1,0 +1,97 @@
+domain: lod.b3kat.de
+namespace: b3kat
+target_graph_name: b3kat
+queries:
+- name: Suche nach Titeln zu einer SWD/GND-Nummer 1
+  namespace: b3kat
+  domain: lod.b3kat.de
+  query_id: suche-nach-titeln-zu-einer-swd-gnd-nummer-1--b3kat@lod.b3kat.de
+  sparql: |-
+    PREFIX  dct:<http://purl.org/dc/terms/>
+
+    SELECT * WHERE {
+        ?titleUri dct:subject <http://d-nb.info/gnd/7693644-2>
+        } LIMIT 50
+  url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
+  title: Suche nach Titeln zu einer SWD/GND-Nummer 1
+  description: ''
+- name: Suche nach Titeln zu einer SWD/GND-Nummer 2
+  namespace: b3kat
+  domain: lod.b3kat.de
+  query_id: suche-nach-titeln-zu-einer-swd-gnd-nummer-2--b3kat@lod.b3kat.de
+  sparql: |-
+    PREFIX  dct:<http://purl.org/dc/terms/>
+
+    SELECT * WHERE {
+        ?titleUri dct:subject <http://d-nb.info/gnd/4236472-3>
+        } LIMIT 50
+  url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
+  title: Suche nach Titeln zu einer SWD/GND-Nummer 2
+  description: ''
+- name: Suche nach Bibliotheken im B3Kat, die ein bestimmtes Medium besitzen 1
+  namespace: b3kat
+  domain: lod.b3kat.de
+  query_id: suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-1--b3kat@lod.b3kat.de
+  sparql: |-
+    PREFIX  frbr:<http://purl.org/vocab/frbr/core#>
+
+    SELECT ?bibUri WHERE {
+        <http://lod.b3kat.de/title/BV000023771> frbr:exemplar ?ExUri.
+        ?ExUri frbr:owner ?bibUri.
+    } LIMIT 50
+  url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
+  title: Suche nach Bibliotheken im B3Kat, die ein bestimmtes Medium besitzen 1
+  description: ''
+- name: Suche nach Bibliotheken im B3Kat, die ein bestimmtes Medium besitzen 2
+  namespace: b3kat
+  domain: lod.b3kat.de
+  query_id: suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
+  sparql: |-
+    SELECT ?bibUri WHERE {
+        ?titleUri dc:subject <http://d-nb.info/gnd/7693644-2> .
+        ?titleUri frbr:exemplar ?exemplarUri .
+        ?exemplarUri frbr:owner ?bibUri
+    } LIMIT 50
+  url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
+  title: Suche nach Bibliotheken im B3Kat, die ein bestimmtes Medium besitzen 2
+  description: ''
+- name: Suche nach Bibliotheken im B3Kat, die ein bestimmtes Medium besitzen 3
+  namespace: b3kat
+  domain: lod.b3kat.de
+  query_id: suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-3--b3kat@lod.b3kat.de
+  sparql: |-
+    PREFIX  dct:<http://purl.org/dc/terms/>
+    PREFIX  frbr:<http://purl.org/vocab/frbr/core#>
+    PREFIX  foaf:<http://xmlns.com/foaf/0.1/>
+
+    SELECT DISTINCT ?bibUri ?bibName WHERE {
+        ?titleUri dct:subject <http://d-nb.info/gnd/7693644-2> .
+        ?titleUri frbr:exemplar ?exemplarUri .
+        ?exemplarUri frbr:owner ?bibUri
+        OPTIONAL {
+            ?bibUri foaf:name ?bibName
+        }
+    } LIMIT 50
+  url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
+  title: Suche nach Bibliotheken im B3Kat, die ein bestimmtes Medium besitzen 3
+  description: ''
+- name: 'Das Kleingedruckte: Maximal 30 Sekunden pro Query'
+  namespace: b3kat
+  domain: lod.b3kat.de
+  query_id: das-kleingedruckte-maximal-30-sekunden-pro-query--b3kat@lod.b3kat.de
+  sparql: |-
+    PREFIX  dct:<http://purl.org/dc/terms/>
+    PREFIX  frbr:<http://purl.org/vocab/frbr/core#>
+    PREFIX  foaf:<http://xmlns.com/foaf/0.1/>
+
+    SELECT DISTINCT ?bibUri ?bibName WHERE {
+        ?titleUri dct:subject <http://d-nb.info/gnd/7693644-2> .
+        ?titleUri frbr:exemplar ?exemplarUri .
+        ?exemplarUri frbr:owner ?bibUri
+        OPTIONAL {
+            ?bibUri foaf:name ?bibName
+        }
+    } LIMIT 5 OFFSET 5
+  url: https://lod.b3kat.de/doc/dokumentation/b3kat-sparql-guide
+  title: 'Das Kleingedruckte: Maximal 30 Sekunden pro Query'
+  description: ''

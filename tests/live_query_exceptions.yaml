@@ -37,3 +37,14 @@ expired-certificate:
     - records-by-institution-affiliation--examples@kg.nfdi4bioimage.de
     - records-by-creator--examples@kg.nfdi4bioimage.de
     - number-of-images-per-omero-instance--examples@kg.nfdi4bioimage.de
+outdated-iri:
+  description: "the published query asks for an IRI form the data no longer uses: B3Kat's guide has http://d-nb.info/gnd/, its data https://dnb.info/gnd/"
+  queries:
+    - suche-nach-titeln-zu-einer-swd-gnd-nummer-1--b3kat@lod.b3kat.de
+    - suche-nach-titeln-zu-einer-swd-gnd-nummer-2--b3kat@lod.b3kat.de
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-3--b3kat@lod.b3kat.de
+    - das-kleingedruckte-maximal-30-sekunden-pro-query--b3kat@lod.b3kat.de
+form-prefix:
+  description: "uses prefixes that the endpoint's query form adds and the endpoint itself rejects: B3Kat's dc and frbr"
+  queries:
+    - suche-nach-bibliotheken-im-b3kat-die-ein-bestimmtes-medium-besitzen-2--b3kat@lod.b3kat.de
