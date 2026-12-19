@@ -11,7 +11,7 @@ individual knowledge graphs as
 - **Upstream**: [snapquery](https://github.com/WolfgangFahl/snapquery) - the
   named query and query set model come from there
 - **Sibling**: [kgi-interop-monitor](https://github.com/KGI4NFDI/kgi-interop-monitor) -
-  the registry snapshot and anything that queries an endpoint live there
+  the registry snapshot and the monitoring of endpoints live there
 - **Agent rules**: `Agent/Guido/BITPlan` on BITPlan's media wiki; the
   conventions this project follows are under [Conventions](#conventions)
 
@@ -34,7 +34,10 @@ parameterization, scheduled harvests - belongs in an issue first.
 
 ## Access
 
-The harvester only reads the web pages listed in `data/sources.yaml`.
+The harvester only reads the web pages listed in `data/sources.yaml`. The
+`live-queries` check (#40) sends only the example queries a pull request adds
+or changes, each to the endpoint its source names, one at a time, with a
+timeout.
 
 - Respect `robots.txt` and never work around bot challenges or other access
   controls; record the refusal and ask the owner instead.
@@ -70,6 +73,7 @@ query copied by hand states where, when and how it was copied.
 | `scripts/checkos` | check the project against BITPlan's open source conventions |
 | `scripts/docker` | build the image and run the harvest in it |
 | `kgi-queries harvest` | fetch the examples listed in `data/sources.yaml` |
+| `kgi-queries live --base <rev>` | send the queries added or changed since `<rev>` to their endpoint; the `live-queries` check |
 
 ## Project Structure
 
@@ -79,13 +83,17 @@ query copied by hand states where, when and how it was copied.
 | `kgi_example_queries/` | the harvester package |
 | `query-sets/<namespace>@<domain>.yaml` | generated: one snapquery named query set per knowledge graph |
 | `tests/known_invalid_queries.yaml` | the committed queries snapquery's SPARQL parser rejects, grouped by cause |
+| `tests/live_query_exceptions.yaml` | the queries the `live-queries` check lets fail on their endpoint, grouped by cause |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | issue (standard, bugfix, epic) and pull request templates, adapted from MaRDI4NFDI's; every issue states acceptance criteria and every pull request says which issue it closes |
 
 `query-sets/` is harvester output: change the manifest or the harvester, not
 the generated files.
 
 A query set change that brings in an invalid query fails the tests until the
-query is listed in `tests/known_invalid_queries.yaml` under its cause.
+query is listed in `tests/known_invalid_queries.yaml` under its cause. A
+query that a pull request adds or changes, and that errors or returns nothing
+on its endpoint, fails `live-queries` until it is listed in
+`tests/live_query_exceptions.yaml` under its cause.
 
 ## Conventions
 
