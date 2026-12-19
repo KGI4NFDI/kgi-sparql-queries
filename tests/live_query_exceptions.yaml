@@ -5,8 +5,10 @@ deliberate-error:
   queries:
     - b-malformed--checklist-ladder@kgi.services.base4nfdi.de
 placeholder:
-  description: "holds a placeholder to fill in before it runs: %%ENDPOINT%%, %%NAMESPACE%% or <URI>"
+  description: "holds a placeholder to fill in before it runs: %%ENDPOINT%%, %%NAMESPACE%% or <URI>, or [AUTO_LANGUAGE] in a FILTER, which only the Wikibase query UI fills in"
   queries:
+    - create-a-map-of-all-german-localities-that-are-called-naundorf--examples@database.factgrid.de
+    - get-all-item-with-csd-in-its-labels-within-the-remove-na-project--examples@database.factgrid.de
     - b-service-bound--checklist-ladder@kgi.services.base4nfdi.de
     - b-service-variable--checklist-ladder@kgi.services.base4nfdi.de
     - c-labelled-classes--checklist-ladder@kgi.services.base4nfdi.de
@@ -24,3 +26,21 @@ no-endpoint:
     - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
     - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
     - federation--interop-monitor@kgi.services.base4nfdi.de
+outdated-data-model:
+  description: "reads statements FactGrid now records another way or not at all, checked 2026-12-19: archives by P329 not P47, documents linked to Q2040 by P51 not P8, miniature painters as P165 Q165475, no P360 on Q220486"
+  queries:
+    - all-documents-of-a-file-listed-in-sequence-table--examples@database.factgrid.de
+    - all-documents-of-a-specific-archive-and-research-interest-by-date-table--examples@database.factgrid.de
+    - parisian-miniaturists-in-1834-with-clusters--examples@database.factgrid.de
+    - when-was-the-gregorian-calendar-introduced--examples@database.factgrid.de
+unbound-variable:
+  description: "filters on a variable that no pattern binds; the page comments out the line that would bind it"
+  queries:
+    - get-factgrid-ids-that-don-t-have-a-wikidata-qid-but-can-be-found-in-wikidata-via-its-factgrid-id--examples@database.factgrid.de
+whole-graph-scan:
+  description: "visits every item, statement or incoming link of a large part of the graph and gets no answer within the check's 60 s"
+  queries:
+    - all-items-with-a-wikidata-equivalent-without-humans-and-localities--examples@database.factgrid.de
+    - all-qualifiers-and-how-often-used-on-the-p173-property--examples@database.factgrid.de
+    - all-the-items-that-lack-a-p2-instance-of-statement-2732-on-26-april-2023--examples@database.factgrid.de
+    - get-popular-items--examples@database.factgrid.de
