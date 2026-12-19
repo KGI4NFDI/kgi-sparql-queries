@@ -135,6 +135,22 @@ sources:
       title: title
       description: description
       sparql: content
+  - id: KGR28
+    name: MaRDI portal
+    namespace: examples
+    domain: portal.mardi4nfdi.de
+    graph: mardi
+    format: wikitext
+    url: https://portal.mardi4nfdi.de/wiki/Project:Sample_queries
+    endpoint: https://query.portal.mardi4nfdi.de/sparql
+  - id: KGR68
+    name: UnHide
+    namespace: examples
+    domain: unhide.helmholtz-metadaten.de
+    graph: unhide
+    url: https://docs.unhide.helmholtz-metadaten.de/docs/Use/sparql/sampleQueries
+    # the backend URL of the QLever UI that UnHide's docs name; the KGI registry and the monitor have no endpoint
+    endpoint: https://sparql.unhide.helmholtz-metadaten.de/sparql
   - id: KGR28-INVENTORY
     name: MaRDI portal's own queries, inventory of the QLever migration
     namespace: sparql-inventory
