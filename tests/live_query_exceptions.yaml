@@ -24,3 +24,7 @@ no-endpoint:
     - c-reflexive--checklist-ladder@kgi.services.base4nfdi.de
     - c-ontologies--checklist-ladder@kgi.services.base4nfdi.de
     - federation--interop-monitor@kgi.services.base4nfdi.de
+gateway-error:
+  description: "Wikidata's query service answers HTTP 502 Bad Gateway, three times after 15 to 18 s, in N-Triples and in Turtle, well under its 60 s limit; the SELECT query of the same page over the same data passes; reason not found (2026-12-19)"
+  queries:
+    - download-all-srnas-in-rdf-format--examples@interactoa.zbmed.de
