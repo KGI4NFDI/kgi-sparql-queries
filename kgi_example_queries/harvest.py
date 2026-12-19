@@ -123,8 +123,11 @@ def harvest_json(source: dict, text: Optional[str] = None) -> NamedQuerySet:
     """
     extract the example queries of a JSON API, e.g. the one behind a
     JavaScript page; the fields mapping of the source gives the dotted path of
-    the list of examples (items) and, within an example, of its title,
-    description and query text (sparql)
+    the list of examples (items), of the number of examples the API has
+    (total, optional) and, within an example, of its title, description and
+    query text (sparql); like harvest_html, it skips a text that is no SPARQL
+    query, names an example without a title after the source and numbers
+    examples that share a title
 
     Args:
         source: the source record
@@ -132,26 +135,44 @@ def harvest_json(source: dict, text: Optional[str] = None) -> NamedQuerySet:
 
     Returns:
         the snapquery named query set
+
+    Raises:
+        ValueError: if the response has no list of examples, or fewer than its total
     """
     if text is None:
         response = requests.get(source["url"], headers={"User-Agent": USER_AGENT}, timeout=30)
         response.raise_for_status()
         text = response.text
     fields = source["fields"]
-    # a changed API gives no list, which the harvest reports as no queries found
-    items = json_value(json.loads(text), fields.get("items", "")) or []
-    query_set = NamedQuerySet(domain=source["domain"], namespace=source["namespace"], target_graph_name=source["graph"])
+    document = json.loads(text)
+    items = json_value(document, fields.get("items", ""))
+    if not isinstance(items, list):
+        raise ValueError(f"{source['id']}: no list of examples at '{fields.get('items', '')}'")
+    if "total" in fields and json_value(document, fields["total"]) != len(items):
+        total = json_value(document, fields["total"])
+        raise ValueError(f"{source['id']}: {len(items)} of {total} examples in the response, ask for a larger page")
+    examples = []
     for item in items:
-        title = json_value(item, fields["title"])
+        sparql = json_value(item, fields["sparql"])
+        if not isinstance(sparql, str) or not SPARQL.search(sparql):
+            continue
+        title = json_value(item, fields["title"]) or source["name"]
         description = json_value(item, fields["description"]) if "description" in fields else None
+        examples.append((title, description or "", sparql.strip()))
+    total = Counter(title for title, _, _ in examples)
+    seen = Counter()
+    query_set = NamedQuerySet(domain=source["domain"], namespace=source["namespace"], target_graph_name=source["graph"])
+    for title, description, sparql in examples:
+        seen[title] += 1
+        name = f"{title} {seen[title]}" if total[title] > 1 else title
         query = NamedQuery(
             domain=source["domain"],
             namespace=source["namespace"],
-            name=title,
-            title=title,
-            description=description or "",
+            name=name,
+            title=name,
+            description=description,
             url=source.get("page", source["url"]),
-            sparql=json_value(item, fields["sparql"]).strip(),
+            sparql=sparql,
         )
         query_set.add(query)
     return query_set

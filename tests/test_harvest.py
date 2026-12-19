@@ -1,3 +1,4 @@
+import json
 import unittest
 
 import yaml
@@ -97,7 +98,24 @@ class TestHarvest(unittest.TestCase):
         self.assertEqual("https://example.org/sparql/", query_set.queries[1].url)
         self.assertEqual("shapes--example@example.org", query_set.queries[1].query_id)
         self.assertEqual("Shapes", json_value({"attributes": {"title": "Shapes"}}, "attributes.title"))
-        self.assertEqual(0, len(harvest_source(source, '{"error": "moved"}')))
+
+    def test_harvest_json_checks(self):
+        """
+        test that the JSON reader numbers examples that share a title, skips a
+        text that is no query, and fails on a changed API or a cut page
+        """
+        source = dict(SOURCE, format="json", url="https://example.org/api/examples")
+        source["fields"] = {"items": "data", "total": "meta.total", "title": "title", "sparql": "content"}
+        ask = "ASK { ?s ?p ?o }"
+        items = [{"title": "Same", "content": ask}, {"title": "Same", "content": ask}, {"content": ask}]
+        items.append({"title": "Note", "content": "see the manual"})
+        text = json.dumps({"data": items, "meta": {"total": 4}})
+        names = [query.name for query in harvest_source(source, text).queries]
+        self.assertEqual(["Same 1", "Same 2", "Example"], names)
+        with self.assertRaises(ValueError):
+            harvest_source(source, json.dumps({"data": items, "meta": {"total": 5}}))
+        with self.assertRaises(ValueError):
+            harvest_source(source, '{"error": "moved"}')
 
     def test_pinned_sources(self):
         """
