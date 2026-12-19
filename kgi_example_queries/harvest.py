@@ -28,6 +28,13 @@ URL = re.compile(r"https?://\S+")
 MAX_REDIRECTS = 5
 
 
+class HarvestError(Exception):
+    """
+    a source that could not be harvested completely: the harvest writes
+    nothing for it and ends with exit code 1
+    """
+
+
 def load_sources(path: str = "data/sources.yaml") -> List[dict]:
     """
     load the sources of the manifest
@@ -303,7 +310,12 @@ def harvest() -> int:
         if source.get("format") == "pinned":
             print(f"{source['id']} {source['name']}: pinned, query set kept")
             continue
-        query_set = harvest_source(source)
+        try:
+            query_set = harvest_source(source)
+        except HarvestError as error:
+            print(f"{source['id']} {source['name']}: {error}, nothing written")
+            exit_code = 1
+            continue
         if len(query_set) == 0:
             print(f"{source['id']} {source['name']}: no queries found, nothing written")
             exit_code = 1
