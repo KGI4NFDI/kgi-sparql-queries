@@ -82,6 +82,15 @@ rdflib-nested-service:
     - getting-basic-information-for-one-item--examples@wikidata.org
     - listing-1-9--d3.1@kgi.services.base4nfdi.de
     - using-values-for-extracting-scientific-articles-of-specific-authors--examples@wikidata.org
+rdflib-duplicate-prefix-iri:
+  description: "two PREFIX lines for one IRI; rdflib keeps only the last, so the first prefix is unknown"
+  issue: https://github.com/RDFLib/rdflib/issues/2077
+  queries:
+    - module-personotherpropertiesscholiastyle--sparql-inventory@portal.mardi4nfdi.de
+rdflib-path-mod-variable:
+  description: "a variable right after a predicate, as in wdt:P128?target; rdflib reads the ? as the zero-or-one path modifier, where SPARQL's longest-match rule reads ?target as a variable"
+  queries:
+    - download-all-srnas-in-tabular-format--examples@interactoa.zbmed.de
 deliberate-syntax-error:
   description: "a syntax error on purpose, to test how an endpoint reports errors (#33)"
   queries:

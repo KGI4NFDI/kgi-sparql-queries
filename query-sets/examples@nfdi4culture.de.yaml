@@ -1,0 +1,105 @@
+domain: nfdi4culture.de
+namespace: examples
+target_graph_name: culture-kg
+queries:
+- name: research data repositories
+  namespace: examples
+  domain: nfdi4culture.de
+  query_id: research-data-repositories--examples@nfdi4culture.de
+  sparql: "# List of research data repositories compiled by TA4\nPREFIX fabio: <http://purl.org/spar/fabio/>\n\
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>\nPREFIX n4c: <https://nfdi4culture.de/id/>\n\
+    SELECT (SAMPLE(?resource) AS ?entity) (SAMPLE(?label) AS ?name)\nWHERE {\n   \
+    \ # a nfdicore:data portal\n    ?resource rdf:type nfdicore:NFDI_0000123,\n  \
+    \    \t\t\t\tfabio:DataRepository .\n    ?resource rdfs:label ?label .\n}\nGROUP\
+    \ BY ?resource\nORDER BY ?name"
+  url: https://nfdi4culture.de/resources/knowledge-graph
+  title: research data repositories
+  description: ''
+- name: research data portals
+  namespace: examples
+  domain: nfdi4culture.de
+  query_id: research-data-portals--examples@nfdi4culture.de
+  sparql: "# List of research data portals\nPREFIX fabio: <http://purl.org/spar/fabio/>\n\
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>\nPREFIX n4c: <https://nfdi4culture.de/id/>\n\
+    SELECT (SAMPLE(?resource) AS ?entity) (SAMPLE(?label) AS ?name)\nWHERE {\n  \t\
+    # a nfdicore:data portal\n    ?resource rdf:type nfdicore:NFDI_0000123,\n    \
+    \  \t\t\t\tfabio:Database .\n    ?resource rdfs:label ?label .\n}\nGROUP BY ?resource\n\
+    ORDER BY ?name"
+  url: https://nfdi4culture.de/resources/knowledge-graph
+  title: research data portals
+  description: ''
+- name: partners of NFDI4Culture
+  namespace: examples
+  domain: nfdi4culture.de
+  query_id: partners-of-nfdi4culture--examples@nfdi4culture.de
+  sparql: "# NFDI4Culture's applicant, co-applicants and participants (legal entities)\n\
+    \nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX schema: <http://schema.org/>\n\
+    PREFIX nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>\nPREFIX n4c: <https://nfdi4culture.de/id/>\n\
+    PREFIX wikidata: <http://www.wikidata.org/entity/>\nSELECT (SAMPLE(?organization)\
+    \ AS ?org) (SAMPLE(?label) AS ?name) (SAMPLE(?roleName) AS ?type) (SAMPLE(?wikidata)\
+    \ AS ?entity)\nWHERE {\n  \t# a nfdicore:organization\n    ?organization rdf:type\
+    \ nfdicore:NFDI_0000003 .\n    ?organization rdfs:label ?label .\n    ?organization\
+    \ schema:memberOf ?role .\n    ?role schema:sameAs ?roleType FILTER (?roleType\
+    \ IN (n4c:E2387, n4c:E2401, n4c:E2400)) .\n    ?role schema:roleName ?roleName\
+    \ .\n  \tOPTIONAL {\n    \t# nfdicore:has external identifier\n    \t?organization\
+    \ nfdicore:NFDI_0001006 ?wikidata .\n    \t# a nfdicore:Wikidata identifier\n\
+    \    \t?wikidata a nfdicore:NFDI_0001012 .\n  \t}\n}\nGROUP BY ?organization\n\
+    ORDER BY ?type ?name"
+  url: https://nfdi4culture.de/resources/knowledge-graph
+  title: partners of NFDI4Culture
+  description: ''
+- name: Count triples
+  namespace: examples
+  domain: nfdi4culture.de
+  query_id: count-triples--examples@nfdi4culture.de
+  sparql: |-
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT (COUNT (*) AS?tripleCount) WHERE {
+       ?s ?p ?o
+    }
+  url: https://nfdi4culture.de/resources/knowledge-graph
+  title: Count triples
+  description: ''
+- name: Show all types
+  namespace: examples
+  domain: nfdi4culture.de
+  query_id: show-all-types--examples@nfdi4culture.de
+  sparql: |-
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT DISTINCT ?type WHERE {
+       ?s a ?type
+    }
+    ORDER BY ?type
+  url: https://nfdi4culture.de/resources/knowledge-graph
+  title: Show all types
+  description: ''
+- name: Count instances per type
+  namespace: examples
+  domain: nfdi4culture.de
+  query_id: count-instances-per-type--examples@nfdi4culture.de
+  sparql: "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs:\
+    \ <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX schema: <http://schema.org/>\n\
+    PREFIX nfdicore: <https://nfdi.fiz-karlsruhe.de/ontology/>\nPREFIX fabio: <http://purl.org/spar/fabio/>\n\
+    PREFIX void: <http://rdfs.org/ns/void#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\
+    PREFIX dcat: <http://www.w3.org/ns/dcat#>\nPREFIX cto: <https://nfdi4culture.de/ontology/>\n\
+    PREFIX sd: <https://w3id.org/okn/o/sd#>\nPREFIX hydra: <http://www.w3.org/ns/hydra/core#>\n\
+    \nSELECT ?type (COUNT (?s) AS ?instanceCount) \nWHERE {\n\t?s a ?type . \n}\n\
+    GROUP BY ?type\nORDER BY ?type"
+  url: https://nfdi4culture.de/resources/knowledge-graph
+  title: Count instances per type
+  description: ''
+- name: Show properties for types
+  namespace: examples
+  domain: nfdi4culture.de
+  query_id: show-properties-for-types--examples@nfdi4culture.de
+  sparql: "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs:\
+    \ <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?type (COUNT (?s) AS ?instanceCount)\
+    \ \nWHERE {\n\t?s a ?type . \n}\nGROUP BY ?type\nORDER BY ?type"
+  url: https://nfdi4culture.de/resources/knowledge-graph
+  title: Show properties for types
+  description: ''
