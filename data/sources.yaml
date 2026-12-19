@@ -196,6 +196,17 @@ sources:
     format: links
     url: https://raw.githubusercontent.com/foerstner-lab/InteractOA/main/templates/index.html
     endpoint: https://query.wikidata.org/sparql
+  - id: KGR7
+    name: Culture Knowledge Graph
+    namespace: examples
+    domain: nfdi4culture.de
+    graph: culture-kg
+    format: links
+    short_links:
+      # only the persistent identifiers under /go/, not every link to the site
+      - nfdi4culture.de/go/
+    url: https://nfdi4culture.de/resources/knowledge-graph
+    endpoint: https://nfdi4culture.de/sparql
   - id: KGR16
     name: FactGrid
     namespace: examples

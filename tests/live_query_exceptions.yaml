@@ -81,6 +81,10 @@ gateway-error:
   description: "Wikidata's query service answers HTTP 502 Bad Gateway, three times after 15 to 18 s, in N-Triples and in Turtle, well under its 60 s limit; the SELECT query of the same page over the same data passes; reason not found (2026-12-19)"
   queries:
     - download-all-srnas-in-rdf-format--examples@interactoa.zbmed.de
+outdated-model:
+  description: "the published query asks for a data model the graph no longer uses: the Culture Knowledge Graph's partners query asks for organizations that are schema:memberOf a role, and none is"
+  queries:
+    - partners-of-nfdi4culture--examples@nfdi4culture.de
 outdated-data-model:
   description: "reads statements FactGrid now records another way or not at all, checked 2026-12-19: archives by P329 not P47, documents linked to Q2040 by P51 not P8, miniature painters as P165 Q165475, no P360 on Q220486"
   queries:
