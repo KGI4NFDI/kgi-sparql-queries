@@ -10,23 +10,25 @@ as sent to Blazegraph, and an adjusted version that runs on Blazegraph and QLeve
 This script is the record of how the adjusted versions were copied (#8).
 
 Usage, from the repository root:
+    pip install .[pinned]
     python scripts/extract_mardi_inventory.py
 
 Each query is the first sparql code block after the heading of its adjusted version,
 unchanged. Its description is the list of changes the file gives for it.
 The files are checked against the SHA-256 they had when this script was written.
-github.com allows the attachment paths in its robots.txt; the attachments redirect
+github.com allows the attachment paths in its robots.txt, read with Protego because
+the standard library's parser ignores its wildcard rules. The attachments redirect
 to objects.githubusercontent.com, which has no robots.txt.
 
-The portal's endpoints, recorded only: Blazegraph https://query.portal.mardi4nfdi.de/sparql,
-QLever https://qlever.portal.mardi4nfdi.de/sparql.
+The adjusted queries run on both of the portal's endpoints: Blazegraph
+https://query.portal.mardi4nfdi.de/sparql, the one data/sources.yaml names, and QLever
+https://qlever.portal.mardi4nfdi.de/sparql.
 """
 
 import hashlib
 import re
 import sys
 from typing import Iterator, List, Tuple
-from urllib.robotparser import RobotFileParser
 
 import requests
 from snapquery.snapquery_core import NamedQuery, NamedQuerySet
@@ -59,12 +61,12 @@ ADJUSTED = re.compile(r"^={3,4} Adjusted (SPARQL|query) \(runs on Blazegraph and
 COMMON_JS = "MediaWiki:Common.js"
 
 
-def fetch_file(robots: RobotFileParser, path: str, sha256: str) -> str:
+def fetch_file(robots, path: str, sha256: str) -> str:
     """
     download an inventory file, if robots.txt allows it, and check its SHA-256
 
     Args:
-        robots: the robots.txt of github.com
+        robots: the robots.txt of github.com, parsed by Protego
         path: the attachment path
         sha256: the expected SHA-256 of the file
 
@@ -138,8 +140,12 @@ def extract() -> NamedQuerySet:
     Returns:
         the query set
     """
-    robots = RobotFileParser(f"{HOST}/robots.txt")
-    robots.read()
+    # imported here so that the tests of adjusted_queries need no protego
+    from protego import Protego
+
+    response = requests.get(f"{HOST}/robots.txt", headers={"User-Agent": USER_AGENT}, timeout=30)
+    response.raise_for_status()
+    robots = Protego.parse(response.text)
     query_set = NamedQuerySet(domain=DOMAIN, namespace=NAMESPACE, target_graph_name="mardi")
     for path, sha256 in FILES:
         file_name = path.rsplit("/", 1)[1]
