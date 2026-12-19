@@ -1,8 +1,10 @@
 import unittest
+from unittest import mock
 
 import yaml
+from snapquery.snapquery_core import NamedQuerySet
 
-from kgi_example_queries.harvest import harvest_source, harvest_wikitext, load_sources
+from kgi_example_queries.harvest import harvest, harvest_source, harvest_wikitext, load_sources
 
 WIKITEXT = """
 == Cats ==
@@ -103,6 +105,30 @@ class TestHarvest(unittest.TestCase):
         self.assertEqual(["Example queries 1", "Example queries 2", "Counting 1", "Locate it", "Counting 2"], names)
         self.assertEqual("https://example.org/partner#locate", query_set.queries[3].url)
         self.assertEqual("SELECT ?g WHERE { GRAPH ?g { } }", query_set.queries[4].sparql)
+
+    def test_harvest_html_pages_fail(self):
+        """
+        test that a listed section id missing from its page, or a page
+        without a query, fails the source, and that the harvest then writes
+        nothing for it and returns exit code 1
+        """
+        source = dict(SOURCE)
+        source["pages"] = [
+            "https://example.org/doc",
+            {"url": "https://example.org/partner", "sections": ["locate-it"]},
+        ]
+        pages = {"https://example.org/doc": "<h2>Empty</h2>", "https://example.org/partner": PARTNER_HTML}
+        with self.assertRaises(ValueError) as context:
+            harvest_source(source, pages)
+        message = str(context.exception)
+        self.assertIn("no query on https://example.org/doc", message)
+        self.assertIn("no heading with id locate-it on https://example.org/partner", message)
+        self.assertIn("no query on https://example.org/partner", message)
+        with mock.patch("kgi_example_queries.harvest.load_sources", return_value=[source]):
+            with mock.patch("kgi_example_queries.harvest.harvest_source", side_effect=ValueError("X1 Example: broken")):
+                with mock.patch.object(NamedQuerySet, "save_to_yaml_file") as save:
+                    self.assertEqual(1, harvest())
+        save.assert_not_called()
 
     def test_pinned_sources(self):
         """

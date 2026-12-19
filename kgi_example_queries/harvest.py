@@ -89,10 +89,14 @@ def harvest_html(source: dict, html: Optional[Union[str, Dict[str, str]]] = None
 
     Returns:
         the snapquery named query set
+
+    Raises:
+        ValueError: if a listed section id is not on its page, or a page yields no query
     """
     if isinstance(html, str):
         html = {source["url"]: html}
     found = []
+    problems = []
     for page in source_pages(source):
         content = (html or {}).get(page["url"])
         if content is None:
@@ -100,9 +104,17 @@ def harvest_html(source: dict, html: Optional[Union[str, Dict[str, str]]] = None
             response.raise_for_status()
             content = response.text
         soup = BeautifulSoup(content, "html.parser")
+        for section in page.get("sections", []):
+            if soup.find(HEADINGS, id=section) is None:
+                problems.append(f"no heading with id {section} on {page['url']}")
+        page_found = len(found)
         for block in soup.find_all(["pre", "textarea"]):
             if SPARQL.search(block.get_text()) and ("sections" not in page or in_sections(block, page["sections"])):
                 found.append((page["url"], block, block.find_previous(HEADINGS)))
+        if len(found) == page_found:
+            problems.append(f"no query on {page['url']}")
+    if problems:
+        raise ValueError(f"{source['id']} {source['name']}: " + "; ".join(problems))
     titles = [" ".join(heading.get_text().split()) if heading else source["name"] for _url, _block, heading in found]
     total = Counter(titles)
     seen = Counter()
@@ -181,7 +193,12 @@ def harvest() -> int:
         if source.get("format") == "pinned":
             print(f"{source['id']} {source['name']}: pinned, query set kept")
             continue
-        query_set = harvest_source(source)
+        try:
+            query_set = harvest_source(source)
+        except ValueError as error:
+            print(f"{error}, nothing written")
+            exit_code = 1
+            continue
         if len(query_set) == 0:
             print(f"{source['id']} {source['name']}: no queries found, nothing written")
             exit_code = 1
