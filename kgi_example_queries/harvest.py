@@ -281,6 +281,11 @@ def harvest_source(source: dict, content: Optional[str] = None) -> NamedQuerySet
         query_set = harvest_wikitext(source, content)
     elif source.get("format") == "links":
         query_set = harvest_links(source, content)
+    elif source.get("format"):
+        # a source-specific function of custom.py (#14), which builds on this module
+        from kgi_example_queries import custom
+
+        query_set = getattr(custom, source["format"])(source, content)
     else:
         query_set = harvest_html(source, content)
     return query_set
