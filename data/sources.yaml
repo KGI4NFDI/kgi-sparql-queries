@@ -110,3 +110,10 @@ sources:
     graph: nomisma
     url: https://nomisma.org/documentation/sparql/
     endpoint: https://nomisma.org/query
+  - id: KGR14
+    name: dblp
+    namespace: examples
+    domain: dblp.org
+    graph: dblp
+    url: https://github.com/dblp/kg/wiki/dblp-KG-Tutorial
+    endpoint: https://sparql.dblp.org/sparql
